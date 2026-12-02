@@ -84,13 +84,20 @@ const TIPOS_PADRAO = [
 
 // ---------------------------------------------------------------- web app
 
+// Ícone do atalho no celular e da aba do navegador (o distintivo do 11º D Sup). Tem de ser um PNG público:
+// fica no GitHub do sistema; para trocar, ponha o link de outro PNG em Configurações → "Ícone do atalho".
+const ICONE_PADRAO_ = 'https://raw.githubusercontent.com/jeffersondaniel675-stack/App-ESAO/refs/heads/claude/intendencia-project-structure-6k8o25/app-companhia/icone-192.png';
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Sistema da Companhia')
+  var icone = ICONE_PADRAO_, titulo = 'Sistema da Companhia';
+  try { const c = configMap_(); if (/^https:\/\/.+\.(png|ico)(\?.*)?$/i.test(c.iconeUrl || '')) icone = c.iconeUrl; if (c.nomeCia) titulo = c.nomeCia; } catch (e) { }
+  const saida = HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle(titulo)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .addMetaTag('mobile-web-app-capable', 'yes')
     .addMetaTag('apple-mobile-web-app-capable', 'yes')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  try { saida.setFaviconUrl(icone); } catch (e) { }
+  return saida;
 }
 
 function onOpen() {
