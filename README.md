@@ -40,3 +40,7 @@ npm run start
 ## Sistema da Companhia
 
 A pasta [`app-companhia/`](app-companhia/) contém um sistema separado, para a subunidade (escala de serviço, missões, aditamentos e controle de material) usando Google Planilhas como base de dados. Veja o [passo a passo de instalação](app-companhia/README.md).
+
+## Depósito de Classe II
+
+A pasta [`app-deposito-cl2/`](app-deposito-cl2/) contém o controle do depósito de Classe II: os 5 processos (recebimento, distribuição, transferências e recolhimento), o código de cores do filme stretch e o estoque por situação, também em Google Planilhas. Veja o [passo a passo](app-deposito-cl2/README.md).

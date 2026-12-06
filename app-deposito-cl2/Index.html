@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depósito Classe II</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de trabalho do depósito, direta, sem enfeite.
+   IDEA: a placa presa no palete, com a faixa da cor do filme stretch.
+   PICTURE: a fileira de filmes (transparente, verde, amarelo, vermelho, preto) no painel.
+   COLOUR and TYPE: verde-oliva de fundo do cabeçalho, as cores dos filmes como única cor forte; Barlow e Barlow Condensed (letra de placa).
+   LAYOUT: barra de abas no alto, conteúdo em cartões largos, tabelas que viram lista no celular. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f5f1,#14160f);--card:light-dark(#fff,#1d2017);--ink:light-dark(#1b1e15,#ecefe4);--mut:light-dark(#5f6656,#a3ab96);
+--lin:light-dark(#dfe1d8,#34392b);--oli:#39452a;--oli2:#4c5b36;--acc:light-dark(#39452a,#b9c99a);
+--vd:#2f8f3a;--am:#f2c200;--vm:#d0312d;--pt:#151515;--az:#2563c9;--hl:light-dark(#eef1e6,#262b1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:22px}h2{font-size:26px;margin-bottom:12px}h3{font-size:19px;margin-bottom:8px}
+a{color:var(--acc)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;padding:9px 10px;border:1px solid var(--lin);border-radius:6px;background:var(--card);width:100%}
+textarea{min-height:90px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.bt{min-height:42px;padding:8px 16px;border-radius:6px;border:1px solid var(--lin);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap}
+.bt.pri{background:var(--oli);border-color:var(--oli);color:#fff}.bt.pri:hover{background:var(--oli2)}
+.bt.per{color:var(--vm);border-color:var(--vm)}.bt.sm{min-height:34px;padding:4px 10px;font-size:14px}
+.bt:disabled{opacity:.5;cursor:default}
+header{background:var(--oli);color:#fff;padding:10px max(3vw,14px) 0;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.top small{opacity:.8;font-size:13px}
+nav{display:flex;gap:2px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+nav a{flex:none;color:#e9eedd;text-decoration:none;padding:9px 14px;border-radius:6px 6px 0 0;font-weight:600}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{padding:20px max(3vw,14px) 60px;max-width:1280px;margin:0 auto}
+.demo{background:#fff4c2;color:#5a4700;padding:6px max(3vw,14px);font-size:14px}
+.card{background:var(--card);border:1px solid var(--lin);border-radius:10px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.mut{color:var(--mut)}.pq{font-size:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--lin);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.clic{cursor:pointer}tr.clic:hover{background:var(--hl)}
+.scroll{overflow-x:auto}
+/* filmes */
+.filmes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fil{border-radius:10px;padding:12px 12px 10px;cursor:pointer;border:1px solid var(--lin);background:var(--card);position:relative;overflow:hidden;text-align:left}
+.fil:before{content:"";position:absolute;inset:0 0 auto 0;height:10px}
+.fil b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;margin-top:8px}
+.fil span{font-size:14px}
+.f-tr:before{background:repeating-linear-gradient(135deg,#cfd3c7 0 6px,#f3f4ef 6px 12px)}
+.f-vd:before{background:var(--vd)}.f-am:before{background:var(--am)}.f-vm:before{background:var(--vm)}.f-pt:before{background:var(--pt)}.f-az:before{background:var(--az)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 9px;border-radius:20px;border:1px solid var(--lin);white-space:nowrap}
+.chip i{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+i.f-tr{background:repeating-linear-gradient(135deg,#bfc4b5 0 3px,#f3f4ef 3px 6px);border:1px solid #aab}
+i.f-vd{background:var(--vd)}i.f-am{background:var(--am)}i.f-vm{background:var(--vm)}i.f-pt{background:var(--pt)}i.f-az{background:var(--az)}
+.raia{font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;background:var(--hl);white-space:nowrap}
+.prazo{font-size:13px;font-weight:700;padding:1px 8px;border-radius:4px;white-space:nowrap}
+.p-ok{background:var(--hl)}.p-pe{background:#fde9a6;color:#5a4700}.p-ve{background:#f7c9c7;color:#7a1310}
+.bar{height:6px;border-radius:3px;background:var(--hl);overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--oli2)}
+.tipo{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;color:#fff;white-space:nowrap}
+.alerta{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--lin)}.alerta:last-child{border:0}
+.alerta .dot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
+.etapa{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--lin)}
+.etapa .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--lin);display:grid;place-items:center;font-weight:700;font-size:14px}
+.etapa.feita .ck{background:var(--vd);border-color:var(--vd);color:#fff}
+.etapa.prox{background:var(--hl);border-radius:8px;padding:12px 10px;margin:0 -10px}
+.etapa.prox .ck{border-color:var(--oli2)}
+.etapa .t{font-weight:600}.etapa.feita .t{font-weight:500}
+.ramo{margin-top:14px;font:700 15px "Barlow Condensed",sans-serif;color:var(--mut);text-transform:none}
+.sug{font-size:12px;font-weight:700;color:#7a5b00;background:#fff1b8;padding:1px 6px;border-radius:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid var(--lin);background:var(--card);border-radius:20px;padding:6px 14px;font-weight:600;cursor:pointer;min-height:38px}
+.tabs button.on{background:var(--oli);color:#fff;border-color:var(--oli)}
+.vazio{padding:24px;text-align:center;color:var(--mut)}
+.fld{display:grid;gap:4px;margin-bottom:10px}.fld label{font-size:14px;font-weight:600}
+.f2{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+/* modal */
+#mod{position:fixed;inset:0;background:rgba(10,12,6,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:20;overflow-y:auto}
+#mod.on{display:flex}
+#mod .cx{background:var(--card);border-radius:12px;max-width:760px;width:100%;padding:18px 18px 14px}
+#mod .rod{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--lin);padding-top:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:8px;z-index:30;display:none;max-width:90vw}
+#login{max-width:420px;margin:10vh auto;padding:0 16px}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block}.pg{page-break-after:always}}
+.placa{border:3px solid #000;border-radius:8px;overflow:hidden;font-family:Barlow,sans-serif;color:#000;background:#fff;margin:0 0 10mm}
+.placa .fx{padding:10px 16px;font:700 40px/1 "Barlow Condensed",sans-serif;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.placa .cp{padding:14px 16px;font-size:18px}.placa .it{font:700 34px/1.1 "Barlow Condensed",sans-serif;margin-bottom:8px}
+.placa .qt{font:700 56px/1 "Barlow Condensed",sans-serif}
+@media(max-width:600px){h2{font-size:23px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--lin)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.stack td.n{text-align:start}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="mod"><div class="cx" id="modcx"></div></div>
+<div id="toast"></div>
+<div id="print"></div>
+<script>
+{
+// ======================================================================= modo e utilidades
+const GAS = !!(window.google && google.script && google.script.run);
+const LS = (() => { try { const k = '__t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => (Number(n) || 0).toLocaleString('pt-BR');
+const pad = n => String(n).padStart(2, '0');
+const isoDe = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hoje = () => isoDe(new Date());
+const agoraTxt = () => { const d = new Date(); return hoje() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const dt = s => { const [a, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(a, m - 1, d); };
+const fmt = s => s ? String(s).slice(0, 10).split('-').reverse().join('/') : '';
+const addDias = (s, n) => { const d = dt(s); d.setDate(d.getDate() + n); return isoDe(d); };
+const diff = (a, b) => Math.round((dt(b) - dt(a)) / 864e5);
+const novoId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const clone = o => JSON.parse(JSON.stringify(o));
+function feriados() { return String(CFG.feriados || '').split(/[\s,;]+/).filter(Boolean).map(f => /^\d{2}\/\d{2}\/\d{4}$/.test(f) ? f.split('/').reverse().join('-') : f); }
+function addUteis(s, n) { const fe = feriados(); let d = s, k = 0; while (k < n) { d = addDias(d, 1); const w = dt(d).getDay(); if (w && w !== 6 && !fe.includes(d)) k++; } return d; }
+
+// ======================================================================= código de cores
+const EST = {
+  AGUARDANDO: { nome: 'Aguardando liberação', curto: 'Aguardando', filme: 'Transparente', c: 'f-tr', regra: 'Chegou e ainda não foi liberado (TRP ou conferência da transferência). Não distribuir.' },
+  DISPONIVEL: { nome: 'Disponível', curto: 'Disponível', filme: 'Verde', c: 'f-vd', regra: 'TRD feito ou armazenamento autorizado. Pode distribuir.', cor: '#2f8f3a' },
+  SEPARADO: { nome: 'Separado para distribuição', curto: 'Separado', filme: 'Verde', c: 'f-vd', regra: 'Na expedição, reservado para uma GF.', cor: '#2f8f3a' },
+  TRANSFERENCIA: { nome: 'Em transferência', curto: 'Transferência', filme: 'Amarelo', c: 'f-am', regra: 'Reservado para uma GT. Caixa e fita adesiva do D Sup.', cor: '#f2c200' },
+  REJEITADO: { nome: 'Rejeitado (TRM)', curto: 'Rejeitado', filme: 'Vermelho', c: 'f-vm', regra: 'Recebeu TRM. Não distribuir. Aguarda a retirada pela empresa.', cor: '#d0312d' },
+  RECOLHIDO: { nome: 'Recolhido, aguarda destino', curto: 'Recolhido', filme: 'Azul (sugestão)', c: 'f-az', regra: 'Voltou da tropa. Classificar (1ª a 4ª classe) e dar destino.', cor: '#2563c9' }
+};
+const ORDEM_EST = Object.keys(EST);
+const CLASSES = { '1': '1ª classe – bom estado, sem uso', '2': '2ª classe – usado, reutilizável após reparo', '3': '3ª classe – inservível, matéria-prima aproveitável', '4': '4ª classe – inservível, sem matéria-prima aproveitável' };
+const sim = x => x === true || String(x).toUpperCase() === 'TRUE';
+const preto = it => !!(it && (sim(it.controlado) || sim(it.altoValor)));
+const chipEst = (e, it) => `<span class="chip"><i class="${EST[e]?.c || ''}"></i>${esc(EST[e]?.curto || e)}${preto(it) ? ' <i class="f-pt" title="Filme preto: controlado ou alto valor"></i>' : ''}</span>`;
+
+// ======================================================================= os 5 processos (dos diagramas BPMN)
+const R = { C: 'Chefia', K: 'Carteira', D: 'Depósito' };
+const REG = { id: 'reg', raia: R.C, t: 'Receber a ordem por SPED, registrar e designar o responsável', auto: true };
+const PROC = {
+  RECEBIMENTO: { nome: 'Recebimento', cor: '#2563c9', ordem: 'Contrato / nota de empenho', om: 'Empresa', etapas: [
+    { id: 'agendar', raia: R.K, t: 'Analisar a capacidade de recebimento e agendar a entrega com a empresa (se não der, pedir por e-mail nova data)', campo: { k: 'data', rot: 'Data agendada', tipo: 'date', proc: 1 } },
+    { id: 'receber', raia: R.D, t: 'Receber a carga na data agendada e entregar a NF à Carteira de Recebimento', campo: { k: 'nf', rot: 'Nº da NF' }, acao: { tipo: 'entrada', para: 'AGUARDANDO', rot: 'Dar entrada (filme transparente)' } },
+    { id: 'trp', raia: R.K, t: 'Emitir o TRP digital (contrato e NF), colher as assinaturas e enviar por DIEx à Chefia', campo: { k: 'trp', rot: 'Nº do TRP' } },
+    { id: 'enc', raia: R.C, t: 'Encaminhar o TRP à Chefia de Suprimento e aguardar a decisão', prazo: { de: 'proc:prazoTRD', rot: 'prazo do TRD no contrato' },
+      decide: { multi: 1, op: [{ ramo: 'trd', rot: 'Recebimento definitivo (TRD)' }, { ramo: 'amostra', rot: 'Retirada de amostra (TRA)' }, { ramo: 'trm', rot: 'Rejeição (TRM)' }] },
+      ajuda: 'Pode marcar mais de um caminho quando parte da carga é aprovada e parte rejeitada.' },
+    { id: 'am1', r: 'amostra', raia: R.K, t: 'Agendar com a empresa a retirada das amostras' },
+    { id: 'am2', r: 'amostra', raia: R.D, t: 'Separar e identificar as amostras e lacrar na presença do representante', acao: { tipo: 'baixa', de: ['AGUARDANDO'], rot: 'Baixar amostras retiradas', motivo: 'amostra para laboratório' } },
+    { id: 'am3', r: 'amostra', raia: R.K, t: 'Finalizar o TRA e enviar por DIEx à Chefia', campo: { k: 'tra', rot: 'Nº do TRA' } },
+    { id: 'am4', r: 'amostra', raia: R.K, t: 'Laboratório: acompanhar a retirada pela empresa ou providenciar o envio pelo Exército' },
+    { id: 'am5', r: 'amostra', raia: R.D, t: 'Repor as amostras com itens novos trazidos pela empresa', acao: { tipo: 'entrada', para: 'AGUARDANDO', rot: 'Dar entrada da reposição', motivo: 'reposição de amostra' } },
+    { id: 'am6', r: 'amostra', raia: R.C, sug: 1, t: 'Receber o laudo e o DIEx da decisão final', decide: { multi: 1, op: [{ ramo: 'trd', rot: 'Aprovado: seguir para o TRD' }, { ramo: 'trm', rot: 'Reprovado: seguir para o TRM' }] }, ajuda: 'O diagrama termina no TRA. Esta etapa liga o resultado do laboratório ao TRD ou ao TRM.' },
+    { id: 'rj1', r: 'trm', raia: R.K, t: 'Agendar com a empresa a retirada do material rejeitado' },
+    { id: 'rj2', r: 'trm', raia: R.D, t: 'Separar e identificar a carga rejeitada (filme vermelho)', acao: { tipo: 'mover', de: ['AGUARDANDO'], para: 'REJEITADO', rot: 'Marcar como rejeitado' } },
+    { id: 'rj3', r: 'trm', raia: R.K, t: 'Emitir o TRM e o RRM, colher as assinaturas e enviar por DIEx à Chefia', campo: { k: 'trm', rot: 'Nº do TRM' } },
+    { id: 'rj4', r: 'trm', raia: R.C, t: 'Encaminhar o TRM e o RRM à Chefia de Suprimento' },
+    { id: 'rj5', r: 'trm', raia: R.D, t: 'Na data agendada, acompanhar a retirada da carga pela empresa', acao: { tipo: 'baixa', de: ['REJEITADO'], rot: 'Baixar carga retirada', motivo: 'retirado pela empresa (TRM)' } },
+    { id: 'df1', r: 'trd', raia: R.K, t: 'Incluir o material no Sistema de Controle Físico e apropriar o valor no SIAFI' },
+    { id: 'df2', r: 'trd', raia: R.K, t: 'Emitir o TRD, colher as assinaturas e enviar por DIEx à Chefia', campo: { k: 'trd', rot: 'Nº do TRD' } },
+    { id: 'df3', r: 'trd', raia: R.C, t: 'Encaminhar o TRD à Chefia de Suprimento' },
+    { id: 'df4', r: 'trd', raia: R.D, t: 'Identificar a carga (filme verde) e levar ao depósito da conta', acao: { tipo: 'mover', de: ['AGUARDANDO'], para: 'DISPONIVEL', destino: 1, rot: 'Liberar e armazenar' } }
+  ] },
+  DISTRIBUICAO: { nome: 'Distribuição', cor: '#2f8f3a', ordem: 'ODF', om: 'OM contemplada', etapas: [
+    REG,
+    { id: 'gf', raia: R.K, t: 'Criar a GF no Sistema de Controle Físico (reserva o material)', campo: { k: 'gf', rot: 'Nº da GF' } },
+    { id: 'esp', raia: R.K, t: 'Imprimir o espelho da GF e entregar aos chefes de depósito' },
+    { id: 'sep', raia: R.D, t: 'Separar na expedição conforme o espelho da GF: só filme verde, o mais antigo primeiro', acao: { tipo: 'separar', para: 'SEPARADO', rot: 'Separar material' } },
+    { id: 'conf', raia: R.D, sug: 1, t: 'Conferir a separação com uma segunda pessoa: item, quantidade e filme verde em todos os volumes' },
+    { id: 'ag', raia: R.K, t: 'Agendamento pela OM contemplada (ODF no evento da agenda)', campo: { k: 'data', rot: 'Data agendada', tipo: 'date', proc: 1 } },
+    { id: 'ent', raia: R.D, t: 'Na data agendada, entregar o material e registrar na GF a quantidade de volumes', prazo: { de: 'proc:data', rot: 'data agendada' }, campo: { k: 'volumes', rot: 'Volumes', tipo: 'number' }, acao: { tipo: 'baixa', de: ['SEPARADO'], rot: 'Baixar material entregue', motivo: 'distribuído' } },
+    { id: 'ass', raia: R.C, t: 'Assinar a GF (3 vias) e colher a assinatura do recebedor' },
+    { id: 'sis', raia: R.K, t: 'Processar a GF no Sistema de Controle Físico e enviar o valor patrimonial pelo SIAFI' },
+    { id: 'arq', raia: R.K, t: 'Digitalizar e arquivar a GF (arquivo físico, conformidade e digital)' }
+  ] },
+  TRANSF_SAIDA: { nome: 'Transferência – saída', cor: '#b58900', ordem: 'ODT', om: 'OP de destino', etapas: [
+    REG,
+    { id: 'gt', raia: R.K, t: 'Criar a GT no Sistema de Controle Físico (reserva o material)', campo: { k: 'gt', rot: 'Nº da GT' } },
+    { id: 'esp', raia: R.K, t: 'Imprimir o espelho da GT e entregar aos chefes de depósito' },
+    { id: 'sep', raia: R.D, t: 'Separar na expedição conforme o espelho da GT, o mais antigo primeiro (filme amarelo)', acao: { tipo: 'separar', para: 'TRANSFERENCIA', rot: 'Separar material' } },
+    { id: 'peso', raia: R.D, t: 'Aferir o peso e medir a cubagem', campo: { k: 'peso', rot: 'Peso (kg) e cubagem (m³)' } },
+    { id: 'sig', raia: R.K, t: 'Unitizar a carga no SIGELOG até a data limite do PGT e imprimir o código QR', campo: { k: 'pgt', rot: 'Data limite do PGT', tipo: 'date' }, prazo: { de: 'doc:pgt', rot: 'data limite do PGT' } },
+    { id: 'prep', raia: R.D, t: 'Preparar e identificar a carga: filme amarelo, caixa e fita adesiva do D Sup, QR' },
+    { id: 'ag', raia: R.K, t: 'Agendar a data prevista de saída (ODT no evento da agenda)', campo: { k: 'data', rot: 'Data prevista', tipo: 'date', proc: 1 } },
+    { id: 'ent', raia: R.D, t: 'Na data prevista, repassar os volumes ao responsável pelo transporte e registrar na GT a quantidade de volumes', prazo: { de: 'proc:data', rot: 'data prevista' }, campo: { k: 'volumes', rot: 'Volumes', tipo: 'number' }, acao: { tipo: 'baixa', de: ['TRANSFERENCIA'], rot: 'Baixar volumes entregues', motivo: 'transferido' } },
+    { id: 'ass', raia: R.C, t: 'Assinar a GT (3 vias) e colher a assinatura do intermediário no campo "OM Trnp"' },
+    { id: 'sis', raia: R.K, t: 'Processar a GT no Sistema de Controle Físico, enviar o valor pelo SIAFI, digitalizar e arquivar com a ODT' },
+    { id: 'trem', raia: R.C, t: 'Receber o TREM do OP de destino (se não vier em 30 dias, cobrar)', campo: { k: 'trem', rot: 'Nº do TREM' }, prazo: { de: 'etapa:ent', dias: 30, rot: '30 dias da entrega' },
+      decide: { op: [{ ramo: 'sem', rot: 'Recebido sem alteração' }, { ramo: 'alt', rot: 'Recebido com alteração' }] } },
+    { id: 'arqT', r: 'sem', raia: R.K, t: 'Arquivar o TREM' },
+    { id: 'al1', r: 'alt', raia: R.C, t: 'Enviar o DIEx com o TREM à Carteira de Transferência e decidir o acerto', decide: { multi: 1, op: [{ ramo: 'gtc', rot: 'Corrigir a GT e o valor patrimonial' }, { ramo: 'falta', rot: 'Enviar as faltas' }] }, ajuda: 'O diagrama não diz quando corrigir a GT e quando mandar a falta. Vale combinar o critério com a chefia.' },
+    { id: 'gc1', r: 'gtc', raia: R.K, t: 'Acertar a GT e o valor patrimonial; DIEx com a GT corrigida pedindo a apropriação do valor corrigido' },
+    { id: 'gc2', r: 'gtc', raia: R.C, t: 'Enviar o DIEx ao OP de destino' },
+    { id: 'fl1', r: 'falta', raia: R.K, t: 'Quantificar as faltas e passar a demanda aos depósitos' },
+    { id: 'fl2', r: 'falta', raia: R.D, t: 'Separar as faltas na expedição e enviar pelos Correios', acao: { tipo: 'separar', baixa: 1, rot: 'Baixar faltas enviadas', motivo: 'faltas enviadas pelos Correios' } },
+    { id: 'fl3', r: 'falta', raia: R.K, t: 'DIEx informando o OP de destino sobre o envio das faltas' }
+  ] },
+  TRANSF_CHEGADA: { nome: 'Transferência – chegada', cor: '#8a6d00', ordem: 'ODT', om: 'OP de origem', etapas: [
+    REG,
+    { id: 'ag', raia: R.K, t: 'Agendar a data prevista de chegada (ODT no evento da agenda)', campo: { k: 'data', rot: 'Data prevista', tipo: 'date', proc: 1 } },
+    { id: 'rec', raia: R.D, t: 'Receber os volumes do transportador e atestar o recebimento por volume na GT', campo: { k: 'gt', rot: 'Nº da GT' }, acao: { tipo: 'entrada', para: 'AGUARDANDO', rot: 'Dar entrada (aguardando conferência)' } },
+    { id: 'cont', raia: R.D, t: 'Contar o material o quanto antes e informar o resultado da conferência', decide: { op: [{ ramo: '', rot: 'Sem alteração' }, { ramo: 'alt', rot: 'Com alteração (falta, sobra ou avaria)' }] } },
+    { id: 'trem', raia: R.K, t: 'Confeccionar o TREM, reunir as assinaturas e levar à Chefia para assinar', campo: { k: 'trem', rot: 'Nº do TREM' }, prazo: { de: 'etapa:rec', dias: 8, uteis: 1, rot: '8 dias úteis (RAE, art. 58)' } },
+    { id: 'al1', r: 'alt', raia: R.K, t: 'Registrar no TREM as alterações e os itens rejeitados, com o motivo, e comunicar ao OP de origem', ajuda: 'A apuração cabe à OM de origem (RAE, art. 64, § 4º). O diagrama chama de "desencadear medidas administrativas".' },
+    { id: 'sis', raia: R.K, t: 'Incluir no Sistema de Controle Físico, apropriar o valor no SIAFI e digitalizar a GT com a ODT e o TREM' },
+    { id: 'dx', raia: R.K, t: 'Elaborar o DIEx com o TREM e encaminhar à Ch Sup', prazo: { de: 'etapa:rec', dias: 30, rot: '30 dias da chegada' } },
+    { id: 'aut', raia: R.C, t: 'Autorizar o armazenamento' },
+    { id: 'arm', raia: R.D, t: 'Armazenar (filme verde) no depósito da conta', acao: { tipo: 'mover', de: ['AGUARDANDO'], para: 'DISPONIVEL', destino: 1, rot: 'Liberar e armazenar' } }
+  ] },
+  RECOLHIMENTO: { nome: 'Recolhimento', cor: '#6b4bb0', ordem: 'ODR', om: 'OM detentora', etapas: [
+    REG,
+    { id: 'cont', raia: R.K, t: 'Contatar a OM detentora do material', decide: { op: [{ ramo: '', rot: 'Não é descarregado e controlado' }, { ramo: 'doc', rot: 'Descarregado e controlado: pedir documentos' }] } },
+    { id: 'doc', r: 'doc', raia: R.K, sug: 1, t: 'Pedir os documentos por SPED e analisar antes de agendar', lista: ['DIEx que solicitou a descarga', 'TEAM', 'Bol Adm com a transcrição do TEAM', 'Adt da Ch Sup que homologou a descarga', 'Adt Esc Log / Bol Rg com a transcrição da homologação', 'ODR', 'Guia de Recolhimento sem valor patrimonial'], ajuda: 'No diagrama a análise é feita no dia, com a OM já no portão. Analisar antes evita a viatura voltar vazia.' },
+    { id: 'ag', raia: R.K, t: 'Agendar a data do recolhimento (ODR no evento da agenda)', campo: { k: 'data', rot: 'Data agendada', tipo: 'date', proc: 1 } },
+    { id: 'aval', raia: R.C, t: 'Na data, receber a documentação; a Carteira avalia e a Chefia decide', prazo: { de: 'proc:data', rot: 'data agendada' }, decide: { op: [{ ramo: '', rot: 'Aceitar o recolhimento' }, { encerra: 'Recolhimento rejeitado: documentos em falta ou incorretos', rot: 'Rejeitar (documentos em falta ou incorretos)' }] } },
+    { id: 'rec', raia: R.D, t: 'Receber o material: 2ª classe descarregado por peso, controlado conferindo a numeração, comum por quantidade', acao: { tipo: 'entrada', para: 'RECOLHIDO', classe: 1, rot: 'Dar entrada do recolhido' } },
+    { id: 'gr', raia: R.D, t: 'Assinar a GR (3 vias): sem valor patrimonial se descarregado, com valor se da cadeia de suprimento', campo: { k: 'gr', rot: 'Nº da GR' } },
+    { id: 'sis', raia: R.K, t: 'Incluir os itens da GR no Sistema de Controle Físico, apropriar no SIAFI (se tiver valor), digitalizar e arquivar' },
+    { id: 'dest', raia: R.C, sug: 1, t: 'Dar destino: 1ª e 2ª classe podem voltar à distribuição (verde); 3ª e 4ª aguardam desfazimento', acao: { tipo: 'mover', de: ['RECOLHIDO'], para: 'DISPONIVEL', destino: 1, rot: 'Liberar para distribuição' }, ajuda: 'O diagrama termina no arquivamento da GR. Os 3ª e 4ª classe ficam em azul até o desfazimento (baixa pela tela Estoque).' }
+  ] }
+};
+
+// ======================================================================= dados
+let DB = null, CFG = {}, EU = null, TOKEN = LS ? LS.getItem('depcl2-token') : null;
+const T = ['Config', 'Usuarios', 'Depositos', 'Itens', 'Lotes', 'Movimentos', 'Processos'];
+const VERS = ['Usuarios', 'Depositos', 'Itens', 'Lotes', 'Processos'];
+const chave = t => t === 'Config' ? 'chave' : 'id';
+const item = id => DB.Itens.find(x => x.id === id);
+const dep = id => DB.Depositos.find(x => x.id === id);
+const depNome = id => dep(id)?.nome || id || '';
+const proc = id => DB.Processos.find(x => x.id === id);
+const podeEditar = () => EU && EU.perfil !== 'consulta';
+const ehAdmin = () => EU && EU.perfil === 'admin';
+
+// ----- demonstração: a mesma API do servidor, guardada neste navegador
+const DEMO = {
+  chave: 'depcl2-demo-v1', mem: null,
+  carregar() {
+    if (this.mem) return this.mem;
+    try { this.mem = LS && JSON.parse(LS.getItem(this.chave) || 'null'); } catch (e) { this.mem = null; }
+    if (!this.mem) this.mem = semente();
+    return this.mem;
+  },
+  guardar() { try { LS && LS.setItem(this.chave, JSON.stringify(this.mem)); } catch (e) { } },
+  bootstrap() { const d = clone(this.carregar()); d.eu = { id: 'demo', nome: 'Usuário da demonstração', perfil: 'admin', email: 'demo' }; return d; },
+  salvar(mud) {
+    const db = this.carregar(), versoes = {};
+    for (const t of Object.keys(mud)) {
+      if (!VERS.includes(t)) continue;
+      versoes[t] = {};
+      for (const r of mud[t].up || []) {
+        const a = db[t].find(x => x.id === r.id), va = a ? Number(a.v) || 0 : 0;
+        if ((Number(r.v) || 0) !== va) throw new Error('CONFLITO');
+        versoes[t][r.id] = va + 1;
+      }
+    }
+    const quando = agoraTxt();
+    for (const t of Object.keys(mud)) {
+      const k = chave(t);
+      for (const r0 of mud[t].up || []) {
+        const r = clone(r0); if (versoes[t]) r.v = versoes[t][r.id];
+        if (t === 'Movimentos') { r.por = 'Usuário da demonstração'; r.d = r.d || quando; }
+        const i = db[t].findIndex(x => x[k] === r[k]); if (i < 0) db[t].push(r); else db[t][i] = r;
+      }
+      for (const id of mud[t].rm || []) db[t] = db[t].filter(x => x[k] !== id);
+    }
+    this.guardar();
+    return { ok: true, versoes, quando };
+  },
+  reiniciar() { this.mem = semente(); this.guardar(); }
+};
+
+function api(fn, ...args) {
+  if (!GAS) return new Promise((ok, er) => { try { ok(DEMO[fn](...args)); } catch (e) { er(e); } });
+  return new Promise((ok, er) => google.script.run.withSuccessHandler(ok).withFailureHandler(er).chamar(TOKEN, fn, args));
+}
+function apiPub(fn, ...args) { return new Promise((ok, er) => google.script.run.withSuccessHandler(ok).withFailureHandler(er)[fn](...args)); }
+const msgErro = e => String(e && e.message || e).replace(/^Error:\s*/, '');
+
+async function carregar() {
+  try { DB = await api('bootstrap'); }
+  catch (e) { if (/SESSAO_EXPIRADA/.test(msgErro(e))) return telaLogin(); throw e; }
+  EU = DB.eu;
+  for (const t of T) (DB[t] = DB[t] || []).forEach(r => { if ('v' in r) r.v = Number(r.v) || 0; });
+  DB.Lotes.forEach(l => l.qtd = Number(l.qtd) || 0);
+  DB.Movimentos.forEach(m => m.qtd = Number(m.qtd) || 0);
+  CFG = {}; (DB.Config || []).forEach(c => CFG[c.chave] = String(c.valor ?? ''));
+  CFG.diasAlertaTRP = CFG.diasAlertaTRP || '30'; CFG.diasAlertaSeparado = CFG.diasAlertaSeparado || '15';
+  CFG.turnoInicio = CFG.turnoInicio || '10'; CFG.turnoFim = CFG.turnoFim || '3';
+  DB.Depositos.sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0));
+  document.title = CFG.nome || 'Depósito Classe II';
+  montar();
+}
+
+// ----- transação: junta as mudanças, grava tudo de uma vez e só então aplica na tela
+class Tx {
+  constructor() { this.m = {}; }
+  t(n) { return this.m[n] || (this.m[n] = { up: new Map(), rm: new Set() }); }
+  get(n, id) { const x = this.m[n]?.up.get(id); if (x) return x; if (this.m[n]?.rm.has(id)) return null; const o = DB[n].find(r => r[chave(n)] === id); return o ? clone(o) : null; }
+  put(n, o) { this.t(n).up.set(o[chave(n)], o); return o; }
+  del(n, id) { const t = this.t(n); t.up.delete(id); if (DB[n].some(r => r[chave(n)] === id)) t.rm.add(id); }
+  mov(m) { m.id = novoId('m'); m.d = agoraTxt(); m.por = EU.nome; this.put('Movimentos', m); }
+  vazio() { return !Object.values(this.m).some(t => t.up.size || t.rm.size); }
+  mud() { const o = {}; for (const [n, t] of Object.entries(this.m)) if (t.up.size || t.rm.size) o[n] = { up: [...t.up.values()], rm: [...t.rm] }; return o; }
+}
+let gravando = false;
+async function gravar(tx, msg) {
+  if (tx.vazio() || gravando) return false;
+  gravando = true;
+  const mud = tx.mud();
+  try {
+    const r = await api('salvar', mud);
+    for (const [n, t] of Object.entries(mud)) {
+      const k = chave(n);
+      for (const o of t.up) { if (r.versoes?.[n]?.[o[k]]) o.v = r.versoes[n][o[k]]; const i = DB[n].findIndex(x => x[k] === o[k]); if (i < 0) DB[n].push(o); else DB[n][i] = o; }
+      for (const id of t.rm) DB[n] = DB[n].filter(x => x[k] !== id);
+    }
+    if (mud.Config) mud.Config.up.forEach(c => CFG[c.chave] = String(c.valor));
+    if (msg) toast(msg);
+    return true;
+  } catch (e) {
+    const m = msgErro(e);
+    if (/CONFLITO/.test(m)) { await aviso('Outra pessoa alterou estes dados agora há pouco. A tela vai recarregar com a versão atual; refaça a operação.'); await carregar(); }
+    else if (/SESSAO_EXPIRADA/.test(m)) telaLogin();
+    else await aviso('Não gravou: ' + m);
+    return false;
+  } finally { gravando = false; render(); }
+}
+
+// ----- estoque: mover, baixar, dar entrada (sempre com registro no histórico)
+function lotesDe(f) { return DB.Lotes.filter(f); }
+function opMover(tx, loteId, qtd, para, extra = {}, obs = '') {
+  const l = tx.get('Lotes', loteId); qtd = Number(qtd); if (!l || !(qtd > 0)) return;
+  if (qtd > Number(l.qtd)) throw new Error('Quantidade maior que a do lote.');
+  const de = l.estado;
+  let alvo;
+  if (qtd === Number(l.qtd)) { alvo = Object.assign(l, { estado: para }, extra, { atualizado: hoje() }); tx.put('Lotes', alvo); }
+  else {
+    l.qtd = Number(l.qtd) - qtd; l.atualizado = hoje(); tx.put('Lotes', l);
+    alvo = tx.put('Lotes', Object.assign({}, l, { id: novoId('l'), qtd, estado: para, v: 0, atualizado: hoje() }, extra));
+  }
+  tx.mov({ tipo: de === para ? 'local' : 'situacao', lote: alvo.id, item: l.item, qtd, de: EST[de]?.curto || de, para: EST[para]?.curto || para, proc: extra.proc || l.proc || '', obs });
+  return alvo;
+}
+function opBaixa(tx, loteId, qtd, obs, procId) {
+  const l = tx.get('Lotes', loteId); qtd = Number(qtd); if (!l || !(qtd > 0)) return;
+  if (qtd > Number(l.qtd)) throw new Error('Quantidade maior que a do lote.');
+  if (qtd === Number(l.qtd)) tx.del('Lotes', loteId); else { l.qtd = Number(l.qtd) - qtd; l.atualizado = hoje(); tx.put('Lotes', l); }
+  tx.mov({ tipo: 'saida', lote: loteId, item: l.item, qtd, de: EST[l.estado]?.curto || l.estado, para: 'saída', proc: procId || l.proc || '', obs });
+}
+function opEntrada(tx, o, obs) {
+  const l = tx.put('Lotes', Object.assign({ id: novoId('l'), entrada: hoje(), atualizado: hoje(), v: 0, endereco: '', doc: '', classe: '', obs: '' }, o));
+  tx.mov({ tipo: 'entrada', lote: l.id, item: l.item, qtd: l.qtd, de: 'entrada', para: EST[l.estado]?.curto || l.estado, proc: l.proc || '', obs });
+  return l;
+}
+
+// ======================================================================= processos: cálculo
+const visiveis = p => PROC[p.tipo].etapas.filter(e => !e.r || (p.ramos || []).includes(e.r));
+const proxima = p => p.situacao === 'aberto' ? visiveis(p).find(e => !p.feitas?.[e.id]) : null;
+const progresso = p => { const v = visiveis(p); return [v.filter(e => p.feitas?.[e.id]).length, v.length]; };
+function prazoDe(p, e) {
+  if (!e || !e.prazo) return null;
+  const de = e.prazo.de; let base = '';
+  if (de.startsWith('proc:')) base = p[de.slice(5)];
+  else if (de.startsWith('doc:')) base = (p.docs || {})[de.slice(4)];
+  else if (de.startsWith('etapa:')) base = p.feitas?.[de.slice(6)]?.d;
+  if (!base) return null;
+  const lim = e.prazo.uteis ? addUteis(base, e.prazo.dias) : addDias(base, e.prazo.dias || 0);
+  return { lim, rot: e.prazo.rot, falta: diff(hoje(), lim) };
+}
+function badgePrazo(pz) {
+  if (!pz) return '';
+  const c = pz.falta < 0 ? 'p-ve' : pz.falta <= 3 ? 'p-pe' : 'p-ok';
+  const t = pz.falta < 0 ? `vencido há ${-pz.falta} d` : pz.falta === 0 ? 'vence hoje' : `${pz.falta} d`;
+  return `<span class="prazo ${c}" title="${esc(pz.rot)}: ${fmt(pz.lim)}">${t} · ${fmt(pz.lim)}</span>`;
+}
+const tipoTag = t => `<span class="tipo" style="background:${PROC[t].cor}">${esc(PROC[t].nome)}</span>`;
+function idadeLote(l) { return diff(l.entrada || hoje(), hoje()); }
+
+// ======================================================================= alertas do painel
+function alertas() {
+  const a = [];
+  for (const p of DB.Processos.filter(x => x.situacao === 'aberto')) {
+    const e = proxima(p), pz = prazoDe(p, e);
+    if (pz && pz.falta <= 3) a.push({ g: pz.falta < 0 ? 0 : 1, cor: pz.falta < 0 ? '#d0312d' : '#f2c200', t: `${PROC[p.tipo].nome} ${esc(p.numero)} (${esc(p.om)}): ${esc(e.t)}`, d: `${pz.falta < 0 ? 'Prazo vencido' : 'Prazo próximo'}: ${esc(pz.rot)}, ${fmt(pz.lim)}`, h: '#proc-' + p.id });
+  }
+  const dTRP = Number(CFG.diasAlertaTRP) || 30, dSep = Number(CFG.diasAlertaSeparado) || 15;
+  const ag = lotesDe(l => l.estado === 'AGUARDANDO' && idadeLote(l) > dTRP);
+  if (ag.length) a.push({ g: 1, cor: '#888', t: `${ag.length} lote(s) aguardando liberação há mais de ${dTRP} dias`, d: ag.slice(0, 4).map(l => `${esc(item(l.item)?.nome)} (${idadeLote(l)} d)`).join(', ') + '. Cobrar o TRD ou o TREM.', h: '#estoque' });
+  const rj = lotesDe(l => l.estado === 'REJEITADO');
+  if (rj.length) a.push({ g: 1, cor: '#d0312d', t: `${rj.length} lote(s) rejeitado(s) ainda no depósito`, d: rj.slice(0, 4).map(l => `${esc(item(l.item)?.nome)}: ${num(l.qtd)}`).join(', ') + '. Cobrar a retirada pela empresa.', h: '#estoque' });
+  const sp = lotesDe(l => l.estado === 'SEPARADO' && diff(l.atualizado || l.entrada, hoje()) > dSep);
+  if (sp.length) a.push({ g: 2, cor: '#2f8f3a', t: `${sp.length} lote(s) separado(s) há mais de ${dSep} dias sem entrega`, d: 'Material parado na expedição.', h: '#estoque' });
+  const rc = lotesDe(l => l.estado === 'RECOLHIDO');
+  if (rc.length) a.push({ g: 2, cor: '#2563c9', t: `${rc.length} lote(s) recolhido(s) aguardando destino`, d: 'Classificar e liberar (1ª e 2ª classe) ou encaminhar ao desfazimento.', h: '#estoque' });
+  for (const it of DB.Itens) {
+    const min = Number(it.nivelMin) || 0; if (!min) continue;
+    const disp = saldo(it.id, 'DISPONIVEL');
+    if (disp < min) a.push({ g: 2, cor: '#b58900', t: `${esc(it.nome)} abaixo do nível mínimo`, d: `Disponível ${num(disp)} ${esc(it.unidade || '')}, mínimo ${num(min)} (RAE, art. 55).`, h: '#itens' });
+  }
+  return a.sort((x, y) => x.g - y.g);
+}
+const saldo = (itemId, est) => DB.Lotes.filter(l => l.item === itemId && (!est || l.estado === est)).reduce((s, l) => s + Number(l.qtd || 0), 0);
+
+// ======================================================================= telas
+let ROTA = 'painel', FILTRO = { lotesEst: '', lotesDep: '', lotesBusca: '', procTipo: '', procSit: 'aberto', procBusca: '', estTab: 'itens' };
+const ABAS = [['painel', 'Painel'], ['processos', 'Processos'], ['estoque', 'Estoque'], ['agenda', 'Agenda'], ['itens', 'Catálogo'], ['config', 'Configurações'], ['normas', 'Normas e cores']];
+
+function montar() {
+  $('#app').innerHTML = `${GAS ? '' : '<div class="demo">Demonstração: os dados de exemplo ficam só neste navegador. Instalado na planilha do Google, todo mundo vê os mesmos dados.</div>'}
+  <header><div class="top"><div><h1>${esc(CFG.nome || 'Depósito de Classe II')}</h1><small>${esc(CFG.om || 'Controle dos processos e do código de cores')}</small></div>
+  <div class="row"><small>${esc(EU.nome)} · ${esc(EU.perfil)}</small>${GAS ? '<button class="bt sm" data-a="sair" style="background:transparent;color:#fff;border-color:#ffffff66">Sair</button>' : ''}</div></div>
+  <nav id="nav"></nav></header><main id="main"></main>`;
+  rota();
+}
+function rota() {
+  const h = location.hash.slice(1) || 'painel';
+  ROTA = h;
+  render();
+}
+window.addEventListener('hashchange', rota);
+function render() {
+  if (!DB || !$('#main')) return;
+  const base = ROTA.startsWith('proc-') ? 'processos' : ROTA;
+  $('#nav').innerHTML = ABAS.map(([k, n]) => `<a href="#${k}" class="${base === k ? 'on' : ''}">${n}</a>`).join('');
+  const f = { painel: telaPainel, processos: telaProcessos, estoque: telaEstoque, agenda: telaAgenda, itens: telaItens, config: telaConfig, normas: telaNormas }[base];
+  $('#main').innerHTML = ROTA.startsWith('proc-') ? telaProcesso(ROTA.slice(5)) : (f ? f() : telaPainel());
+}
+
+// ----------------------------------------------------------------------- painel
+function telaPainel() {
+  const lotes = DB.Lotes;
+  const filmes = ORDEM_EST.map(e => { const ls = lotes.filter(l => l.estado === e); return `<button class="fil ${EST[e].c}" data-a="verEst" data-v="${e}"><span>${EST[e].filme}</span><b>${num(ls.reduce((s, l) => s + Number(l.qtd), 0))}</b><span>${esc(EST[e].curto)} · ${ls.length} lote(s)</span></button>`; }).join('');
+  const pts = lotes.filter(l => preto(item(l.item)));
+  const filmePreto = `<button class="fil f-pt" data-a="verPreto"><span>Preto</span><b>${num(pts.reduce((s, l) => s + Number(l.qtd), 0))}</b><span>Controlado / alto valor · ${pts.length} lote(s)</span></button>`;
+  const al = alertas();
+  const abertos = DB.Processos.filter(p => p.situacao === 'aberto');
+  const comQuem = { Chefia: 0, Carteira: 0, Depósito: 0 }; abertos.forEach(p => { const e = proxima(p); if (e) comQuem[e.raia]++; });
+  const ag = abertos.filter(p => p.data && p.data >= hoje() && p.data <= addDias(hoje(), 14)).sort((a, b) => a.data.localeCompare(b.data));
+  const m = new Date().getMonth() + 1, ini = Number(CFG.turnoInicio), fim = Number(CFG.turnoFim);
+  const turno = ini > fim ? (m >= ini || m <= fim) : (m >= ini && m <= fim);
+  const nomeMes = n => ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][(n + 11) % 12];
+  const anoIni = (() => { const d = new Date(); let a = d.getFullYear(); const mi = turno ? ini : (fim % 12) + 1; if (m < mi) a--; return a + '-' + pad(mi) + '-01'; })();
+  const tipoTurno = turno ? 'DISTRIBUICAO' : 'RECOLHIMENTO';
+  const doTurno = DB.Processos.filter(p => p.tipo === tipoTurno && (p.criado || '') >= anoIni);
+  return `<h2>Painel</h2>
+  <div class="card"><div class="row"><h3 class="sp">Filmes no depósito</h3><a href="#normas" class="pq">O que cada cor quer dizer</a></div><div class="filmes">${filmes}${filmePreto}</div>
+  <p class="mut pq" style="margin:10px 0 0">Quantidade de unidades somadas por situação. Toque numa cor para ver os lotes.</p></div>
+  <div class="grid">
+   <div class="card"><h3>Precisa de atenção</h3>${al.length ? al.map(x => `<div class="alerta"><span class="dot" style="background:${x.cor}"></span><div><a href="${x.h}"><b>${x.t}</b></a><div class="mut pq">${x.d}</div></div></div>`).join('') : '<div class="vazio">Nada pendente. Tudo em dia.</div>'}</div>
+   <div class="card"><h3>Agenda dos próximos 14 dias</h3>${ag.length ? ag.map(p => `<div class="alerta"><div class="cond" style="font-size:22px;width:56px;flex:none">${fmt(p.data).slice(0, 5)}</div><div>${tipoTag(p.tipo)} <a href="#proc-${p.id}"><b>${esc(p.numero)}</b></a><div class="mut pq">${esc(p.om)}</div></div></div>`).join('') : '<div class="vazio">Nada agendado.</div>'}<p class="pq"><a href="#agenda">Ver agenda completa</a></p></div>
+   <div class="card"><h3>Processos abertos: ${abertos.length}</h3>
+    <table><tbody>${Object.keys(PROC).map(t => `<tr><td>${tipoTag(t)}</td><td class="n">${abertos.filter(p => p.tipo === t).length}</td></tr>`).join('')}</tbody></table>
+    <h3 style="margin-top:14px">Com quem está a próxima etapa</h3>
+    ${Object.entries(comQuem).map(([k, v]) => { const max = Math.max(1, ...Object.values(comQuem)); return `<div class="row" style="margin:6px 0"><span style="width:80px">${k}</span><div class="bar sp"><i style="width:${v / max * 100}%"></i></div><b style="width:24px;text-align:right">${v}</b></div>`; }).join('')}
+   </div>
+   <div class="card"><h3>${turno ? 'Turno de distribuição' : 'Contraturno: recolhimento'} (${nomeMes(turno ? ini : fim + 1)} a ${nomeMes(turno ? fim : ini - 1)})</h3>
+    <p class="mut pq" style="margin-top:0">${turno ? 'Período de distribuir o fardamento da incorporação.' : 'Período de recolher material, combinado com a Região.'} Desde ${fmt(anoIni)}:</p>
+    <div class="row"><div class="sp"><div class="cond" style="font-size:40px">${doTurno.filter(p => p.situacao === 'concluido').length}</div><span class="mut pq">concluídos</span></div>
+    <div class="sp"><div class="cond" style="font-size:40px">${doTurno.filter(p => p.situacao === 'aberto').length}</div><span class="mut pq">em andamento</span></div></div>
+    <p class="mut pq">Os meses do turno mudam em Configurações.</p></div>
+  </div>`;
+}
+
+// ----------------------------------------------------------------------- lista de processos
+function telaProcessos() {
+  const f = FILTRO, b = f.procBusca.toLowerCase();
+  const l = DB.Processos.filter(p => (!f.procTipo || p.tipo === f.procTipo) && (!f.procSit || p.situacao === f.procSit) && (!b || `${p.numero} ${p.om} ${p.diex}`.toLowerCase().includes(b)))
+    .sort((x, y) => { const px = prazoDe(x, proxima(x)), py = prazoDe(y, proxima(y)); return (px ? px.falta : 999) - (py ? py.falta : 999) || String(y.criado).localeCompare(String(x.criado)); });
+  return `<div class="row"><h2 class="sp">Processos</h2>${podeEditar() ? '<button class="bt pri" data-a="novoProc">Novo processo</button>' : ''}</div>
+  <div class="tabs">${[['', 'Todos'], ...Object.keys(PROC).map(k => [k, PROC[k].nome])].map(([k, n]) => `<button class="${f.procTipo === k ? 'on' : ''}" data-a="fProcTipo" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="row" style="margin-bottom:12px"><input id="procBusca" placeholder="Buscar nº da ordem, OM ou DIEx" value="${esc(f.procBusca)}" style="max-width:340px">
+   <select id="procSit" style="max-width:200px"><option value="aberto" ${f.procSit === 'aberto' ? 'selected' : ''}>Abertos</option><option value="concluido" ${f.procSit === 'concluido' ? 'selected' : ''}>Concluídos</option><option value="cancelado" ${f.procSit === 'cancelado' ? 'selected' : ''}>Cancelados</option><option value="" ${!f.procSit ? 'selected' : ''}>Todos</option></select></div>
+  <div class="card">${l.length ? `<table class="stack"><thead><tr><th>Processo</th><th>Nº</th><th>OM / empresa</th><th>Próxima etapa</th><th>Prazo</th><th>Andamento</th></tr></thead><tbody>
+  ${l.map(p => { const e = proxima(p), [a, t] = progresso(p); return `<tr class="clic" data-a="abrir" data-v="${p.id}"><td>${tipoTag(p.tipo)}</td><td><b>${esc(p.numero)}</b></td><td>${esc(p.om)}</td>
+   <td>${e ? `<span class="raia">${e.raia}</span> ${esc(e.t)}` : `<span class="mut">${p.situacao === 'cancelado' ? 'Cancelado' : 'Concluído'}</span>`}</td><td>${badgePrazo(prazoDe(p, e))}</td>
+   <td><div class="row" style="flex-wrap:nowrap"><div class="bar sp"><i style="width:${a / t * 100}%"></i></div><span class="pq">${a}/${t}</span></div></td></tr>`; }).join('')}</tbody></table>` : '<div class="vazio">Nenhum processo com esse filtro.</div>'}</div>`;
+}
+
+// ----------------------------------------------------------------------- processo
+function telaProcesso(id) {
+  const p = proc(id); if (!p) return '<div class="vazio">Processo não encontrado.</div>';
+  const d = PROC[p.tipo], prox = proxima(p), [a, t] = progresso(p), pe = podeEditar() && p.situacao === 'aberto';
+  const lotes = DB.Lotes.filter(l => l.proc === p.id);
+  const movs = DB.Movimentos.filter(m => m.proc === p.id).sort((x, y) => String(y.d).localeCompare(String(x.d)));
+  let ramoAtual = null;
+  const etapas = visiveis(p).map((e, i) => {
+    let cab = '';
+    if ((e.r || null) !== ramoAtual) { ramoAtual = e.r || null; if (e.r) cab = `<div class="ramo">Caminho: ${esc(nomeRamo(p.tipo, e.r))}</div>`; }
+    const f = p.feitas?.[e.id], ehProx = prox && prox.id === e.id, pz = !f ? prazoDe(p, e) : null;
+    const campoV = e.campo ? (e.campo.proc ? p[e.campo.k] : (p.docs || {})[e.campo.k]) : '';
+    return cab + `<div class="etapa ${f ? 'feita' : ''} ${ehProx ? 'prox' : ''}"><div class="ck">${f ? '✓' : i + 1}</div><div>
+     <div class="row" style="gap:6px"><span class="raia">${e.raia}</span>${e.sug ? '<span class="sug" title="Etapa sugerida na revisão dos diagramas">sugestão</span>' : ''}${badgePrazo(pz)}</div>
+     <div class="t" style="margin-top:4px">${esc(e.t)}</div>
+     ${e.lista ? `<div style="margin-top:6px">${e.lista.map((x, j) => { const ok = (p.docs?.['lista_' + e.id] || []).includes(j); return `<label class="row pq" style="gap:6px;flex-wrap:nowrap"><input type="checkbox" style="width:auto" data-a="lista" data-v="${p.id}|${e.id}|${j}" ${ok ? 'checked' : ''} ${pe ? '' : 'disabled'}>${j + 1}. ${esc(x)}</label>`; }).join('')}</div>` : ''}
+     ${e.ajuda ? `<div class="mut pq">${esc(e.ajuda)}</div>` : ''}
+     ${e.campo && campoV ? `<div class="pq">${esc(e.campo.rot)}: <b>${esc(e.campo.tipo === 'date' ? fmt(campoV) : campoV)}</b></div>` : ''}
+     ${f ? `<div class="mut pq">Feito em ${fmt(f.d)} por ${esc(f.por)}${f.esc ? ' · ' + esc(f.esc) : ''}</div>` : ''}
+     ${pe ? `<div class="row" style="margin-top:8px">${!f ? `<button class="bt sm ${ehProx ? 'pri' : ''}" data-a="fazer" data-v="${p.id}|${e.id}">${e.acao ? esc(e.acao.rot) : e.decide ? 'Registrar decisão' : 'Concluir etapa'}</button>` : ''}
+       ${f && e.acao ? `<button class="bt sm" data-a="acao" data-v="${p.id}|${e.id}">Movimentar de novo</button>` : ''}
+       ${f && !e.auto ? `<button class="bt sm" data-a="desfazer" data-v="${p.id}|${e.id}">Desmarcar</button>` : ''}</div>` : ''}
+    </div></div>`;
+  }).join('');
+  const docs = Object.entries(p.docs || {}).filter(([k]) => !k.startsWith('lista_') && k !== 'motivo');
+  return `<p><a href="#processos">← Processos</a></p>
+  <div class="row"><div class="sp">${tipoTag(p.tipo)}<h2 style="margin-top:6px">${esc(d.ordem)} ${esc(p.numero)}</h2></div>
+   <div class="row"><button class="bt" data-a="fichaProc" data-v="${p.id}">Imprimir ficha</button>${pe ? `<button class="bt" data-a="editProc" data-v="${p.id}">Editar dados</button><button class="bt per" data-a="cancProc" data-v="${p.id}">Cancelar</button>` : ''}</div></div>
+  <div class="grid">
+  <div class="card" style="grid-column:1/-1"><div class="f2">
+   <div><span class="mut pq">${esc(d.om)}</span><div><b>${esc(p.om)}</b></div></div>
+   <div><span class="mut pq">DIEx (SPED)</span><div>${esc(p.diex || '—')}</div></div>
+   <div><span class="mut pq">Data agendada</span><div>${p.data ? fmt(p.data) : '—'}</div></div>
+   ${p.tipo === 'RECEBIMENTO' ? `<div><span class="mut pq">Prazo do TRD (contrato)</span><div>${p.prazoTRD ? fmt(p.prazoTRD) : '—'}</div></div>` : ''}
+   <div><span class="mut pq">Responsável</span><div>${esc(p.responsavel || '—')}</div></div>
+   <div><span class="mut pq">Situação</span><div><b>${p.situacao === 'aberto' ? 'Aberto' : p.situacao === 'concluido' ? 'Concluído' : 'Cancelado'}</b> · ${a}/${t} etapas</div></div>
+  </div>
+  ${docs.length ? `<p class="pq" style="margin-bottom:0">${docs.map(([k, v]) => `${esc(k.toUpperCase())}: <b>${esc(/^\d{4}-\d\d-\d\d$/.test(v) ? fmt(v) : v)}</b>`).join(' · ')}</p>` : ''}
+  ${p.docs?.motivo ? `<p class="pq"><b>Motivo:</b> ${esc(p.docs.motivo)}</p>` : ''}
+  ${p.obs ? `<p class="pq mut" style="margin-bottom:0">${esc(p.obs)}</p>` : ''}</div>
+  </div>
+  <div class="grid">
+   <div class="card"><h3>Etapas</h3>${etapas}${!prox && p.situacao === 'aberto' ? '' : ''}</div>
+   <div>
+    <div class="card"><h3>Itens da ordem</h3>${(p.itens || []).length ? `<table><thead><tr><th>Item</th><th class="n">Qtd</th></tr></thead><tbody>${p.itens.map(x => `<tr><td>${esc(item(x.item)?.nome || x.item)}</td><td class="n">${num(x.qtd)} ${esc(item(x.item)?.unidade || '')}</td></tr>`).join('')}</tbody></table>` : '<div class="vazio">Sem itens. Use "Editar dados".</div>'}</div>
+    <div class="card"><h3>Lotes deste processo</h3>${lotes.length ? tabelaLotes(lotes, true) : '<div class="vazio">Nenhum lote no depósito ligado a este processo.</div>'}</div>
+    <div class="card"><h3>Histórico de estoque</h3>${movs.length ? tabelaMov(movs.slice(0, 30)) : '<div class="vazio">Sem movimentação.</div>'}</div>
+   </div>
+  </div>`;
+}
+function nomeRamo(tipo, r) { for (const e of PROC[tipo].etapas) for (const o of e.decide?.op || []) if (o.ramo === r) return o.rot; return r; }
+
+// ----------------------------------------------------------------------- estoque
+function tabelaLotes(ls, curto) {
+  return `<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Situação</th><th class="n">Qtd</th>${curto ? '' : '<th>Depósito</th><th>Endereço</th>'}<th>Entrada</th>${curto ? '' : '<th>Documento</th>'}<th></th></tr></thead><tbody>
+  ${ls.map(l => { const it = item(l.item); return `<tr><td><b>${esc(it?.nome || l.item)}</b>${l.classe ? `<div class="mut pq">${esc(l.classe)}ª classe</div>` : ''}</td><td>${chipEst(l.estado, it)}</td><td class="n">${num(l.qtd)} ${esc(it?.unidade || '')}</td>
+   ${curto ? '' : `<td>${esc(depNome(l.deposito))}</td><td>${esc(l.endereco || '')}</td>`}<td class="n">${fmt(l.entrada)}<div class="mut pq">${idadeLote(l)} d</div></td>${curto ? '' : `<td class="pq">${esc(l.doc || '')}${l.proc && proc(l.proc) ? `<div><a href="#proc-${l.proc}">${esc(PROC[proc(l.proc).tipo].nome)} ${esc(proc(l.proc).numero)}</a></div>` : ''}</td>`}
+   <td><button class="bt sm" data-a="lote" data-v="${l.id}">Abrir</button></td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function tabelaMov(ms) {
+  return `<div class="scroll"><table class="stack"><thead><tr><th>Quando</th><th>Item</th><th>Movimento</th><th class="n">Qtd</th><th>Quem</th></tr></thead><tbody>
+  ${ms.map(m => `<tr><td class="pq">${esc(fmt(m.d) + String(m.d || '').slice(10))}</td><td>${esc(item(m.item)?.nome || m.item)}</td><td class="pq">${esc(m.de)} → ${esc(m.para)}${m.obs ? `<div class="mut">${esc(m.obs)}</div>` : ''}</td><td class="n">${num(m.qtd)}</td><td class="pq">${esc(String(m.por || '').replace(/\s*<.*>/, ''))}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function telaEstoque() {
+  const f = FILTRO;
+  const tabs = `<div class="tabs">${[['itens', 'Por item'], ['lotes', 'Lotes'], ['mov', 'Histórico']].map(([k, n]) => `<button class="${f.estTab === k ? 'on' : ''}" data-a="estTab" data-v="${k}">${n}</button>`).join('')}</div>`;
+  let corpo = '';
+  if (f.estTab === 'itens') {
+    const its = DB.Itens.filter(it => DB.Lotes.some(l => l.item === it.id) || Number(it.nivelMin)).sort((a, b) => a.nome.localeCompare(b.nome));
+    corpo = `<div class="card scroll"><table class="stack"><thead><tr><th>Item</th><th>Conta</th>${ORDEM_EST.map(e => `<th class="n"><span class="chip"><i class="${EST[e].c}"></i>${EST[e].curto}</span></th>`).join('')}<th class="n">Total</th></tr></thead><tbody>
+    ${its.map(it => { const min = Number(it.nivelMin) || 0, disp = saldo(it.id, 'DISPONIVEL'); return `<tr class="clic" data-a="verItem" data-v="${it.id}"><td><b>${esc(it.nome)}</b>${preto(it) ? ' <span class="chip"><i class="f-pt"></i>preto</span>' : ''}${min && disp < min ? '<div class="pq" style="color:var(--vm)">abaixo do mínimo</div>' : ''}</td><td class="pq">${esc(it.conta || '')}</td>
+     ${ORDEM_EST.map(e => { const s = saldo(it.id, e); return `<td class="n">${s ? num(s) : '<span class="mut">–</span>'}</td>`; }).join('')}<td class="n"><b>${num(saldo(it.id))}</b> ${esc(it.unidade || '')}</td></tr>`; }).join('')}</tbody></table>${its.length ? '' : '<div class="vazio">Sem estoque. Cadastre os itens no Catálogo e dê a entrada do saldo inicial.</div>'}</div>`;
+  } else if (f.estTab === 'lotes') {
+    const b = f.lotesBusca.toLowerCase();
+    const ls = DB.Lotes.filter(l => (!f.lotesEst || (f.lotesEst === 'PRETO' ? preto(item(l.item)) : l.estado === f.lotesEst)) && (!f.lotesDep || l.deposito === f.lotesDep) && (!b || `${item(l.item)?.nome} ${l.endereco} ${l.doc}`.toLowerCase().includes(b)))
+      .sort((x, y) => String(item(x.item)?.nome).localeCompare(String(item(y.item)?.nome)) || String(x.entrada).localeCompare(String(y.entrada)));
+    corpo = `<div class="row" style="margin-bottom:12px"><input id="lotesBusca" placeholder="Buscar item, endereço ou documento" value="${esc(f.lotesBusca)}" style="max-width:300px">
+     <select id="lotesEst" style="max-width:230px"><option value="">Todas as situações</option>${ORDEM_EST.map(e => `<option value="${e}" ${f.lotesEst === e ? 'selected' : ''}>${EST[e].filme}: ${EST[e].curto}</option>`).join('')}<option value="PRETO" ${f.lotesEst === 'PRETO' ? 'selected' : ''}>Preto: controlado / alto valor</option></select>
+     <select id="lotesDep" style="max-width:260px"><option value="">Todos os depósitos</option>${DB.Depositos.map(d => `<option value="${d.id}" ${f.lotesDep === d.id ? 'selected' : ''}>${esc(d.nome)}</option>`).join('')}</select>
+     ${ls.length ? `<button class="bt" data-a="placas">Imprimir placas (${ls.length})</button>` : ''}</div>
+    <div class="card">${ls.length ? tabelaLotes(ls) : '<div class="vazio">Nenhum lote com esse filtro.</div>'}</div>`;
+  } else {
+    const ms = DB.Movimentos.slice().sort((x, y) => String(y.d).localeCompare(String(x.d))).slice(0, 200);
+    corpo = `<div class="card">${ms.length ? tabelaMov(ms) : '<div class="vazio">Sem movimentação.</div>'}<p class="mut pq">Últimos 200 movimentos. O histórico completo fica na aba Movimentos da planilha.</p></div>`;
+  }
+  return `<div class="row"><h2 class="sp">Estoque</h2>${podeEditar() ? '<button class="bt pri" data-a="entradaManual">Entrada manual</button>' : ''}</div>${tabs}${corpo}`;
+}
+
+// ----------------------------------------------------------------------- agenda
+function telaAgenda() {
+  const ps = DB.Processos.filter(p => p.situacao === 'aberto' && p.data).sort((a, b) => a.data.localeCompare(b.data));
+  const sem = DB.Processos.filter(p => p.situacao === 'aberto' && !p.data);
+  const grupos = {}; ps.forEach(p => (grupos[p.data] = grupos[p.data] || []).push(p));
+  const dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  return `<h2>Agenda</h2>
+  <div class="grid"><div class="card" style="grid-column:span 2">${Object.keys(grupos).length ? Object.entries(grupos).map(([d, l]) => `<div class="alerta"><div style="width:74px;flex:none"><div class="cond" style="font-size:26px">${fmt(d).slice(0, 5)}</div><div class="mut pq">${dias[dt(d).getDay()]}${d < hoje() ? ' · passou' : d === hoje() ? ' · hoje' : ''}</div></div>
+   <div class="sp">${l.map(p => `<div style="margin-bottom:6px">${tipoTag(p.tipo)} <a href="#proc-${p.id}"><b>${esc(p.numero)}</b></a> · ${esc(p.om)}<div class="mut pq">Próxima etapa: ${esc(proxima(p)?.t || '')}</div></div>`).join('')}</div></div>`).join('') : '<div class="vazio">Nada agendado.</div>'}</div>
+  <div class="card"><h3>Abertos sem data</h3>${sem.length ? sem.map(p => `<div class="alerta"><div>${tipoTag(p.tipo)} <a href="#proc-${p.id}"><b>${esc(p.numero)}</b></a><div class="mut pq">${esc(p.om)}</div></div></div>`).join('') : '<div class="vazio">Todos têm data.</div>'}
+   <p class="mut pq">A data entra pelo próprio processo, na etapa de agendamento. Quem já usa o Google Agenda para as OM marcarem pode continuar: aqui fica o controle do depósito.</p></div></div>`;
+}
+
+// ----------------------------------------------------------------------- catálogo
+function telaItens() {
+  const its = DB.Itens.slice().sort((a, b) => a.nome.localeCompare(b.nome));
+  return `<div class="row"><h2 class="sp">Catálogo de itens</h2>${podeEditar() ? '<button class="bt" data-a="importItens">Colar da planilha</button><button class="bt pri" data-a="novoItem">Novo item</button>' : ''}</div>
+  <div class="card scroll">${its.length ? `<table class="stack"><thead><tr><th>Item</th><th>NEE</th><th>Conta contábil</th><th>Depósito padrão</th><th class="n">Disponível</th><th class="n">Mín · Oper · Máx</th><th></th></tr></thead><tbody>
+  ${its.map(it => { const min = Number(it.nivelMin) || 0, op = Number(it.nivelOper) || 0, disp = saldo(it.id, 'DISPONIVEL'); return `<tr><td><b>${esc(it.nome)}</b> <span class="mut pq">${esc(it.unidade || '')}${it.tipo ? ' · ' + esc(it.tipo) : ''}</span>${preto(it) ? ` <span class="chip"><i class="f-pt"></i>${sim(it.controlado) ? 'controlado' : 'alto valor'}</span>` : ''}</td>
+   <td class="pq">${esc(it.nee || '')}</td><td class="pq">${esc(it.conta || '')}</td><td class="pq">${esc(depNome(it.deposito))}</td><td class="n" ${min && disp < min ? 'style="color:var(--vm);font-weight:700"' : ''}>${num(disp)}</td>
+   <td class="n pq">${min || op ? `${num(min)} · ${num(op)} · ${num(min + op)}` : '–'}</td><td>${podeEditar() ? `<button class="bt sm" data-a="editItem" data-v="${it.id}">Editar</button>` : ''}</td></tr>`; }).join('')}</tbody></table>` : '<div class="vazio">Nenhum item. Cadastre um por um ou cole a lista da planilha.</div>'}
+  <p class="mut pq">Nível máximo = mínimo + operacional (RAE, art. 55). O painel avisa quando o disponível fica abaixo do mínimo.</p></div>`;
+}
+
+// ----------------------------------------------------------------------- configurações
+function telaConfig() {
+  const ad = ehAdmin();
+  return `<h2>Configurações</h2>
+  <div class="grid">
+  <div class="card"><h3>Geral</h3>
+   ${campo('cNome', 'Nome do sistema', CFG.nome || 'Depósito de Classe II', !ad)}${campo('cOm', 'OM / seção (aparece no cabeçalho)', CFG.om || '', !ad)}
+   <div class="f2">${campo('cTRP', 'Alerta: aguardando liberação há mais de (dias)', CFG.diasAlertaTRP, !ad, 'number')}${campo('cSep', 'Alerta: separado sem entrega há mais de (dias)', CFG.diasAlertaSeparado, !ad, 'number')}
+   ${campo('cTi', 'Turno de distribuição começa no mês', CFG.turnoInicio, !ad, 'number')}${campo('cTf', 'e termina no mês', CFG.turnoFim, !ad, 'number')}</div>
+   <div class="f2">${selDep('cDepRec', 'Depósito de recebimento (TRP)', CFG.depRecebimento || 'd3', !ad)}${selDep('cDepExp', 'Expedição', CFG.depExpedicao || 'exp', !ad)}</div>
+   <div class="fld"><label for="cFer">Feriados (dd/mm/aaaa, um por linha), para contar dias úteis</label><textarea id="cFer" ${ad ? '' : 'disabled'}>${esc(CFG.feriados || '')}</textarea></div>
+   ${ad ? '<button class="bt pri" data-a="salvarCfg">Salvar</button>' : '<p class="mut pq">Só o administrador altera.</p>'}</div>
+  <div class="card"><h3>Depósitos</h3><p class="mut pq" style="margin-top:0">Separados por conta contábil. Confira a numeração atual e as contas.</p>
+   <table class="stack"><thead><tr><th>Depósito</th><th>Contas contábeis</th><th></th></tr></thead><tbody>${DB.Depositos.map(d => `<tr><td><b>${esc(d.nome)}</b><div class="mut pq">${esc(d.descricao || '')}</div></td><td class="pq">${esc(d.contas || '—')}</td><td>${ad ? `<button class="bt sm" data-a="editDep" data-v="${d.id}">Editar</button>` : ''}</td></tr>`).join('')}</tbody></table>
+   ${ad ? '<p><button class="bt" data-a="editDep" data-v="">Novo depósito</button></p>' : ''}</div>
+  ${GAS && ad ? `<div class="card"><h3>Usuários</h3><table class="stack"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th></th></tr></thead><tbody>${DB.Usuarios.map(u => `<tr><td>${esc(u.nome)}${String(u.ativo).toUpperCase() === 'FALSE' ? ' <span class="mut">(sem acesso)</span>' : ''}</td><td class="pq">${esc(u.email)}</td><td>${esc(u.perfil)}</td><td><button class="bt sm" data-a="editUsu" data-v="${u.id}">Editar</button></td></tr>`).join('')}</tbody></table>
+   <p><button class="bt" data-a="editUsu" data-v="">Novo usuário</button></p><p class="mut pq">Perfis: admin (tudo), chefia, carteira e depósito (lançam), consulta (só vê).</p></div>` : ''}
+  <div class="card"><h3>Cópia dos dados</h3><p class="mut pq" style="margin-top:0">${GAS ? 'Os dados ficam na planilha do Google. A cópia abaixo serve para guardar fora.' : 'Na demonstração os dados ficam só neste navegador.'}</p>
+   <div class="row"><button class="bt" data-a="exportCsv">Copiar estoque (para colar no Excel)</button>${GAS ? '' : '<button class="bt per" data-a="resetDemo">Voltar aos dados de exemplo</button>'}</div></div>
+  </div>`;
+}
+const campo = (id, rot, v, dis, tipo = 'text') => `<div class="fld"><label for="${id}">${rot}</label><input id="${id}" type="${tipo}" value="${esc(v ?? '')}" ${dis ? 'disabled' : ''}></div>`;
+const selDep = (id, rot, v, dis) => `<div class="fld"><label for="${id}">${rot}</label><select id="${id}" ${dis ? 'disabled' : ''}>${DB.Depositos.map(d => `<option value="${d.id}" ${d.id === v ? 'selected' : ''}>${esc(d.nome)}</option>`).join('')}</select></div>`;
+const optDep = v => DB.Depositos.map(d => `<option value="${d.id}" ${d.id === v ? 'selected' : ''}>${esc(d.nome)}</option>`).join('');
+const optItem = v => DB.Itens.slice().sort((a, b) => a.nome.localeCompare(b.nome)).map(i => `<option value="${i.id}" ${i.id === v ? 'selected' : ''}>${esc(i.nome)}</option>`).join('');
+
+// ----------------------------------------------------------------------- normas e cores
+function telaNormas() {
+  return `<h2>Código de cores e base normativa</h2>
+  <div class="card"><h3>O filme diz o que se pode fazer com a carga</h3>
+  <table class="stack"><thead><tr><th>Filme</th><th>Situação no sistema</th><th>Regra</th></tr></thead><tbody>
+  ${ORDEM_EST.map(e => `<tr><td><span class="chip"><i class="${EST[e].c}"></i>${EST[e].filme}</span></td><td><b>${EST[e].nome}</b></td><td>${esc(EST[e].regra)}</td></tr>`).join('')}
+  <tr><td><span class="chip"><i class="f-pt"></i>Preto</span></td><td><b>Controlado ou alto valor</b> (marcado no item)</td><td>Capacete, colete balístico e outros controlados. O filme preto avisa o cuidado; a placa do lote mostra a situação (disponível, rejeitado, em transferência...).</td></tr>
+  </tbody></table>
+  <p class="pq"><b>Regra que o sistema garante:</b> só sai na distribuição ou na transferência o que estiver <b>disponível (verde)</b>, e sempre sugerindo o lote mais antigo primeiro (RAE, art. 75). Material aguardando liberação ou rejeitado não aparece para separar.</p>
+  <p class="pq mut">A cor azul para o recolhido é sugestão: o código original não tinha cor para o material que volta da tropa.</p></div>
+  <div class="grid">
+  <div class="card"><h3>RAE (EB10-R-01.003, Port. C Ex 1.555/2021)</h3><ul class="pq" style="padding-left:18px;margin:0">
+   <li><b>Art. 50</b>: guias de fornecimento, remessa, transferência e recolhimento, separadas para permanente e consumo, com nº, origem e destino, data, descrição pelo catálogo, quantidade, unidade, preços, assinaturas e NEE/NSN.</li>
+   <li><b>Art. 53</b>: suprimento controlado (alto custo, altamente técnico, periculoso, crítico ou estratégico) tem distribuição e desfazimento controlados pelo órgão gestor.</li>
+   <li><b>Art. 55</b>: níveis de suprimento. Operacional, mínimo e máximo (mínimo + operacional).</li>
+   <li><b>Arts. 57 e 58</b>: recebimento e exame por agente ou CREM; o TREM sai em <b>8 dias úteis</b>, prorrogáveis pelo OD (art. 140).</li>
+   <li><b>Art. 59</b>: o material chega com NF ou guia, e o encarregado formaliza a entrega ao Fisc Adm na hora.</li>
+   <li><b>Art. 60</b>: exame ou análise em laboratório quando necessário.</li>
+   <li><b>Art. 61</b>: recebimento provisório (conformidade com a especificação) e definitivo (qualidade e quantidade); o contratado substitui o que tiver defeito.</li>
+   <li><b>Art. 64</b>: divergência vai ao OD na hora; em material vindo de outra OM, a apuração é da OM de origem (§ 4º).</li>
+   <li><b>Art. 68</b>: inclusão em carga publicada em boletim, com TREM, origem, quantidade, preço e documento de entrega.</li>
+   <li><b>Art. 72</b>: distribuição por ordem publicada; o recebedor formaliza em 5 dias úteis; sem sistema, pedido provisório lançado em até 8 dias úteis.</li>
+   <li><b>Art. 75</b>: o material há mais tempo em depósito tem preferência na distribuição.</li>
+   <li><b>Arts. 76 a 85</b>: descarga; controlado depende de homologação do órgão gestor; TEAM pela CEAM.</li>
+   <li><b>Art. 86</b>: no recolhimento, a guia traz quantidade, data, tempo mínimo de duração, motivo e validade.</li>
+   <li><b>Art. 87</b>: classificação do recolhido em 1ª a 4ª classe; 1ª e 2ª podem ser redistribuídas.</li>
+   <li><b>Art. 131</b>: passagem de material do encarregado de depósito de OP em até 20 dias úteis.</li></ul></div>
+  <div class="card"><h3>Batalhão de Suprimento (EB70-MC-10.359)</h3><ul class="pq" style="padding-left:18px;margin:0">
+   <li>Classe II é material de intendência: fardamento, equipamento, móveis, utensílios, material de acampamento e de expediente, publicações e vestuário DQBRN (1.3.4).</li>
+   <li>Atividades de suprimento: levantar necessidades, obter, receber, armazenar e distribuir (1.2.3); receber inclui estabelecer o destino inicial, priorizar o armazenamento e inventariar (2.2.2).</li>
+   <li>Classe II pede instalação fixa protegida do tempo e grandes áreas de recebimento, romaneio e manobra; o recebimento deve ser coordenado com o escalão superior (5.4.2.2).</li>
+   <li>Unitização: unir itens em volumes que a viatura e quem recebe consigam movimentar (1.3.18).</li></ul>
+   <h3 style="margin-top:16px">Portaria 207-COLOG</h3><p class="pq" style="margin:0">É a EB40-IR-30.500, gestão de <b>combustíveis</b> (Classe III). Não se aplica ao depósito de Classe II.</p></div>
+  </div>`;
+}
+
+// ======================================================================= ações (cliques)
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-a]'); if (!b) return;
+  if (b.tagName === 'INPUT' && b.type === 'checkbox') return;
+  const a = b.dataset.a, v = b.dataset.v;
+  const H = {
+    sair: async () => { try { await apiPub('sair', TOKEN); } catch (e) { } TOKEN = null; LS && LS.removeItem('depcl2-token'); telaLogin(); },
+    verEst: () => { FILTRO.estTab = 'lotes'; FILTRO.lotesEst = v; location.hash = 'estoque'; render(); },
+    verPreto: () => { FILTRO.estTab = 'lotes'; FILTRO.lotesEst = 'PRETO'; location.hash = 'estoque'; render(); },
+    verItem: () => { FILTRO.estTab = 'lotes'; FILTRO.lotesEst = ''; FILTRO.lotesBusca = item(v)?.nome || ''; render(); },
+    estTab: () => { FILTRO.estTab = v; render(); },
+    fProcTipo: () => { FILTRO.procTipo = v; render(); },
+    abrir: () => { location.hash = 'proc-' + v; },
+    novoProc: () => formProc(null),
+    editProc: () => formProc(proc(v)),
+    cancProc: () => cancelarProc(proc(v)),
+    fichaProc: () => fichaProc(proc(v)),
+    fazer: () => { const [pid, eid] = v.split('|'); fazerEtapa(proc(pid), eid); },
+    acao: () => { const [pid, eid] = v.split('|'); abrirAcao(proc(pid), PROC[proc(pid).tipo].etapas.find(e => e.id === eid), false); },
+    desfazer: () => { const [pid, eid] = v.split('|'); desfazerEtapa(proc(pid), eid); },
+    lote: () => abrirLote(v),
+    placas: () => imprimirPlacas(lotesFiltrados()),
+    entradaManual: () => formEntradaManual(),
+    novoItem: () => formItem(null), editItem: () => formItem(item(v)), importItens: () => formImport(),
+    salvarCfg: () => salvarCfg(), editDep: () => formDep(v ? dep(v) : null), editUsu: () => formUsu(v ? DB.Usuarios.find(u => u.id === v) : null),
+    exportCsv: () => exportCsv(),
+    resetDemo: async () => { if (await confirmar('Apagar o que foi feito na demonstração e voltar aos dados de exemplo?')) { DEMO.reiniciar(); await carregar(); toast('Dados de exemplo restaurados.'); } }
+  };
+  if (H[a]) { ev.preventDefault(); try { await H[a](); } catch (e) { aviso(msgErro(e)); } }
+});
+document.addEventListener('change', async ev => {
+  const t = ev.target;
+  if (t.dataset.a === 'lista') {
+    const [pid, eid, j] = t.dataset.v.split('|'); const tx = new Tx(), p = tx.get('Processos', pid);
+    p.docs = p.docs || {}; const l = new Set(p.docs['lista_' + eid] || []); t.checked ? l.add(Number(j)) : l.delete(Number(j)); p.docs['lista_' + eid] = [...l].sort();
+    p.atualizado = agoraTxt(); tx.put('Processos', p); await gravar(tx);
+  }
+  if (t.id === 'procSit') { FILTRO.procSit = t.value; render(); }
+  if (t.id === 'lotesEst') { FILTRO.lotesEst = t.value; render(); }
+  if (t.id === 'lotesDep') { FILTRO.lotesDep = t.value; render(); }
+});
+let tmBusca;
+document.addEventListener('input', ev => {
+  const t = ev.target; if (!['procBusca', 'lotesBusca'].includes(t.id)) return;
+  clearTimeout(tmBusca); tmBusca = setTimeout(() => { FILTRO[t.id] = t.value; const pos = t.selectionStart; render(); const n = document.getElementById(t.id); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
+});
+function lotesFiltrados() {
+  const f = FILTRO, b = f.lotesBusca.toLowerCase();
+  return DB.Lotes.filter(l => (!f.lotesEst || (f.lotesEst === 'PRETO' ? preto(item(l.item)) : l.estado === f.lotesEst)) && (!f.lotesDep || l.deposito === f.lotesDep) && (!b || `${item(l.item)?.nome} ${l.endereco} ${l.doc}`.toLowerCase().includes(b)));
+}
+
+// ======================================================================= caixas de diálogo
+let modFecha = null;
+function modal(titulo, corpo, botoes) {
+  return new Promise(res => {
+    $('#modcx').innerHTML = `<h3>${titulo}</h3><div id="modcorpo">${corpo}</div><div class="rod">${botoes.map((b, i) => `<button class="bt ${b.cls || ''}" data-m="${i}">${b.rot}</button>`).join('')}</div>`;
+    $('#mod').classList.add('on');
+    const fechar = r => { $('#mod').classList.remove('on'); $('#modcx').innerHTML = ''; modFecha = null; res(r); };
+    modFecha = () => fechar(null);
+    $('#modcx').querySelectorAll('[data-m]').forEach(bt => bt.onclick = async () => {
+      const b = botoes[Number(bt.dataset.m)];
+      if (!b.fn) return fechar(b.v ?? null);
+      bt.disabled = true;
+      try { const r = await b.fn(); if (r !== false) fechar(r); } catch (e) { aviso(msgErro(e), true); } finally { bt.disabled = false; }
+    });
+    const f = $('#modcx').querySelector('input:not([type=checkbox]),select,textarea'); if (f) setTimeout(() => f.focus(), 30);
+  });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modFecha) modFecha(); });
+function aviso(m, dentro) {
+  if (dentro && $('#mod').classList.contains('on')) { let d = $('#modErro'); if (!d) { d = document.createElement('p'); d.id = 'modErro'; d.style.color = 'var(--vm)'; d.style.fontWeight = '600'; $('#modcorpo').prepend(d); } d.textContent = m; return Promise.resolve(); }
+  return modal('Aviso', `<p>${esc(m)}</p>`, [{ rot: 'Entendi', cls: 'pri' }]);
+}
+const confirmar = m => modal('Confirmar', `<p>${esc(m)}</p>`, [{ rot: 'Voltar' }, { rot: 'Confirmar', cls: 'pri', v: true }]).then(r => r === true);
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 2600); }
+const val = id => { const n = document.getElementById(id); return n ? (n.type === 'checkbox' ? n.checked : n.value.trim()) : ''; };
+
+// ======================================================================= formulários de processo
+function linhasItens(lista) {
+  return `<div id="itensLs">${(lista.length ? lista : [{ item: '', qtd: '' }]).map(x => linhaItem(x)).join('')}</div><button class="bt sm" type="button" id="maisItem">+ Item</button>`;
+}
+const linhaItem = x => `<div class="row li" style="margin-bottom:6px;flex-wrap:nowrap"><select class="liI sp"><option value="">Item…</option>${optItem(x.item)}</select><input class="liQ" type="number" min="0" placeholder="Qtd" value="${esc(x.qtd)}" style="width:110px"><button class="bt sm" type="button" onclick="this.parentNode.remove()" aria-label="Tirar">×</button></div>`;
+function ligarMaisItem() { const b = $('#maisItem'); if (b) b.onclick = () => $('#itensLs').insertAdjacentHTML('beforeend', linhaItem({ item: '', qtd: '' })); }
+const lerItens = () => [...document.querySelectorAll('#itensLs .li')].map(r => ({ item: r.querySelector('.liI').value, qtd: Number(r.querySelector('.liQ').value) })).filter(x => x.item && x.qtd > 0);
+
+async function formProc(p) {
+  const novo = !p, tipos = Object.keys(PROC);
+  const resp = DB.Usuarios.filter(u => String(u.ativo).toUpperCase() !== 'FALSE').map(u => u.nome);
+  const corpo = `${novo ? `<div class="fld"><label for="fTipo">Processo</label><select id="fTipo">${tipos.map(t => `<option value="${t}">${PROC[t].nome}</option>`).join('')}</select></div>` : `<p>${tipoTag(p.tipo)}</p>`}
+   <div class="f2">${campo('fNum', 'Nº da ordem (ODF, ODT, ODR ou contrato / empenho)', p?.numero)}${campo('fDiex', 'DIEx (SPED)', p?.diex)}
+   ${campo('fOm', 'OM, OP ou empresa', p?.om)}${campo('fData', 'Data agendada', p?.data, false, 'date')}
+   <div id="boxTRD">${campo('fTRD', 'Prazo do TRD (contrato)', p?.prazoTRD, false, 'date')}</div>
+   <div class="fld"><label for="fResp">Responsável</label><input id="fResp" list="lsResp" value="${esc(p?.responsavel || '')}"><datalist id="lsResp">${resp.map(r => `<option value="${esc(r)}">`).join('')}</datalist></div></div>
+   <div class="fld"><label>Itens e quantidades da ordem</label>${linhasItens(p?.itens || [])}</div>
+   <div class="fld"><label for="fObs">Observações</label><textarea id="fObs">${esc(p?.obs || '')}</textarea></div>`;
+  const pr = modal(novo ? 'Novo processo' : 'Editar processo', corpo, [{ rot: 'Voltar' }, { rot: 'Salvar', cls: 'pri', fn: async () => {
+    const tipo = novo ? val('fTipo') : p.tipo;
+    if (!val('fNum')) throw new Error('Informe o número da ordem.');
+    if (!val('fOm')) throw new Error('Informe a OM, o OP ou a empresa.');
+    const tx = new Tx(), o = novo ? { id: novoId('p'), tipo, situacao: 'aberto', ramos: [], feitas: {}, docs: {}, criado: hoje(), v: 0 } : tx.get('Processos', p.id);
+    Object.assign(o, { numero: val('fNum'), diex: val('fDiex'), om: val('fOm'), data: val('fData'), prazoTRD: tipo === 'RECEBIMENTO' ? val('fTRD') : '', responsavel: val('fResp'), itens: lerItens(), obs: val('fObs'), atualizado: agoraTxt() });
+    if (novo) { const e0 = PROC[tipo].etapas[0]; if (e0.auto) o.feitas[e0.id] = { d: hoje(), por: EU.nome }; }
+    tx.put('Processos', o);
+    if (await gravar(tx, novo ? 'Processo aberto.' : 'Processo salvo.')) { if (novo) location.hash = 'proc-' + o.id; return true; }
+    return false;
+  } }]);
+  ligarMaisItem();
+  const tTRD = () => { const t = novo ? val('fTipo') : p.tipo; $('#boxTRD').style.display = t === 'RECEBIMENTO' ? '' : 'none'; };
+  tTRD(); if (novo) $('#fTipo').onchange = tTRD;
+  return pr;
+}
+async function cancelarProc(p) {
+  const r = await modal('Cancelar processo', `<p>O processo sai da lista de abertos. Os lotes no depósito não mudam.</p>${campo('fMot', 'Motivo', '')}`, [{ rot: 'Voltar' }, { rot: 'Cancelar processo', cls: 'per', fn: async () => {
+    if (!val('fMot')) throw new Error('Informe o motivo.');
+    const tx = new Tx(), o = tx.get('Processos', p.id); o.situacao = 'cancelado'; o.docs = Object.assign(o.docs || {}, { motivo: val('fMot') }); o.atualizado = agoraTxt(); tx.put('Processos', o);
+    return gravar(tx, 'Processo cancelado.');
+  } }]);
+  return r;
+}
+
+// ----- marcar etapa
+async function fazerEtapa(p, eid) {
+  const e = PROC[p.tipo].etapas.find(x => x.id === eid);
+  if (e.acao) return abrirAcao(p, e, true);
+  if (e.decide) return decidir(p, e);
+  if (e.campo) {
+    const atual = e.campo.proc ? p[e.campo.k] : (p.docs || {})[e.campo.k];
+    return modal(esc(e.t), campo('fCampo', e.campo.rot, atual || '', false, e.campo.tipo || 'text'), [{ rot: 'Voltar' }, { rot: 'Concluir etapa', cls: 'pri', fn: async () => {
+      const tx = new Tx(), o = tx.get('Processos', p.id); guardarCampo(o, e, val('fCampo')); marcar(o, e); tx.put('Processos', o); return gravar(tx, 'Etapa concluída.');
+    } }]);
+  }
+  if (e.lista && (p.docs?.['lista_' + e.id] || []).length < e.lista.length && !(await confirmar('Ainda há documentos sem marcar na lista. Concluir assim mesmo?'))) return;
+  const tx = new Tx(), o = tx.get('Processos', p.id); marcar(o, e); tx.put('Processos', o); await gravar(tx, 'Etapa concluída.');
+}
+function guardarCampo(o, e, v) { if (!e.campo) return; if (e.campo.proc) o[e.campo.k] = v; else { o.docs = o.docs || {}; o.docs[e.campo.k] = v; } }
+function marcar(o, e, extra = {}) {
+  o.feitas = o.feitas || {}; o.feitas[e.id] = Object.assign({ d: hoje(), por: EU.nome }, extra); o.atualizado = agoraTxt();
+  if (o.situacao === 'aberto' && !visiveis(o).some(x => !o.feitas[x.id])) { o.situacao = 'concluido'; toast('Todas as etapas feitas: processo concluído.'); }
+}
+async function decidir(p, e) {
+  const multi = !!e.decide.multi;
+  const corpo = `${e.campo ? campo('fCampo', e.campo.rot, (e.campo.proc ? p[e.campo.k] : p.docs?.[e.campo.k]) || '', false, e.campo.tipo || 'text') : ''}
+   ${e.decide.op.map((o, i) => `<label class="row" style="flex-wrap:nowrap;gap:8px;margin:8px 0;font-weight:600"><input type="${multi ? 'checkbox' : 'radio'}" name="dec" value="${i}" style="width:auto">${esc(o.rot)}</label>`).join('')}
+   ${e.ajuda ? `<p class="mut pq">${esc(e.ajuda)}</p>` : ''}`;
+  return modal(esc(e.t), corpo, [{ rot: 'Voltar' }, { rot: 'Registrar', cls: 'pri', fn: async () => {
+    const esc_ = [...document.querySelectorAll('input[name=dec]:checked')].map(x => e.decide.op[Number(x.value)]);
+    if (!esc_.length) throw new Error('Escolha uma opção.');
+    const tx = new Tx(), o = tx.get('Processos', p.id);
+    guardarCampo(o, e, val('fCampo'));
+    const enc = esc_.find(x => x.encerra);
+    o.ramos = [...new Set([...(o.ramos || []), ...esc_.map(x => x.ramo).filter(Boolean)])];
+    marcar(o, e, { esc: esc_.map(x => x.rot).join(' + ') });
+    if (enc) { o.situacao = 'cancelado'; o.docs = Object.assign(o.docs || {}, { motivo: enc.encerra }); }
+    tx.put('Processos', o);
+    return gravar(tx, enc ? 'Processo encerrado.' : 'Decisão registrada.');
+  } }]);
+}
+async function desfazerEtapa(p, eid) {
+  const e = PROC[p.tipo].etapas.find(x => x.id === eid);
+  const aviso_ = e.acao ? ' A movimentação de estoque já feita não é desfeita: se precisar, corrija pela tela Estoque.' : '';
+  const ramos = (e.decide?.op || []).map(o => o.ramo).filter(Boolean);
+  if (!(await confirmar('Desmarcar esta etapa?' + aviso_ + (ramos.length ? ' Os caminhos abertos por esta decisão serão fechados.' : '')))) return;
+  const tx = new Tx(), o = tx.get('Processos', p.id);
+  delete o.feitas[eid];
+  if (ramos.length) {
+    const outros = new Set(); PROC[p.tipo].etapas.filter(x => x.decide && x.id !== eid && o.feitas[x.id]).forEach(x => (o.feitas[x.id].esc || '').split(' + ').forEach(r => { const op = x.decide.op.find(q => q.rot === r); if (op?.ramo) outros.add(op.ramo); }));
+    o.ramos = (o.ramos || []).filter(r => !ramos.includes(r) || outros.has(r));
+  }
+  if (o.situacao === 'concluido') o.situacao = 'aberto';
+  o.atualizado = agoraTxt(); tx.put('Processos', o); await gravar(tx, 'Etapa desmarcada.');
+}
+
+// ----- movimentar estoque a partir de uma etapa
+async function abrirAcao(p, e, marcarAoFim) {
+  const ac = e.acao, tipoNome = PROC[p.tipo].nome;
+  let corpo = '', aplicar;
+  const campoHtml = e.campo ? campo('fCampo', e.campo.rot, (e.campo.proc ? p[e.campo.k] : p.docs?.[e.campo.k]) || '', false, e.campo.tipo || 'text') : '';
+  if (ac.tipo === 'entrada') {
+    const depPad = ac.para === 'RECOLHIDO' || ac.para === 'AGUARDANDO' ? (CFG.depRecebimento || 'd3') : '';
+    const itens = (p.itens || []).length ? p.itens : [{ item: '', qtd: '' }];
+    corpo = `${campoHtml}<p class="pq">Entra como <b>${EST[ac.para].nome}</b> (filme ${EST[ac.para].filme.toLowerCase()}). Confira as quantidades que chegaram de fato.</p>
+     <div class="f2">${selDep('fDep', 'Depósito', depPad)}${campo('fEnd', 'Endereço / posição (opcional)', '')}</div>
+     ${ac.classe ? `<div class="fld"><label for="fCl">Classificação (RAE, art. 87)</label><select id="fCl">${Object.entries(CLASSES).map(([k, n]) => `<option value="${k}" ${k === '2' ? 'selected' : ''}>${n}</option>`).join('')}</select></div>` : ''}
+     <div class="fld"><label>Itens recebidos</label>${linhasItens(itens.map(x => ({ item: x.item, qtd: x.qtd })))}</div>`;
+    aplicar = tx => {
+      const ls = lerItens(); if (!ls.length) throw new Error('Informe ao menos um item com quantidade.');
+      const docRef = [p.docs?.trp && 'TRP ' + p.docs.trp, p.docs?.nf && 'NF ' + p.docs.nf, p.docs?.gt && 'GT ' + p.docs.gt, val('fCampo') && e.campo && `${e.campo.rot.replace(/^Nº d[oa] /, '')} ${val('fCampo')}`].filter(Boolean)[0] || `${PROC[p.tipo].ordem} ${p.numero}`;
+      ls.forEach(x => opEntrada(tx, { item: x.item, qtd: x.qtd, estado: ac.para, deposito: val('fDep'), endereco: val('fEnd'), proc: p.id, doc: docRef, classe: ac.classe ? val('fCl') : '' }, ac.motivo || `${tipoNome} ${p.numero}`));
+    };
+  } else if (ac.tipo === 'mover' || ac.tipo === 'baixa') {
+    const ls = DB.Lotes.filter(l => l.proc === p.id && ac.de.includes(l.estado));
+    if (!ls.length) return modal(esc(ac.rot), `<p>Não há lote deste processo na situação "${ac.de.map(x => EST[x].curto).join(' ou ')}".</p>${marcarAoFim ? '<p class="pq">Se o material já foi tratado por fora do sistema, dá para concluir a etapa sem movimentar o estoque.</p>' : ''}`,
+      [{ rot: 'Voltar' }, ...(marcarAoFim ? [{ rot: 'Concluir sem movimentar', cls: 'pri', fn: () => semMover(p, e) }] : [])]);
+    corpo = `${campoHtml}<p class="pq">${ac.tipo === 'baixa' ? `Sai do depósito: <b>${esc(ac.motivo)}</b>.` : `Passa para <b>${EST[ac.para].nome}</b> (filme ${EST[ac.para].filme.toLowerCase()}).`} Ajuste a quantidade se for só uma parte.</p>
+     <table class="stack"><thead><tr><th>Lote</th><th class="n">No lote</th><th>Quantidade</th>${ac.destino ? '<th>Vai para</th>' : ''}</tr></thead><tbody>
+     ${ls.map(l => { const it = item(l.item); return `<tr><td><b>${esc(it?.nome)}</b> ${chipEst(l.estado, it)}${l.classe ? `<div class="pq mut">${l.classe}ª classe</div>` : ''}</td><td class="n">${num(l.qtd)}</td><td><input type="number" min="0" max="${l.qtd}" class="qL" data-l="${l.id}" value="${ac.para === 'DISPONIVEL' && l.classe && Number(l.classe) > 2 ? 0 : l.qtd}" style="width:110px"></td>
+      ${ac.destino ? `<td><select class="dL" data-l="${l.id}">${optDep(it?.deposito || l.deposito)}</select><input class="eL" data-l="${l.id}" placeholder="Endereço" value="${esc(l.endereco || '')}" style="margin-top:4px"></td>` : ''}</tr>`; }).join('')}</tbody></table>`;
+    aplicar = tx => {
+      let n = 0;
+      document.querySelectorAll('.qL').forEach(inp => {
+        const q = Number(inp.value); if (!(q > 0)) return; n++;
+        const lid = inp.dataset.l;
+        if (ac.tipo === 'baixa') opBaixa(tx, lid, q, ac.motivo + ` – ${tipoNome} ${p.numero}`, p.id);
+        else { const extra = { proc: p.id }; if (ac.destino) { extra.deposito = document.querySelector(`.dL[data-l="${lid}"]`).value; extra.endereco = document.querySelector(`.eL[data-l="${lid}"]`).value.trim(); } if (ac.para !== 'RECOLHIDO' && ac.para !== 'REJEITADO') extra.classe = ''; opMover(tx, lid, q, ac.para, extra, `${tipoNome} ${p.numero}`); }
+      });
+      if (!n) throw new Error('Nenhuma quantidade informada.');
+    };
+  } else if (ac.tipo === 'separar') {
+    const pedidos = (p.itens || []).length ? p.itens : [];
+    if (!pedidos.length) return aviso('A ordem não tem itens. Use "Editar dados" para lançar os itens e as quantidades da ODF/ODT.');
+    const jaSep = it => DB.Lotes.filter(l => l.proc === p.id && l.item === it && l.estado === ac.para).reduce((s, l) => s + Number(l.qtd), 0);
+    corpo = `${campoHtml}<p class="pq">Só aparecem lotes <b>disponíveis (verde)</b>, do mais antigo para o mais novo (RAE, art. 75). A sugestão já pega o mais antigo primeiro.</p>
+     ${pedidos.map((x, k) => { const it = item(x.item), falta = Math.max(0, Number(x.qtd) - (ac.baixa ? 0 : jaSep(x.item))); const ls = DB.Lotes.filter(l => l.item === x.item && l.estado === 'DISPONIVEL').sort((a, b) => String(a.entrada).localeCompare(String(b.entrada)));
+       let resto = falta; return `<div class="card" style="padding:10px;margin-bottom:10px"><div class="row"><b class="sp">${esc(it?.nome || x.item)}${preto(it) ? ' <span class="chip"><i class="f-pt"></i>preto</span>' : ''}</b><span class="pq">Pedido ${num(x.qtd)}${ac.baixa ? '' : ` · já separado ${num(jaSep(x.item))}`} · <label>a separar <input type="number" class="nec" data-k="${k}" value="${falta}" style="width:90px;display:inline-block"></label></span></div>
+       ${ls.length ? `<table><tbody>${ls.map(l => { const q = Math.min(resto, Number(l.qtd)); resto -= q; return `<tr><td class="pq">${esc(depNome(l.deposito))} ${esc(l.endereco || '')}<div class="mut">entrada ${fmt(l.entrada)} · ${idadeLote(l)} d</div></td><td class="n">${num(l.qtd)}</td><td><input type="number" min="0" max="${l.qtd}" class="qS" data-k="${k}" data-l="${l.id}" value="${q}" style="width:100px"></td></tr>`; }).join('')}</tbody></table>` : '<div class="pq" style="color:var(--vm)">Sem saldo disponível (verde) deste item.</div>'}
+       ${resto > 0 && ls.length ? `<div class="pq" style="color:var(--vm)">Faltam ${num(resto)} para atender o pedido.</div>` : ''}</div>`; }).join('')}`;
+    aplicar = tx => {
+      let n = 0;
+      document.querySelectorAll('.qS').forEach(inp => { const q = Number(inp.value); if (!(q > 0)) return; n++;
+        if (ac.baixa) opBaixa(tx, inp.dataset.l, q, ac.motivo + ` – ${tipoNome} ${p.numero}`, p.id);
+        else opMover(tx, inp.dataset.l, q, ac.para, { proc: p.id, deposito: CFG.depExpedicao || 'exp', endereco: '' }, `${tipoNome} ${p.numero}`); });
+      if (!n) throw new Error('Nenhuma quantidade informada.');
+    };
+  }
+  const pr = modal(esc(ac.rot) + ` <span class="mut pq">· ${esc(e.raia)}</span>`, corpo, [
+    ...(marcarAoFim ? [{ rot: 'Concluir sem movimentar', fn: async () => { const tx = new Tx(), o = tx.get('Processos', p.id); guardarCampo(o, e, val('fCampo')); marcar(o, e, { esc: 'sem movimentar estoque' }); tx.put('Processos', o); return gravar(tx, 'Etapa concluída.'); } }] : []),
+    { rot: 'Voltar' },
+    { rot: 'Confirmar', cls: 'pri', fn: async () => {
+      const tx = new Tx(); aplicar(tx);
+      const o = tx.get('Processos', p.id); guardarCampo(o, e, val('fCampo'));
+      if (marcarAoFim) marcar(o, e); else o.atualizado = agoraTxt();
+      tx.put('Processos', o);
+      return gravar(tx, 'Estoque atualizado.');
+    } }]);
+  ligarMaisItem();
+  if (ac.tipo === 'separar') document.querySelectorAll('.nec').forEach(n => n.oninput = () => { let resto = Number(n.value) || 0; document.querySelectorAll(`.qS[data-k="${n.dataset.k}"]`).forEach(i => { const q = Math.min(resto, Number(i.max)); i.value = q; resto -= q; }); });
+  return pr;
+}
+async function semMover(p, e) { const tx = new Tx(), o = tx.get('Processos', p.id); marcar(o, e, { esc: 'sem movimentar estoque' }); tx.put('Processos', o); return gravar(tx, 'Etapa concluída.'); }
+
+// ======================================================================= lote
+async function abrirLote(id) {
+  const l = DB.Lotes.find(x => x.id === id); if (!l) return;
+  const it = item(l.item), movs = DB.Movimentos.filter(m => m.lote === id).sort((a, b) => String(b.d).localeCompare(String(a.d)));
+  const pe = podeEditar();
+  const corpo = `<div class="row" style="margin-bottom:8px">${chipEst(l.estado, it)}<span class="mut pq">${EST[l.estado]?.regra || ''}</span></div>
+   <div class="f2"><div><span class="mut pq">Quantidade</span><div class="cond" style="font-size:30px">${num(l.qtd)} ${esc(it?.unidade || '')}</div></div><div><span class="mut pq">Depósito</span><div>${esc(depNome(l.deposito))}<br>${esc(l.endereco || '')}</div></div>
+   <div><span class="mut pq">Entrada</span><div>${fmt(l.entrada)} (${idadeLote(l)} dias)</div></div><div><span class="mut pq">Documento</span><div>${esc(l.doc || '—')}</div></div></div>
+   ${l.classe ? `<p class="pq">${esc(CLASSES[l.classe] || l.classe)}</p>` : ''}${l.obs ? `<p class="pq mut">${esc(l.obs)}</p>` : ''}
+   <h3 style="margin-top:14px">Histórico do lote</h3>${movs.length ? tabelaMov(movs) : '<p class="mut">Sem registro.</p>'}
+   ${pe ? `<h3 style="margin-top:14px">Corrigir ou movimentar</h3><div class="f2">
+    <div class="fld"><label for="lOp">O que fazer</label><select id="lOp"><option value="local">Mudar depósito / endereço</option><option value="situacao">Mudar situação (cor)</option><option value="ajuste">Ajustar quantidade (inventário)</option><option value="baixa">Dar baixa (saiu do depósito)</option>${l.estado === 'RECOLHIDO' ? '<option value="classe">Mudar classificação</option>' : ''}</select></div>
+    <div class="fld"><label for="lQtd">Quantidade</label><input id="lQtd" type="number" min="0" value="${l.qtd}"></div>
+    <div class="fld"><label for="lEst">Nova situação</label><select id="lEst">${ORDEM_EST.map(e => `<option value="${e}" ${e === l.estado ? 'selected' : ''}>${EST[e].filme}: ${EST[e].curto}</option>`).join('')}</select></div>
+    <div class="fld"><label for="lDep">Depósito</label><select id="lDep">${optDep(l.deposito)}</select></div>
+    ${campo('lEnd', 'Endereço / posição', l.endereco)}
+    ${l.estado === 'RECOLHIDO' ? `<div class="fld"><label for="lCl">Classificação</label><select id="lCl">${Object.entries(CLASSES).map(([k, n]) => `<option value="${k}" ${k === String(l.classe) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>` : ''}
+   </div>${campo('lJus', 'Justificativa (fica no histórico)', '')}` : ''}`;
+  return modal(esc(it?.nome || 'Lote'), corpo, [{ rot: 'Placa', fn: () => { imprimirPlacas([l]); return false; } }, { rot: 'Fechar' }, ...(pe ? [{ rot: 'Gravar', cls: 'pri', fn: async () => {
+    const op = val('lOp'), q = Number(val('lQtd')), jus = val('lJus'), tx = new Tx();
+    if (op !== 'local' && !jus) throw new Error('Escreva a justificativa.');
+    if (op === 'local') { const o = tx.get('Lotes', id); if (q < Number(o.qtd) && q > 0) opMover(tx, id, q, o.estado, { deposito: val('lDep'), endereco: val('lEnd') }, jus || 'mudança de local'); else { o.deposito = val('lDep'); o.endereco = val('lEnd'); o.atualizado = hoje(); tx.put('Lotes', o); tx.mov({ tipo: 'local', lote: id, item: o.item, qtd: o.qtd, de: depNome(l.deposito) + ' ' + (l.endereco || ''), para: depNome(o.deposito) + ' ' + o.endereco, proc: '', obs: jus }); } }
+    else if (op === 'situacao') { if (val('lEst') === l.estado) throw new Error('Escolha uma situação diferente.'); opMover(tx, id, q, val('lEst'), {}, 'correção manual: ' + jus); }
+    else if (op === 'ajuste') { const o = tx.get('Lotes', id); if (!(q >= 0)) throw new Error('Quantidade inválida.'); const dif = q - Number(o.qtd); if (!dif) throw new Error('A quantidade é a mesma.'); if (q === 0) tx.del('Lotes', id); else { o.qtd = q; o.atualizado = hoje(); tx.put('Lotes', o); } tx.mov({ tipo: 'ajuste', lote: id, item: o.item, qtd: dif, de: num(l.qtd), para: num(q), proc: '', obs: 'inventário: ' + jus }); }
+    else if (op === 'baixa') opBaixa(tx, id, q, jus);
+    else if (op === 'classe') { const o = tx.get('Lotes', id); o.classe = val('lCl'); tx.put('Lotes', o); tx.mov({ tipo: 'situacao', lote: id, item: o.item, qtd: o.qtd, de: (l.classe || '?') + 'ª classe', para: o.classe + 'ª classe', proc: '', obs: jus }); }
+    return gravar(tx, 'Lote atualizado.');
+  } }] : [])]);
+}
+async function formEntradaManual() {
+  const corpo = `<p class="pq">Para o saldo inicial na implantação ou uma entrada fora dos processos. Para saldo antigo, use a data de entrada real: ela define o que sai primeiro.</p>
+   <div class="f2"><div class="fld"><label for="mIt">Item</label><select id="mIt"><option value="">Escolha…</option>${optItem('')}</select></div>${campo('mQt', 'Quantidade', '', false, 'number')}
+   <div class="fld"><label for="mEst">Situação</label><select id="mEst">${ORDEM_EST.map(e => `<option value="${e}" ${e === 'DISPONIVEL' ? 'selected' : ''}>${EST[e].filme}: ${EST[e].curto}</option>`).join('')}</select></div>
+   ${selDep('mDep', 'Depósito', DB.Depositos[0]?.id)}${campo('mEnd', 'Endereço / posição', '')}${campo('mDt', 'Data de entrada', hoje(), false, 'date')}${campo('mDoc', 'Documento', '')}</div>${campo('mObs', 'Motivo', 'saldo inicial')}`;
+  const pr = modal('Entrada manual', corpo, [{ rot: 'Voltar' }, { rot: 'Dar entrada', cls: 'pri', fn: async () => {
+    if (!val('mIt') || !(Number(val('mQt')) > 0)) throw new Error('Escolha o item e a quantidade.');
+    const tx = new Tx(); opEntrada(tx, { item: val('mIt'), qtd: Number(val('mQt')), estado: val('mEst'), deposito: val('mDep'), endereco: val('mEnd'), entrada: val('mDt') || hoje(), doc: val('mDoc'), proc: '' }, val('mObs') || 'entrada manual');
+    return gravar(tx, 'Entrada registrada.');
+  } }]);
+  $('#mIt').onchange = () => { const it = item(val('mIt')); if (it?.deposito) $('#mDep').value = it.deposito; };
+  return pr;
+}
+
+// ======================================================================= catálogo, depósitos, usuários, config
+async function formItem(it) {
+  const novo = !it, ck = (id, rot, v) => `<label class="row" style="gap:8px;flex-wrap:nowrap;margin:6px 0"><input type="checkbox" id="${id}" style="width:auto" ${sim(v) ? 'checked' : ''}>${rot}</label>`;
+  const corpo = `<div class="f2">${campo('iNome', 'Nome', it?.nome)}${campo('iNee', 'NEE / NSN', it?.nee)}${campo('iConta', 'Conta contábil', it?.conta)}${campo('iUn', 'Unidade', it?.unidade || 'un')}
+   <div class="fld"><label for="iTipo">Tipo</label><select id="iTipo">${['', 'Consumo', 'Permanente'].map(t => `<option ${t === (it?.tipo || '') ? 'selected' : ''}>${t}</option>`).join('')}</select></div>${selDep('iDep', 'Depósito padrão (da conta)', it?.deposito || DB.Depositos[0]?.id)}
+   ${campo('iMin', 'Nível mínimo', it?.nivelMin, false, 'number')}${campo('iOp', 'Nível operacional', it?.nivelOper, false, 'number')}${campo('iVal', 'Valor unitário (R$)', it?.valorUnit, false, 'number')}</div>
+   ${ck('iCtrl', 'Material controlado (filme preto)', it?.controlado)}${ck('iAlto', 'Alto valor agregado (filme preto)', it?.altoValor)}${campo('iObs', 'Observações', it?.obs)}`;
+  const tem = it && DB.Lotes.some(l => l.item === it.id);
+  return modal(novo ? 'Novo item' : 'Editar item', corpo, [...(!novo && !tem ? [{ rot: 'Excluir', cls: 'per', fn: async () => { if (!(await confirmar('Excluir este item do catálogo?'))) return false; const tx = new Tx(); tx.del('Itens', it.id); return gravar(tx, 'Item excluído.'); } }] : []), { rot: 'Voltar' }, { rot: 'Salvar', cls: 'pri', fn: async () => {
+    if (!val('iNome')) throw new Error('Informe o nome.');
+    const igual = DB.Itens.find(x => x.id !== it?.id && x.nome.trim().toLowerCase() === val('iNome').toLowerCase()); if (igual) throw new Error('Já existe um item com esse nome.');
+    const tx = new Tx(), o = novo ? { id: novoId('i'), v: 0 } : tx.get('Itens', it.id);
+    Object.assign(o, { nome: val('iNome'), nee: val('iNee'), conta: val('iConta'), unidade: val('iUn'), tipo: val('iTipo'), deposito: val('iDep'), nivelMin: Number(val('iMin')) || '', nivelOper: Number(val('iOp')) || '', valorUnit: Number(val('iVal')) || '', controlado: val('iCtrl'), altoValor: val('iAlto'), obs: val('iObs') });
+    tx.put('Itens', o); return gravar(tx, 'Item salvo.');
+  } }]);
+}
+async function formImport() {
+  const corpo = `<p class="pq">Copie as linhas da planilha (Excel ou Google) e cole aqui. Colunas, nesta ordem: <b>nome, NEE, conta contábil, unidade, tipo, controlado (sim/não), nível mínimo, nível operacional</b>. Só o nome é obrigatório. Itens com nome igual a um já cadastrado são pulados.</p><textarea id="imp" style="min-height:180px" placeholder="Gandola camuflada&#9;&#9;&#9;un&#9;Consumo&#9;não&#9;500&#9;1000"></textarea>`;
+  return modal('Colar itens da planilha', corpo, [{ rot: 'Voltar' }, { rot: 'Importar', cls: 'pri', fn: async () => {
+    const nomes = new Set(DB.Itens.map(x => x.nome.trim().toLowerCase())), tx = new Tx(); let n = 0, pul = 0;
+    val('imp').split(/\r?\n/).forEach(lin => { const c = lin.split(lin.includes('\t') ? '\t' : ';').map(s => s.trim()); if (!c[0] || /^nome$/i.test(c[0])) return; if (nomes.has(c[0].toLowerCase())) { pul++; return; } nomes.add(c[0].toLowerCase()); n++;
+      tx.put('Itens', { id: novoId('i'), v: 0, nome: c[0], nee: c[1] || '', conta: c[2] || '', unidade: c[3] || 'un', tipo: c[4] || '', controlado: /^s/i.test(c[5] || ''), altoValor: false, nivelMin: Number(c[6]) || '', nivelOper: Number(c[7]) || '', deposito: DB.Depositos[0]?.id || '', valorUnit: '', obs: '' }); });
+    if (!n) throw new Error(pul ? 'Todos os itens já estavam cadastrados.' : 'Nada para importar.');
+    return gravar(tx, `${n} item(ns) importado(s)${pul ? `, ${pul} já existia(m)` : ''}.`);
+  } }]);
+}
+async function salvarCfg() {
+  const tx = new Tx();
+  [['nome', 'cNome'], ['om', 'cOm'], ['diasAlertaTRP', 'cTRP'], ['diasAlertaSeparado', 'cSep'], ['turnoInicio', 'cTi'], ['turnoFim', 'cTf'], ['depRecebimento', 'cDepRec'], ['depExpedicao', 'cDepExp'], ['feriados', 'cFer']]
+    .forEach(([k, id]) => { if (String(CFG[k] ?? '') !== val(id)) tx.put('Config', { chave: k, valor: val(id) }); });
+  if (tx.vazio()) return toast('Nada mudou.');
+  if (await gravar(tx, 'Configurações salvas.')) montar();
+}
+async function formDep(d) {
+  const novo = !d, tem = d && (DB.Lotes.some(l => l.deposito === d.id) || DB.Itens.some(i => i.deposito === d.id));
+  return modal(novo ? 'Novo depósito' : 'Editar depósito', `${campo('dNome', 'Nome', d?.nome)}${campo('dContas', 'Contas contábeis', d?.contas)}${campo('dDesc', 'Descrição', d?.descricao)}${campo('dOrd', 'Ordem na lista', d?.ordem || DB.Depositos.length + 1, false, 'number')}`,
+    [...(!novo && !tem ? [{ rot: 'Excluir', cls: 'per', fn: async () => { const tx = new Tx(); tx.del('Depositos', d.id); return gravar(tx, 'Depósito excluído.'); } }] : []), { rot: 'Voltar' }, { rot: 'Salvar', cls: 'pri', fn: async () => {
+      if (!val('dNome')) throw new Error('Informe o nome.');
+      const tx = new Tx(), o = novo ? { id: novoId('d'), v: 0 } : tx.get('Depositos', d.id);
+      Object.assign(o, { nome: val('dNome'), contas: val('dContas'), descricao: val('dDesc'), ordem: Number(val('dOrd')) || 0 }); tx.put('Depositos', o);
+      const ok = await gravar(tx, 'Depósito salvo.'); DB.Depositos.sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0)); render(); return ok;
+    } }]);
+}
+async function formUsu(u) {
+  const novo = !u;
+  return modal(novo ? 'Novo usuário' : 'Editar usuário', `${campo('uNome', 'Posto / graduação e nome de guerra', u?.nome)}${campo('uMail', 'E-mail (recebe o código de entrada)', u?.email, false, 'email')}
+   <div class="fld"><label for="uPer">Perfil</label><select id="uPer">${['admin', 'chefia', 'carteira', 'deposito', 'consulta'].map(p => `<option ${p === (u?.perfil || 'deposito') ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
+   <label class="row" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" id="uAt" style="width:auto" ${u && String(u.ativo).toUpperCase() === 'FALSE' ? '' : 'checked'}>Tem acesso</label>`,
+    [{ rot: 'Voltar' }, { rot: 'Salvar', cls: 'pri', fn: async () => {
+      if (!val('uNome') || !val('uMail')) throw new Error('Informe nome e e-mail.');
+      if (u && u.id === EU.id && val('uPer') !== 'admin') throw new Error('Você não pode tirar o seu próprio perfil de admin.');
+      const tx = new Tx(), o = novo ? { id: novoId('u'), v: 0 } : tx.get('Usuarios', u.id);
+      Object.assign(o, { nome: val('uNome'), email: val('uMail').toLowerCase(), perfil: val('uPer'), ativo: val('uAt') }); tx.put('Usuarios', o); return gravar(tx, 'Usuário salvo.');
+    } }]);
+}
+async function exportCsv() {
+  const lin = [['Item', 'NEE', 'Conta', 'Situação', 'Filme', 'Quantidade', 'Unidade', 'Depósito', 'Endereço', 'Entrada', 'Documento', 'Classe'].join('\t')];
+  DB.Lotes.forEach(l => { const it = item(l.item) || {}; lin.push([it.nome, it.nee, it.conta, EST[l.estado]?.nome, preto(it) ? 'Preto + ' + EST[l.estado]?.filme : EST[l.estado]?.filme, l.qtd, it.unidade, depNome(l.deposito), l.endereco, fmt(l.entrada), l.doc, l.classe].map(x => String(x ?? '').replace(/\t/g, ' ')).join('\t')); });
+  const txt = lin.join('\n');
+  try { await navigator.clipboard.writeText(txt); toast(`Estoque copiado (${DB.Lotes.length} lotes). Cole no Excel ou no Google Planilhas.`); }
+  catch (e) { modal('Copiar estoque', `<p class="pq">Selecione tudo e copie (Ctrl+C):</p><textarea style="min-height:240px" readonly>${esc(txt)}</textarea>`, [{ rot: 'Fechar', cls: 'pri' }]); }
+}
+
+// ======================================================================= impressão
+function imprimir(html) {
+  $('#print').innerHTML = html;
+  try { window.print(); } catch (e) { aviso('A impressão não abriu aqui. No sistema instalado ela abre normalmente.'); }
+}
+function imprimirPlacas(ls) {
+  if (!ls.length) return;
+  imprimir(ls.map(l => {
+    const it = item(l.item) || {}, e = EST[l.estado], pt = preto(it), fundo = e.cor || '#fff', corTx = l.estado === 'TRANSFERENCIA' || !e.cor ? '#000' : '#fff';
+    return `<div class="pg"><div class="placa"><div class="fx" style="background:${fundo};color:${corTx};${e.cor ? '' : 'border-bottom:3px dashed #000'}">${esc(e.nome.toUpperCase())}</div>
+    ${pt ? '<div class="fx" style="background:#000;font-size:26px">FILME PRETO · MATERIAL CONTROLADO / ALTO VALOR</div>' : ''}
+    <div class="cp"><div class="it">${esc(it.nome)}</div><div class="qt">${num(l.qtd)} <span style="font-size:28px">${esc(it.unidade || '')}</span></div>
+    <p style="margin:10px 0 4px">${esc(depNome(l.deposito))}${l.endereco ? ' · ' + esc(l.endereco) : ''}</p>
+    <p style="margin:4px 0">Entrada: ${fmt(l.entrada)}${l.doc ? ' · ' + esc(l.doc) : ''}${it.nee ? ' · NEE ' + esc(it.nee) : ''}${l.classe ? ' · ' + l.classe + 'ª classe' : ''}</p>
+    <p style="margin:12px 0 0;font-size:15px"><b>Filme ${esc(e.filme.toLowerCase())}.</b> ${esc(e.regra)}</p><p style="font-size:12px;color:#555;margin:8px 0 0">Lote ${esc(l.id)} · impresso em ${fmt(hoje())}</p></div></div></div>`;
+  }).join(''));
+}
+function fichaProc(p) {
+  const d = PROC[p.tipo];
+  imprimir(`<div style="font-family:Barlow,sans-serif;color:#000"><h2 style="margin:0">${esc(CFG.nome || '')}</h2><h1 style="font-size:26px;margin:6px 0">${esc(d.nome)} · ${esc(d.ordem)} ${esc(p.numero)}</h1>
+   <p>${esc(d.om)}: <b>${esc(p.om)}</b> · DIEx: ${esc(p.diex || '—')} · Data: ${fmt(p.data) || '—'} · Responsável: ${esc(p.responsavel || '—')}</p>
+   <table style="width:100%;border-collapse:collapse;margin:10px 0">${(p.itens || []).map(x => `<tr><td style="border:1px solid #999;padding:4px 8px">${esc(item(x.item)?.nome)}</td><td style="border:1px solid #999;padding:4px 8px;text-align:right">${num(x.qtd)} ${esc(item(x.item)?.unidade || '')}</td></tr>`).join('')}</table>
+   <table style="width:100%;border-collapse:collapse">${visiveis(p).map((e, i) => { const f = p.feitas?.[e.id]; return `<tr><td style="border:1px solid #999;padding:5px;width:28px;text-align:center">${f ? '✓' : i + 1}</td><td style="border:1px solid #999;padding:5px;width:80px">${e.raia}</td><td style="border:1px solid #999;padding:5px">${esc(e.t)}</td><td style="border:1px solid #999;padding:5px;width:150px">${f ? fmt(f.d) + ' ' + esc(f.por) : ''}</td></tr>`; }).join('')}</table></div>`);
+}
+
+// ======================================================================= entrada (planilha do Google)
+function telaLogin(msg) {
+  DB = null;
+  $('#app').innerHTML = `<div id="login"><h1 style="font-size:30px">Depósito Classe II</h1><p class="mut">Entre com o e-mail cadastrado. Chega um código de 6 números.</p>
+   <div class="card">${msg ? `<p style="color:var(--vm)">${esc(msg)}</p>` : ''}<div id="lgPasso">${campo('lgMail', 'E-mail', LS ? LS.getItem('depcl2-email') || '' : '', false, 'email')}<button class="bt pri" id="lgEnv" style="width:100%">Receber código</button></div></div></div>`;
+  $('#lgEnv').onclick = async () => {
+    const em = val('lgMail'); if (!em) return;
+    $('#lgEnv').disabled = true;
+    try { const r = await apiPub('enviarCodigo', em); LS && LS.setItem('depcl2-email', em);
+      if (r.situacao === 'nao-cadastrado') return telaLogin('Este e-mail não está cadastrado. Peça ao administrador.');
+      passoCodigo(em, r.situacao === 'aguarde' ? 'Já enviamos um código há menos de um minuto. Confira o e-mail.' : 'Código enviado para ' + em + '.');
+    } catch (e) { telaLogin(msgErro(e)); }
+  };
+}
+function passoCodigo(em, msg, cod) {
+  $('#lgPasso').innerHTML = `<p class="pq">${esc(msg)}</p>${campo('lgCod', 'Código', cod || '', false, 'text')}<button class="bt pri" id="lgOk" style="width:100%">Entrar</button><p class="pq"><a href="#" id="lgVolta">Usar outro e-mail</a></p>`;
+  $('#lgCod').setAttribute('inputmode', 'numeric');
+  const ir = async () => { try { const r = await apiPub('entrarComCodigo', em, val('lgCod'), navigator.userAgent); TOKEN = r.token; LS && LS.setItem('depcl2-token', TOKEN); await carregar(); } catch (e) { passoCodigo(em, msgErro(e)); } };
+  $('#lgOk').onclick = ir; $('#lgVolta').onclick = ev => { ev.preventDefault(); telaLogin(); };
+  $('#lgCod').oninput = () => { if (/^\d{6}$/.test(val('lgCod'))) ir(); };
+  if (cod) ir();
+}
+
+// ======================================================================= dados de exemplo (demonstração)
+function semente() {
+  const H = hoje(), d = n => addDias(H, n);
+  const deps = [
+    { id: 'd1', nome: 'Depósito 1 – Fardamento', descricao: 'Armazém principal', contas: 'conta do fardamento (a preencher)', ordem: 1, v: 1 },
+    { id: 'd2', nome: 'Depósito 2 – Equipamento', descricao: '', contas: 'a preencher', ordem: 2, v: 1 },
+    { id: 'd3', nome: 'Depósito 3 – Cama e banho / recebimento (TRP)', descricao: 'Material em TRP fica aqui até o TRD', contas: 'a preencher', ordem: 3, v: 1 },
+    { id: 'exp', nome: 'Expedição', descricao: 'Separado aguardando entrega', contas: '', ordem: 9, v: 1 }];
+  const I = (id, nome, dep, un, tipo, min, op, ctrl) => ({ id, nome, nee: '', conta: '', unidade: un, tipo, deposito: dep, controlado: !!ctrl, altoValor: false, nivelMin: min, nivelOper: op, valorUnit: '', obs: '', v: 1 });
+  const itens = [I('gan', 'Gandola camuflada', 'd1', 'un', 'Consumo', 800, 1500), I('cal', 'Calça camuflada', 'd1', 'un', 'Consumo', 800, 1500), I('cam', 'Camiseta camuflada', 'd1', 'un', 'Consumo', 1000, 2000),
+    I('cot', 'Coturno', 'd1', 'par', 'Consumo', 600, 1200), I('cin', 'Cinto de nylon', 'd1', 'un', 'Consumo', 300, 600), I('moc', 'Mochila de campanha', 'd2', 'un', 'Permanente', 100, 200), I('can', 'Cantil com caneca', 'd2', 'un', 'Consumo', 200, 400),
+    I('cap', 'Capacete balístico', 'd2', 'un', 'Permanente', 50, 100, 1), I('col', 'Colete balístico', 'd2', 'un', 'Permanente', 50, 100, 1), I('len', 'Lençol de solteiro', 'd3', 'un', 'Consumo', 400, 800), I('toa', 'Toalha de banho', 'd3', 'un', 'Consumo', 400, 800), I('cob', 'Cobertor', 'd3', 'un', 'Consumo', 300, 600)];
+  const L = [], M = []; let k = 0;
+  const lote = (item, qtd, estado, dep, end, ent, proc, doc, classe) => { const id = 'l' + (++k); L.push({ id, item, qtd, estado, deposito: dep, endereco: end, entrada: ent, proc: proc || '', doc: doc || '', classe: classe || '', obs: '', atualizado: ent, v: 1 }); M.push({ id: 'm' + k, d: ent + ' 08:00', tipo: 'entrada', lote: id, item, qtd, de: 'entrada', para: EST[estado].curto, proc: proc || '', por: 'Exemplo', obs: proc ? '' : 'saldo inicial' }); };
+  lote('gan', 640, 'DISPONIVEL', 'd1', 'R01-P2', d(-210)); lote('gan', 1200, 'DISPONIVEL', 'd1', 'R01-P3', d(-60)); lote('cal', 500, 'DISPONIVEL', 'd1', 'R02-P1', d(-200)); lote('cal', 900, 'DISPONIVEL', 'd1', 'R02-P2', d(-45));
+  lote('cam', 2600, 'DISPONIVEL', 'd1', 'R03', d(-90)); lote('cot', 420, 'DISPONIVEL', 'd1', 'R05', d(-120)); lote('cin', 700, 'DISPONIVEL', 'd1', 'R06', d(-300)); lote('moc', 260, 'DISPONIVEL', 'd2', 'P1', d(-150));
+  lote('can', 380, 'DISPONIVEL', 'd2', 'P2', d(-180)); lote('cap', 140, 'DISPONIVEL', 'd2', 'Gaiola', d(-100)); lote('col', 85, 'DISPONIVEL', 'd2', 'Gaiola', d(-100)); lote('cob', 520, 'DISPONIVEL', 'd3', 'B1', d(-240)); lote('len', 700, 'DISPONIVEL', 'd3', 'B2', d(-80));
+  lote('toa', 2000, 'AGUARDANDO', 'd3', 'Área TRP', d(-38), 'p1', 'TRP 041/2026');
+  lote('len', 300, 'REJEITADO', 'd3', 'Área TRP', d(-25), 'p2', 'TRP 038/2026');
+  lote('gan', 200, 'SEPARADO', 'exp', '', d(-210), 'p3', ''); lote('cal', 200, 'SEPARADO', 'exp', '', d(-200), 'p3', '');
+  lote('moc', 150, 'TRANSFERENCIA', 'exp', '', d(-150), 'p4', '');
+  lote('col', 12, 'RECOLHIDO', 'd3', 'Área recolhimento', d(-6), 'p6', 'GR 007/2026', '2');
+  const F = (...ids) => Object.fromEntries(ids.map(([id, n, esc]) => [id, Object.assign({ d: d(n), por: 'Exemplo' }, esc ? { esc } : {})]));
+  const P = [
+    { id: 'p1', tipo: 'RECEBIMENTO', numero: '2026NE000123', diex: '', om: 'Têxtil Exemplo Ltda', data: d(-38), prazoTRD: d(2), responsavel: '', situacao: 'aberto', ramos: [], feitas: F(['agendar', -45], ['receber', -38], ['trp', -36]), docs: { nf: '4512', trp: '041/2026' }, itens: [{ item: 'toa', qtd: 2000 }], obs: '', criado: d(-46), v: 1 },
+    { id: 'p2', tipo: 'RECEBIMENTO', numero: '2026NE000098', diex: '', om: 'Confecções Modelo S.A.', data: d(-25), prazoTRD: d(5), responsavel: '', situacao: 'aberto', ramos: ['trm'], feitas: F(['agendar', -30], ['receber', -25], ['trp', -24], ['enc', -10, 'Rejeição (TRM)'], ['rj1', -8], ['rj2', -8]), docs: { nf: '981', trp: '038/2026' }, itens: [{ item: 'len', qtd: 300 }], obs: 'Tecido fora da especificação.', criado: d(-31), v: 1 },
+    { id: 'p3', tipo: 'DISTRIBUICAO', numero: '045/2026', diex: '', om: 'Batalhão Alfa (exemplo)', data: d(2), responsavel: '', situacao: 'aberto', ramos: [], feitas: F(['reg', -5], ['gf', -4], ['esp', -4], ['sep', -2]), docs: { gf: '2026GF00311' }, itens: [{ item: 'gan', qtd: 200 }, { item: 'cal', qtd: 200 }], obs: '', criado: d(-5), v: 1 },
+    { id: 'p4', tipo: 'TRANSF_SAIDA', numero: '012/2026', diex: '', om: 'OP de destino (exemplo)', data: d(6), responsavel: '', situacao: 'aberto', ramos: [], feitas: F(['reg', -9], ['gt', -8], ['esp', -8], ['sep', -6], ['peso', -6]), docs: { gt: '2026GT00087', peso: '1.240 kg · 9,6 m³', pgt: d(3) }, itens: [{ item: 'moc', qtd: 150 }], obs: '', criado: d(-9), v: 1 },
+    { id: 'p5', tipo: 'TRANSF_SAIDA', numero: '007/2026', diex: '', om: 'OP de destino (exemplo)', data: d(-35), responsavel: '', situacao: 'aberto', ramos: [], feitas: F(['reg', -50], ['gt', -49], ['esp', -49], ['sep', -45], ['peso', -45], ['sig', -42], ['prep', -40], ['ag', -40], ['ent', -35], ['ass', -35], ['sis', -33]), docs: { gt: '2026GT00052', pgt: d(-41) }, itens: [{ item: 'cob', qtd: 400 }], obs: '', criado: d(-50), v: 1 },
+    { id: 'p6', tipo: 'RECOLHIMENTO', numero: '007/2026', diex: '', om: 'Batalhão Bravo (exemplo)', data: d(-6), responsavel: '', situacao: 'aberto', ramos: [], feitas: F(['reg', -20], ['cont', -19, 'Não é descarregado e controlado'], ['ag', -15], ['aval', -6, 'Aceitar o recolhimento'], ['rec', -6], ['gr', -6], ['sis', -4]), docs: { gr: '007/2026' }, itens: [{ item: 'col', qtd: 12 }], obs: '', criado: d(-20), v: 1 },
+    { id: 'p7', tipo: 'DISTRIBUICAO', numero: '051/2026', diex: '', om: 'Batalhão Charlie (exemplo)', data: '', responsavel: '', situacao: 'aberto', ramos: [], feitas: F(['reg', 0]), docs: {}, itens: [{ item: 'gan', qtd: 900 }, { item: 'cot', qtd: 300 }, { item: 'cap', qtd: 40 }], obs: 'Fardamento da incorporação.', criado: H, v: 1 }];
+  const Config = Object.entries({ nome: 'Depósito de Classe II', om: 'Demonstração com dados de exemplo', diasAlertaTRP: '30', diasAlertaSeparado: '15', turnoInicio: '10', turnoFim: '3', depRecebimento: 'd3', depExpedicao: 'exp', feriados: '' }).map(([chave, valor]) => ({ chave, valor }));
+  return { Config, Usuarios: [{ id: 'demo', nome: 'Usuário da demonstração', perfil: 'admin', ativo: true, v: 1 }], Depositos: deps, Itens: itens, Lotes: L, Movimentos: M, Processos: P };
+}
+
+// ======================================================================= início
+async function iniciar() {
+  if (!GAS) return carregar();
+  if (!TOKEN) {
+    return google.script.url.getLocation(loc => {
+      const p = loc.parameter || {};
+      telaLogin();
+      if (p.entrar && p.codigo) { $('#lgMail').value = p.entrar; passoCodigo(p.entrar, 'Entrando…', p.codigo); }
+    });
+  }
+  carregar().catch(e => telaLogin(msgErro(e)));
+}
+iniciar().catch(e => { $('#app').innerHTML = `<div class="vazio">Erro ao abrir: ${esc(msgErro(e))}</div>`; });
+}
+</script>
+</body>
+</html>
