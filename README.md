@@ -43,4 +43,4 @@ A pasta [`app-companhia/`](app-companhia/) contém um sistema separado, para a s
 
 ## Depósito de Classe II
 
-A pasta [`app-deposito-cl2/`](app-deposito-cl2/) contém o controle do depósito de Classe II: os 5 processos (recebimento, distribuição, transferências e recolhimento), o código de cores do filme stretch e o estoque por situação, também em Google Planilhas. Veja o [passo a passo](app-deposito-cl2/README.md).
+A pasta [`app-deposito-cl2/`](app-deposito-cl2/) contém o controle do depósito de Classe II: os 5 processos (recebimento, distribuição, transferências e recolhimento), o código de cores do filme stretch, o estoque por situação com números de série do controlado, o inventário e as pendências para concluir o PECAM, também em Google Planilhas. Veja o [passo a passo](app-deposito-cl2/README.md) e a [proposta para concluir o PECAM](app-deposito-cl2/docs/PROPOSTA_PECAM.md).
