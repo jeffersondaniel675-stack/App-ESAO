@@ -128,6 +128,10 @@ th { background: var(--surface-2); font-size: 13px; font-weight: 700; border-bot
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr.clic { cursor: pointer; } tr.clic:hover td { background: color-mix(in srgb, var(--azul-claro) 55%, transparent); }
 .scroll { overflow-x: auto; }
+table.ficha th { width: 36%; background: none; border-bottom: 1px solid var(--cinza-5); color: var(--muted); font-weight: 600; font-size: 13.5px; }
+table.ficha td { font-weight: 600; word-break: break-word; } table.ficha td.c { width: 1%; white-space: nowrap; text-align: right; }
+table.itens { font-size: 13.5px; } table.itens td, table.itens th { padding: 6px 8px; } table.itens tfoot td { font-weight: 700; border-bottom: 0; }
+.sis { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; letter-spacing: .3px; background: #0c326f; color: #fff; white-space: nowrap; }
 .vazio { padding: 26px; text-align: center; color: var(--muted); }
 .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
 .tabs button { border: 0; background: none; padding: 10px 18px; cursor: pointer; border-bottom: 4px solid transparent; color: var(--muted); white-space: nowrap; font-weight: 600; margin-bottom: -1px; }
@@ -314,7 +318,7 @@ const SIMBOLO_PADRAO = imagemPng(
   'fHH3_O3nX3_8AIANZvKkDOvUAAAAASUVORK5CYII=');
 
 // ======================================================================= código de cores
-// O filme no palete é físico e o estoque fica no Sistema de Controle Físico / SIGELOG.
+// O filme no palete é físico e o estoque fica no SISCOFIS / SIGELOG.
 // Aqui só se mostra, pelo andamento de cada processo aberto, em que situação está a carga dele.
 const EST = {
   tr: { filme: 'Transparente', nome: 'Aguardando liberação', regra: 'Chegou e ainda não foi liberado (TRP ou conferência da transferência). Não distribuir.', c: 'f-tr' },
@@ -366,26 +370,26 @@ const PROC = {
     { id: 'rj3', r: 'trm', raia: R.K, t: 'Emitir o TRM e o RRM, colher as assinaturas e enviar por DIEx à Chefia', campo: { k: 'trm', rot: 'Nº do TRM' } },
     { id: 'rj4', r: 'trm', raia: R.C, t: 'Encaminhar o TRM e o RRM à Chefia de Suprimento' },
     { id: 'rj5', r: 'trm', raia: R.D, t: 'Na data agendada, acompanhar a retirada da carga pela empresa' },
-    { id: 'df1', r: 'trd', raia: R.K, t: 'Incluir o material no Sistema de Controle Físico e apropriar o valor no SIAFI' },
+    { id: 'df1', r: 'trd', raia: R.K, t: 'Incluir o material no SISCOFIS e apropriar o valor no SIAFI' },
     { id: 'df2', r: 'trd', raia: R.K, t: 'Emitir o TRD, colher as assinaturas e enviar por DIEx à Chefia', campo: { k: 'trd', rot: 'Nº do TRD' } },
     { id: 'df3', r: 'trd', raia: R.C, t: 'Encaminhar o TRD à Chefia de Suprimento' },
     { id: 'df4', r: 'trd', raia: R.D, t: 'Identificar a carga (filme verde) e levar ao depósito da conta' }
   ] },
   DISTRIBUICAO: { nome: 'Distribuição', cor: '#2f8f3a', ordem: 'ODF', om: 'OM contemplada', etapas: [
     REG,
-    { id: 'gf', raia: R.K, t: 'Criar a GF no Sistema de Controle Físico (reserva o material)', campo: { k: 'gf', rot: 'Nº da GF' } },
+    { id: 'gf', raia: R.K, t: 'Criar a GF no SISCOFIS (reserva o material)', campo: { k: 'gf', rot: 'Nº da GF' } },
     { id: 'esp', raia: R.K, t: 'Imprimir o espelho da GF e entregar aos chefes de depósito' },
     { id: 'sep', raia: R.D, t: 'Separar na expedição conforme o espelho da GF: só filme verde, o mais antigo primeiro' },
     { id: 'conf', raia: R.D, sug: 1, t: 'Conferir a separação com uma segunda pessoa: item, quantidade e filme verde em todos os volumes' },
     { id: 'ag', raia: R.K, t: 'Agendamento pela OM contemplada (ODF no evento da agenda)', campo: { k: 'data', rot: 'Data agendada', tipo: 'date', proc: 1 } },
     { id: 'ent', raia: R.D, t: 'Na data agendada, entregar o material e registrar na GF a quantidade de volumes', prazo: { de: 'proc:data', rot: 'data agendada' }, campo: { k: 'volumes', rot: 'Volumes', tipo: 'number' } },
     { id: 'ass', raia: R.C, t: 'Assinar a GF (3 vias) e colher a assinatura do recebedor' },
-    { id: 'sis', raia: R.K, t: 'Processar a GF no Sistema de Controle Físico e enviar o valor patrimonial pelo SIAFI' },
+    { id: 'sis', raia: R.K, t: 'Processar a GF no SISCOFIS e enviar o valor patrimonial pelo SIAFI' },
     { id: 'arq', raia: R.K, t: 'Digitalizar e arquivar a GF (arquivo físico, conformidade e digital)' }
   ] },
   TRANSF_SAIDA: { nome: 'Transferência – saída', cor: '#b58900', ordem: 'ODT', om: 'OP de destino', etapas: [
     REG,
-    { id: 'gt', raia: R.K, t: 'Criar a GT no Sistema de Controle Físico (reserva o material)', campo: { k: 'gt', rot: 'Nº da GT' } },
+    { id: 'gt', raia: R.K, t: 'Criar a GT no SISCOFIS (reserva o material)', campo: { k: 'gt', rot: 'Nº da GT' } },
     { id: 'esp', raia: R.K, t: 'Imprimir o espelho da GT e entregar aos chefes de depósito' },
     { id: 'sep', raia: R.D, t: 'Separar na expedição conforme o espelho da GT, o mais antigo primeiro (filme amarelo)' },
     { id: 'peso', raia: R.D, t: 'Aferir o peso e medir a cubagem', campo: { k: 'peso', rot: 'Peso (kg) e cubagem (m³)' } },
@@ -394,7 +398,7 @@ const PROC = {
     { id: 'ag', raia: R.K, t: 'Agendar a data prevista de saída (ODT no evento da agenda)', campo: { k: 'data', rot: 'Data prevista', tipo: 'date', proc: 1 } },
     { id: 'ent', raia: R.D, t: 'Na data prevista, repassar os volumes ao responsável pelo transporte e registrar na GT a quantidade de volumes', prazo: { de: 'proc:data', rot: 'data prevista' }, campo: { k: 'volumes', rot: 'Volumes', tipo: 'number' } },
     { id: 'ass', raia: R.C, t: 'Assinar a GT (3 vias) e colher a assinatura do intermediário no campo "OM Trnp"' },
-    { id: 'sis', raia: R.K, t: 'Processar a GT no Sistema de Controle Físico, enviar o valor pelo SIAFI, digitalizar e arquivar com a ODT' },
+    { id: 'sis', raia: R.K, t: 'Processar a GT no SISCOFIS, enviar o valor pelo SIAFI, digitalizar e arquivar com a ODT' },
     { id: 'trem', raia: R.C, t: 'Receber o TREM do OP de destino (se não vier em 30 dias, cobrar)', campo: { k: 'trem', rot: 'Nº do TREM' }, prazo: { de: 'etapa:ent', dias: 30, rot: '30 dias da entrega' },
       decide: { op: [{ ramo: 'sem', rot: 'Recebido sem alteração' }, { ramo: 'alt', rot: 'Recebido com alteração' }] } },
     { id: 'arqT', r: 'sem', raia: R.K, t: 'Arquivar o TREM' },
@@ -412,7 +416,7 @@ const PROC = {
     { id: 'cont', raia: R.D, t: 'Contar o material o quanto antes e informar o resultado da conferência', decide: { op: [{ ramo: '', rot: 'Sem alteração' }, { ramo: 'alt', rot: 'Com alteração (falta, sobra ou avaria)' }] } },
     { id: 'trem', raia: R.K, t: 'Confeccionar o TREM, reunir as assinaturas e levar à Chefia para assinar', campo: { k: 'trem', rot: 'Nº do TREM' }, prazo: { de: 'etapa:rec', dias: 8, uteis: 1, rot: '8 dias úteis (RAE, art. 58)' } },
     { id: 'al1', r: 'alt', raia: R.K, t: 'Registrar no TREM as alterações e os itens rejeitados, com o motivo, e comunicar ao OP de origem', ajuda: 'A apuração cabe à OM de origem (RAE, art. 64, § 4º). O diagrama chama de "desencadear medidas administrativas".' },
-    { id: 'sis', raia: R.K, t: 'Incluir no Sistema de Controle Físico, apropriar o valor no SIAFI e digitalizar a GT com a ODT e o TREM' },
+    { id: 'sis', raia: R.K, t: 'Incluir no SISCOFIS, apropriar o valor no SIAFI e digitalizar a GT com a ODT e o TREM' },
     { id: 'dx', raia: R.K, t: 'Elaborar o DIEx com o TREM e encaminhar à Ch Sup', prazo: { de: 'etapa:rec', dias: 30, rot: '30 dias da chegada' } },
     { id: 'aut', raia: R.C, t: 'Autorizar o armazenamento' },
     { id: 'arm', raia: R.D, t: 'Armazenar (filme verde) no depósito da conta' }
@@ -425,10 +429,21 @@ const PROC = {
     { id: 'aval', raia: R.C, t: 'Na data, receber a documentação; a Carteira avalia e a Chefia decide', prazo: { de: 'proc:data', rot: 'data agendada' }, decide: { op: [{ ramo: '', rot: 'Aceitar o recolhimento' }, { encerra: 'Recolhimento rejeitado: documentos em falta ou incorretos', rot: 'Rejeitar (documentos em falta ou incorretos)' }] } },
     { id: 'rec', chega: 1, raia: R.D, t: 'Receber o material: 2ª classe descarregado por peso, controlado conferindo a numeração, comum por quantidade' },
     { id: 'gr', raia: R.D, t: 'Assinar a GR (3 vias): sem valor patrimonial se descarregado, com valor se da cadeia de suprimento', campo: { k: 'gr', rot: 'Nº da GR' } },
-    { id: 'sis', raia: R.K, t: 'Incluir os itens da GR no Sistema de Controle Físico, apropriar no SIAFI (se tiver valor), digitalizar e arquivar' },
+    { id: 'sis', raia: R.K, t: 'Incluir os itens da GR no SISCOFIS, apropriar no SIAFI (se tiver valor), digitalizar e arquivar' },
     { id: 'dest', raia: R.C, sug: 1, t: 'Dar destino: 1ª e 2ª classe podem voltar à distribuição (verde); 3ª e 4ª aguardam desfazimento', ajuda: 'O diagrama termina no arquivamento da GR. Os 3ª e 4ª classe ficam em azul até o desfazimento.' }
   ] }
 };
+
+// etapas em que alguém lança num sistema: a ficha de lançamento junta os dados para transcrever
+// (ent: 1 quando o material entra no depósito; origem é a OM ou a empresa)
+const LANCA = {
+  RECEBIMENTO: { df1: { sis: 'SISCOFIS e SIAFI', op: 'Incluir o material recebido (compra) e apropriar o valor', ent: 1 } },
+  DISTRIBUICAO: { gf: { sis: 'SISCOFIS', op: 'Criar a guia de fornecimento (GF)' }, sis: { sis: 'SISCOFIS e SIAFI', op: 'Processar a GF e enviar o valor patrimonial' } },
+  TRANSF_SAIDA: { gt: { sis: 'SISCOFIS', op: 'Criar a guia de transferência (GT)' }, sig: { sis: 'SIGELOG', op: 'Unitizar a carga e imprimir o código QR' }, sis: { sis: 'SISCOFIS e SIAFI', op: 'Processar a GT e enviar o valor patrimonial' } },
+  TRANSF_CHEGADA: { sis: { sis: 'SISCOFIS e SIAFI', op: 'Incluir o material recebido por transferência e apropriar o valor', ent: 1 } },
+  RECOLHIMENTO: { sis: { sis: 'SISCOFIS e SIAFI', op: 'Incluir os itens da GR (e apropriar o valor, se houver)', ent: 1 } }
+};
+for (const [t, m] of Object.entries(LANCA)) for (const e of PROC[t].etapas) if (m[e.id]) e.lanca = m[e.id];
 
 // ======================================================================= dados
 let DB = null, CFG = {}, EU = null, TOKEN = LS ? LS.getItem('depcl2-token') : null;
@@ -441,7 +456,7 @@ const ehAdmin = () => EU && EU.perfil === 'admin';
 
 // ----- demonstração: a mesma API do servidor, guardada neste navegador
 const DEMO = {
-  chave: 'depcl2-demo-v3', mem: null,
+  chave: 'depcl2-demo-v4', mem: null,
   carregar() {
     if (this.mem) return this.mem;
     try { this.mem = LS && JSON.parse(LS.getItem(this.chave) || 'null'); } catch (e) { this.mem = null; }
@@ -551,6 +566,62 @@ function badgePrazo(pz) {
 }
 const tipoTag = t => `<span class="tipo" style="background:${PROC[t].cor}">${esc(PROC[t].nome)}</span>`;
 
+// ======================================================================= itens da ordem e fila de lançamentos
+const TIPOS_IT = ['Permanente', 'Consumo'];
+const nBR = (n, dec = 0) => Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: Math.max(dec, 3) });
+const rBR = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const numCel = n => String(n ?? '').replace('.', ',');
+// número escrito do jeito brasileiro (1.200 / 45,90) ou com ponto decimal (45.9)
+function lerNum(x) {
+  let t = String(x ?? '').replace(/R\$|\s/g, '');
+  if (!t) return 0;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  const n = Number(t); return isFinite(n) && n >= 0 ? n : NaN;
+}
+// uma linha por item: NEE; descrição; unidade; quantidade; valor unitário; tipo (P ou C). Separado por tabulação (colado do Excel) ou ponto e vírgula.
+function lerItens(txt) {
+  const itens = [], erros = [];
+  String(txt || '').split(/\r?\n/).forEach((l, i) => {
+    if (!l.trim()) return;
+    const c = l.split(l.includes('\t') ? '\t' : ';').map(x => x.trim());
+    if (/descri|^nee|^nsn/i.test(l) && isNaN(lerNum(c[3]))) return; // cabeçalho da planilha
+    const [nee, desc, un, q, vu, tp] = c, qtd = lerNum(q), v = lerNum(vu);
+    if (!desc || isNaN(qtd) || isNaN(v)) { erros.push(i + 1); return; }
+    itens.push({ nee: nee || '', desc, un: un || '', qtd, vu: v, tipo: /^p/i.test(tp || '') ? 'Permanente' : 'Consumo' });
+  });
+  return { itens, erros };
+}
+const itensTxt = xs => (xs || []).map(x => [x.nee, x.desc, x.un, numCel(x.qtd), numCel(x.vu), x.tipo].join('\t')).join('\n');
+const totIt = xs => (xs || []).reduce((s, x) => s + Number(x.qtd || 0) * Number(x.vu || 0), 0);
+function tabItens(xs) {
+  if (!xs || !xs.length) return '';
+  const grupos = TIPOS_IT.map(t => [t, xs.filter(x => x.tipo === t)]).filter(([, g]) => g.length);
+  return grupos.map(([t, g]) => `<div class="scroll"><table class="itens"><thead><tr><th colspan="6">Material ${t.toLowerCase()} (${g.length} item(ns))</th></tr><tr><th>NEE</th><th>Descrição</th><th>Un</th><th class="n">Qtd</th><th class="n">Valor unit.</th><th class="n">Total</th></tr></thead><tbody>
+    ${g.map(x => `<tr><td class="pq">${esc(x.nee || '—')}</td><td>${esc(x.desc)}</td><td>${esc(x.un)}</td><td class="n">${nBR(x.qtd)}</td><td class="n">${rBR(x.vu)}</td><td class="n">${rBR(x.qtd * x.vu)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="5">Total ${t.toLowerCase()}</td><td class="n">${rBR(totIt(g))}</td></tr></tfoot></table></div>`).join('')
+    + (grupos.length > 1 ? '<p class="mut pq" style="margin:4px 0 0">Material permanente e de consumo vão em guias separadas (RAE, art. 50).</p>' : '');
+}
+// lançamentos esperando: processos abertos cuja próxima etapa é lançar num sistema
+function desdeEtapa(p, e) { const v = visiveis(p); return v.slice(0, v.indexOf(e)).map(x => p.feitas?.[x.id]?.d).filter(Boolean).sort().pop() || p.criado || hoje(); }
+function filaLanc() {
+  return DB.Processos.filter(p => p.situacao === 'aberto').map(p => { const e = proxima(p); if (!e || !e.lanca) return null; const desde = desdeEtapa(p, e); return { p, e, desde, dias: Math.max(0, diff(desde, hoje())), pz: prazoDe(p, e) }; })
+    .filter(Boolean).sort((a, b) => (a.pz ? a.pz.falta : 999) - (b.pz ? b.pz.falta : 999) || b.dias - a.dias);
+}
+const ROT_DOC = { nf: 'Nº da NF', trp: 'Nº do TRP', tra: 'Nº do TRA', trd: 'Nº do TRD', trm: 'Nº do TRM', gf: 'Nº da GF', gt: 'Nº da GT', gr: 'Nº da GR', trem: 'Nº do TREM', peso: 'Peso e cubagem', volumes: 'Volumes', pgt: 'Data limite do PGT' };
+// os dados que a pessoa vai digitar no sistema, na ordem em que costumam ser pedidos
+function dadosFicha(p, e) {
+  const L = e.lanca, eu = CFG.om || '11º Depósito de Suprimento', dc = p.docs || {};
+  const c = [['Sistema', L.sis], ['Operação', L.op], [INFO[p.tipo].num, p.numero]];
+  if (p.diex) c.push(['DIEx (SPED)', p.diex]);
+  c.push(['Origem', L.ent ? p.om : eu], ['Destino', L.ent ? eu : p.om]);
+  if (p.data) c.push([p.tipo === 'RECEBIMENTO' ? 'Data da entrega' : 'Data agendada', fmt(p.data)]);
+  Object.keys(ROT_DOC).forEach(k => { if (dc[k] && !(e.campo && !e.campo.proc && e.campo.k === k && !p.feitas?.[e.id])) c.push([ROT_DOC[k], /^\d{4}-\d\d-\d\d$/.test(dc[k]) ? fmt(dc[k]) : String(dc[k])]); });
+  if (p.itens?.length) c.push(['Valor total', rBR(totIt(p.itens))]);
+  else if (p.material) c.push(['Material (resumo)', p.material]);
+  return c;
+}
+
 // ======================================================================= alertas do início
 function alertas() {
   const a = [];
@@ -569,6 +640,8 @@ function alertas() {
   const az = comCarga('az');
   if (az.length) a.push({ g: 2, cor: '#2563c9', t: `${az.length} recolhimento(s) aguardando destino`, d: lista(az) + '. Classificar e liberar (1ª e 2ª classe) ou encaminhar ao desfazimento.', h: '#processos', carga: 'az' });
   for (const [d, n] of Object.entries(entradasPorDia())) if (d >= hoje() && d <= addDias(hoje(), 14) && n > capReceb()) a.push({ g: 1, cor: '#f2c200', t: `${fmt(d)}: ${n} entregas agendadas para uma capacidade de ${capReceb()} por dia`, d: 'Recebimento, chegada de transferência e recolhimento no mesmo dia. Reagendar ou reforçar a doca.', h: '#agenda' });
+  const fl = filaLanc();
+  if (fl.length) a.push({ g: 2, cor: '#1351b4', t: `${fl.length} lançamento(s) esperando no SISCOFIS / SIGELOG`, d: fl.slice(0, 4).map(x => `${esc(x.p.numero)} (${x.dias} d)`).join(', ') + '. A ficha já traz os dados para transcrever.', h: '#lancar' });
   const pv = DB.Pendencias.filter(x => x.situacao !== 'concluida' && x.prazo && x.prazo < hoje());
   if (pv.length) a.push({ g: 1, cor: '#d0312d', t: `${pv.length} pendência(s) do PECAM com prazo vencido`, d: pv.slice(0, 3).map(x => esc(x.titulo)).join('; '), h: '#pecam' });
   return a.sort((x, y) => x.g - y.g);
@@ -615,6 +688,7 @@ const IC = {
   inventario: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12l2 2 4-4M8.5 17h7"/>', agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   catalogo: '<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8" cy="8" r="1.5"/>', instalacoes: '<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',
   guia: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/>', relatorio: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', config: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  lancar: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h1M10.5 10h1M14.5 10h1M7 14h10"/>',
   lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', mais: '<path d="M12 5v14M5 12h14"/>',
   RECEBIMENTO: '<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/><path d="M8.5 3v6M6 6.5L8.5 9 11 6.5"/>',
   DISTRIBUICAO: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
@@ -638,16 +712,17 @@ function tarefas(raia) {
     .filter(x => x && (!raia || x.e.raia === raia))
     .sort((a, b) => (a.pz ? a.pz.falta : 999) - (b.pz ? b.pz.falta : 999) || String(a.p.data || '9999').localeCompare(String(b.p.data || '9999')) || String(a.p.criado).localeCompare(String(b.p.criado)));
 }
-const rotAcao = e => e.decide ? 'Registrar decisão' : e.campo ? 'Preencher e concluir' : 'Concluir';
+const rotAcao = e => e.lanca ? 'Abrir ficha e lançar' : e.decide ? 'Registrar decisão' : e.campo ? 'Preencher e concluir' : 'Concluir';
+const tagSis = e => e?.lanca ? `<span class="sis" title="Lançar no ${esc(e.lanca.sis)}">${esc(e.lanca.sis)}</span>` : '';
 function linhaTarefa(x, comProc = true) {
   const { p, e, pz } = x;
   return `<div class="tarefa"><div>${comProc ? `<div class="row" style="gap:6px;margin-bottom:4px">${tipoTag(p.tipo)}<a href="#proc-${p.id}"><b>${esc(PROC[p.tipo].ordem.split(' /')[0])} ${esc(p.numero)}</b></a><span class="mut pq">${esc(p.om)}</span></div>` : ''}
-   <div class="t">${esc(e.t)}</div><div class="row pq" style="gap:6px;margin-top:4px"><span class="raia">${e.raia}</span>${badgePrazo(pz)}${p.data && !pz ? `<span class="mut">data: ${fmt(p.data)}</span>` : ''}</div></div>
+   <div class="t">${esc(e.t)}</div><div class="row pq" style="gap:6px;margin-top:4px"><span class="raia">${e.raia}</span>${tagSis(e)}${badgePrazo(pz)}${p.data && !pz ? `<span class="mut">data: ${fmt(p.data)}</span>` : ''}</div></div>
    ${podeEditar() ? `<button class="bt pri" data-a="fazer" data-v="${p.id}|${e.id}">${esc(rotAcao(e))}</button>` : `<a class="bt" href="#proc-${p.id}">Abrir</a>`}</div>`;
 }
 
-const NOMES = { inicio: 'Início', tarefas: 'Minhas tarefas', processos: 'Processos', agenda: 'Agenda', relatorio: 'Relatório para o COL', pecam: 'Instalações (PECAM)', guia: 'Gestão da Classe II', config: 'Configurações', busca: 'Busca' };
-const TELAS = () => ({ inicio: telaInicio, tarefas: telaTarefas, processos: telaProcessos, agenda: telaAgenda, relatorio: telaRelatorio, pecam: telaPecam, guia: telaGuia, config: telaConfig, busca: telaBusca });
+const NOMES = { inicio: 'Início', tarefas: 'Minhas tarefas', processos: 'Processos', agenda: 'Agenda', lancar: 'Lançar no SISCOFIS / SIGELOG', relatorio: 'Relatório para o COL', pecam: 'Instalações (PECAM)', guia: 'Gestão da Classe II', config: 'Configurações', busca: 'Busca' };
+const TELAS = () => ({ inicio: telaInicio, tarefas: telaTarefas, processos: telaProcessos, agenda: telaAgenda, lancar: telaLancar, relatorio: telaRelatorio, pecam: telaPecam, guia: telaGuia, config: telaConfig, busca: telaBusca });
 function base() { return ROTA.startsWith('proc-') ? 'processos' : ROTA; }
 
 function montar() {
@@ -657,7 +732,7 @@ function montar() {
    <a class="marca" href="#inicio"><span class="sigla"><img class="simb" src="${SIMBOLO}" alt="Distintivo do 11º D Sup">Cl II</span><span class="sep"></span>
     <span class="org">Exército Brasileiro<br>${esc(CFG.om || '11º Depósito de Suprimento')}<br>${esc(CFG.nome || 'Depósito de Classe II')}</span></a>
    <span class="sp"></span>
-   <nav class="links" aria-label="Atalhos"><a href="#inicio">Início</a><a href="#tarefas">Tarefas</a><a href="#agenda">Agenda</a><a href="#relatorio">Relatório COL</a></nav><span class="vsep l"></span>
+   <nav class="links" aria-label="Atalhos"><a href="#inicio">Início</a><a href="#tarefas">Tarefas</a><a href="#lancar">Lançar</a><a href="#agenda">Agenda</a><a href="#relatorio">Relatório COL</a></nav><span class="vsep l"></span>
    <button class="pill out ico" data-a="tema" title="Tema claro ou escuro" aria-label="Tema claro ou escuro">${ico('lua')}</button>
    ${pe ? `<button class="pill out" data-a="novoProc" title="Começar um processo">${ico('mais')}<span class="txt">Novo processo</span></button>` : ''}
    <div class="pop-wrap"><button class="pill" data-a="usuario" aria-label="Usuário">${ico('usuario')}<span class="txt">${esc(String(EU.nome).split(' ').slice(0, 3).join(' '))}</span></button>
@@ -693,13 +768,13 @@ function render() {
   if ($('#menu').classList.contains('on')) abrirMenu();
 }
 function abrirMenu() {
-  const b = base(), nT = tarefas(minhaRaia()).length;
+  const b = base(), nT = tarefas(minhaRaia()).length, nL = filaLanc().length;
   const it = (h, ic, t, extra = '') => `<a class="it ${b === h ? 'on' : ''}" href="#${h}">${ico(ic)}${t}${extra}</a>`;
   $('#menu').innerHTML = `<div class="fundo" data-a="fecharMenu"></div><nav aria-label="Menu principal"><div class="topo"><span class="sigla" style="font-size:20px"><img class="simb" src="${SIMBOLO}" alt="" style="height:34px">Cl II</span><button class="hamb" data-a="fecharMenu" aria-label="Fechar o menu">${ico('fechar')}</button></div>
    ${it('inicio', 'inicio', 'Início')}${it('tarefas', 'tarefas', 'Minhas tarefas', nT ? `<span class="n">${nT}</span>` : '')}
    <div class="area">Processos</div>${it('processos', 'processos', 'Todos os processos')}
    ${Object.keys(PROC).map(k => `<button class="it" data-a="irProc" data-v="${k}">${ico(k)}${esc(PROC[k].nome)}</button>`).join('')}
-   <div class="area">Gestão</div>${it('agenda', 'agenda', 'Agenda e doca')}${it('relatorio', 'relatorio', 'Relatório para o COL')}${it('pecam', 'instalacoes', 'Instalações (PECAM)')}${it('guia', 'guia', 'Gestão da Classe II')}${it('config', 'config', 'Configurações')}
+   <div class="area">Gestão</div>${it('lancar', 'lancar', 'Lançar no SISCOFIS / SIGELOG', nL ? `<span class="n">${nL}</span>` : '')}${it('agenda', 'agenda', 'Agenda e doca')}${it('relatorio', 'relatorio', 'Relatório para o COL')}${it('pecam', 'instalacoes', 'Instalações (PECAM)')}${it('guia', 'guia', 'Gestão da Classe II')}${it('config', 'config', 'Configurações')}
    <div class="rodape">${esc(EU.nome)}<br>${esc(CFG.om || '11º Depósito de Suprimento')}</div></nav>`;
   $('#menu').classList.add('on');
 }
@@ -733,7 +808,7 @@ function telaInicio() {
    <div class="card"><h4>Precisa de atenção</h4>${al.length ? al.map(x => `<div class="alerta"><span class="dot" style="background:${x.cor}"></span><div><a href="${x.h}"><b>${x.t}</b></a><div class="mut pq">${x.d}</div></div></div>`).join('') : '<div class="vazio">Nada pendente. Tudo em dia.</div>'}</div>
   </div>
   <div class="card"><div class="row"><h4 class="sp" style="margin:0">Carga dos processos abertos, pela cor do filme</h4><a href="#guia" data-a="guiaTab" data-v="cores" class="pq">O que cada cor quer dizer</a></div>
-   <div class="filmes" style="margin-top:12px">${filmes}</div><p class="mut pq" style="margin:10px 0 0">Número de processos com carga em cada situação, tirado das etapas já feitas. Quantidades e saldos ficam no Sistema de Controle Físico. Toque numa cor para ver os processos.</p></div>
+   <div class="filmes" style="margin-top:12px">${filmes}</div><p class="mut pq" style="margin:10px 0 0">Número de processos com carga em cada situação, tirado das etapas já feitas. Quantidades e saldos ficam no SISCOFIS. Toque numa cor para ver os processos.</p></div>
   <div class="grid">
    <div class="card"><h4>Agenda dos próximos 14 dias</h4>${ag.length ? ag.map(p => `<div class="alerta"><div style="width:56px;flex:none;font-size:20px;font-weight:700;color:var(--azul-escuro)">${fmt(p.data).slice(0, 5)}</div><div>${tipoTag(p.tipo)} <a href="#proc-${p.id}"><b>${esc(p.numero)}</b></a><div class="mut pq">${esc(p.om)}</div></div></div>`).join('') : '<div class="vazio">Nada agendado.</div>'}<p class="pq" style="margin-bottom:0"><a href="#agenda">Ver agenda completa</a></p></div>
    <div class="card"><h4>Processos abertos: ${abertos.length}</h4>
@@ -784,15 +859,15 @@ function telaProcesso(id) {
     return cab + `<li class="${f ? 'feita' : ''} ${ehProx ? 'prox' : ''}"><div class="ck">${f ? '✓' : i + 1}</div><div>
      <div class="tx">${esc(e.t)}</div>
      <div class="row pq" style="gap:6px;margin-top:3px"><span class="raia">${e.raia}</span>${e.sug ? '<span class="sug" title="Etapa sugerida na revisão dos diagramas">sugestão</span>' : ''}${badgePrazo(pz)}
-      ${e.campo && campoV ? `<span>${esc(e.campo.rot)}: <b>${esc(e.campo.tipo === 'date' ? fmt(campoV) : campoV)}</b></span>` : ''}</div>
+      ${e.campo && campoV ? `<span>${esc(e.campo.rot)}: <b>${esc(e.campo.tipo === 'date' ? fmt(campoV) : campoV)}</b></span>` : ''}${p.docs?.['lanc_' + e.id] ? `<span>Registro no sistema: <b>${esc(p.docs['lanc_' + e.id])}</b></span>` : ''}${e.lanca ? `<button class="lk" data-a="ficha" data-v="${p.id}|${e.id}">Ficha de lançamento (${esc(e.lanca.sis)})</button>` : ''}</div>
      ${f ? `<div class="mut pq">Feito em ${fmt(f.d)} por ${esc(f.por)}${f.esc ? ' · ' + esc(f.esc) : ''}</div>` : ''}
      ${pe && !ehProx ? `<div class="row pq" style="margin-top:4px;gap:14px">${!f ? `<button class="lk" data-a="fazer" data-v="${p.id}|${e.id}" title="Fazer esta etapa antes da hora">Adiantar: ${esc(rotAcao(e).toLowerCase())}</button>` : ''}
        ${f && !e.auto ? `<button class="lk" data-a="desfazer" data-v="${p.id}|${e.id}">Desmarcar</button>` : ''}</div>` : ''}
     </div></li>`;
   }).join('');
-  const docs = Object.entries(p.docs || {}).filter(([k]) => !k.startsWith('lista_') && k !== 'motivo');
+  const docs = Object.entries(p.docs || {}).filter(([k]) => !k.startsWith('lista_') && !k.startsWith('lanc_') && k !== 'motivo');
   const pz = prazoDe(p, prox);
-  const agora = prox ? `<div class="agora"><div class="row" style="gap:8px"><span class="rot" style="margin:0">Agora · etapa ${vis.indexOf(prox) + 1} de ${vis.length}</span><span class="raia">Quem faz: ${prox.raia}</span>${badgePrazo(pz)}</div>
+  const agora = prox ? `<div class="agora"><div class="row" style="gap:8px"><span class="rot" style="margin:0">Agora · etapa ${vis.indexOf(prox) + 1} de ${vis.length}</span><span class="raia">Quem faz: ${prox.raia}</span>${tagSis(prox)}${badgePrazo(pz)}</div>
      <div class="t">${esc(prox.t)}</div>
      ${prox.lista ? `<div style="margin:8px 0">${prox.lista.map((x, j) => { const ok = (p.docs?.['lista_' + prox.id] || []).includes(j); return `<label class="row pq" style="gap:8px;flex-wrap:nowrap;margin:4px 0"><input type="checkbox" data-a="lista" data-v="${p.id}|${prox.id}|${j}" ${ok ? 'checked' : ''} ${pe ? '' : 'disabled'}>${j + 1}. ${esc(x)}</label>`; }).join('')}</div>` : ''}
      ${prox.ajuda ? `<p class="mut pq" style="margin:6px 0">${esc(prox.ajuda)}</p>` : ''}
@@ -814,7 +889,10 @@ function telaProcesso(id) {
      ${docs.length ? `<p class="pq" style="margin:0">${docs.map(([k, v]) => `${esc(k.toUpperCase())}: <b>${esc(/^\d{4}-\d\d-\d\d$/.test(v) ? fmt(v) : v)}</b>`).join(' · ')}</p>` : ''}
      ${p.obs ? `<p class="pq mut" style="margin-bottom:0">${esc(p.obs)}</p>` : ''}</div>
     <div class="card"><h3>Carga</h3>${cargas(p).length ? cargas(p).map(x => `<div class="alerta">${chipEst(x.k)}<div><b>${esc(EST[x.k].nome)}</b><div class="mut pq">${esc(EST[x.k].regra)}${x.desde ? ` Desde ${fmt(x.desde)} (${diff(x.desde, hoje())} d).` : ''}</div></div></div>`).join('') : `<div class="vazio">${p.situacao === 'aberto' ? 'A carga ainda não chegou ao depósito ou já saiu.' : 'Processo encerrado.'}</div>`}
-     <p class="mut pq" style="margin-bottom:0">Quantidades, lotes e números de série ficam no Sistema de Controle Físico / SIGELOG.</p></div>
+     <p class="mut pq" style="margin-bottom:0">Quantidades, lotes e números de série ficam no SISCOFIS / SIGELOG.</p></div>
+    <div class="card"><div class="row"><h3 class="sp" style="margin:0">Itens da ordem</h3>${p.itens?.length ? `<button class="bt sm" data-a="copiarItens" data-v="${p.id}">Copiar itens</button>` : ''}</div>
+     ${p.itens?.length ? `<div style="margin-top:10px">${tabItens(p.itens)}</div><p class="pq" style="margin-bottom:0">Valor total: <b>${rBR(totIt(p.itens))}</b>. Servem só para a ficha de lançamento; o registro oficial é o do sistema.</p>`
+       : `<p class="mut pq" style="margin-bottom:0">Opcional. Cole os itens da ordem uma vez (em Editar dados) e a ficha de lançamento no SISCOFIS e no SIGELOG sai pronta para transcrever.</p>`}</div>
    </div>
   </div>`;
 }
@@ -865,6 +943,64 @@ function telaConfig() {
 }
 const campo = (id, rot, v, dis, tipo = 'text') => `<div class="fld"><label for="${id}">${rot}</label><input id="${id}" type="${tipo}" value="${esc(v ?? '')}" ${dis ? 'disabled' : ''}></div>`;
 
+// ----------------------------------------------------------------------- lançar no SISCOFIS / SIGELOG
+function telaLancar() {
+  const fl = filaLanc(), pe = podeEditar(), ini = addDias(hoje(), -29);
+  const feitos = DB.Processos.flatMap(p => visiveis(p).filter(e => e.lanca && p.feitas?.[e.id] && p.feitas[e.id].d >= ini).map(e => ({ p, e, f: p.feitas[e.id] }))).sort((a, b) => b.f.d.localeCompare(a.f.d));
+  const porSis = {}; fl.forEach(x => x.e.lanca.sis.split(' e ').forEach(s => porSis[s] = (porSis[s] || 0) + 1));
+  return `<h2>Lançar no SISCOFIS / SIGELOG</h2>
+  <p class="sub">Processos cuja próxima etapa é lançar num sistema. Abra a ficha, transcreva no sistema e marque como lançado. O aplicativo não envia nada ao SISCOFIS nem ao SIGELOG: a ficha junta os dados da ordem para você digitar sem procurar papel.</p>
+  ${fl.length ? `<p class="pq">${Object.entries(porSis).map(([k, n]) => `<span class="sis">${esc(k)}</span> ${n}`).join(' &nbsp; ')}</p>` : ''}
+  <div class="card">${fl.length ? fl.map(({ p, e, dias, pz }) => `<div class="tarefa"><div><div class="row" style="gap:6px;margin-bottom:4px">${tipoTag(p.tipo)}<a href="#proc-${p.id}"><b>${esc(PROC[p.tipo].ordem.split(' /')[0])} ${esc(p.numero)}</b></a><span class="mut pq">${esc(p.om)}</span></div>
+     <div class="t">${esc(e.lanca.op)}</div><div class="row pq" style="gap:6px;margin-top:4px">${tagSis(e)}<span class="raia">${e.raia}</span>${badgePrazo(pz)}<span class="mut">esperando há ${dias} d</span><span class="mut">${p.itens?.length ? `${p.itens.length} item(ns) · ${rBR(totIt(p.itens))}` : 'sem itens cadastrados'}</span></div></div>
+     <button class="bt ${pe ? 'pri' : ''}" data-a="ficha" data-v="${p.id}|${e.id}">${pe ? 'Abrir ficha e lançar' : 'Ver ficha'}</button></div>`).join('') : '<div class="vazio">Nenhum lançamento esperando. Tudo em dia nos sistemas.</div>'}</div>
+  <div class="card"><h3>Lançados nos últimos 30 dias</h3>${feitos.length ? `<table class="stack"><thead><tr><th>Data</th><th>Processo</th><th>Lançamento</th><th>Registro</th><th>Por</th></tr></thead><tbody>
+   ${feitos.map(({ p, e, f }) => `<tr><td data-l="Data">${fmt(f.d)}</td><td data-l="Processo">${tipoTag(p.tipo)} <a href="#proc-${p.id}">${esc(p.numero)}</a></td><td data-l="Lançamento">${tagSis(e)} ${esc(e.lanca.op)}</td><td data-l="Registro">${esc((e.campo && !e.campo.proc ? p.docs?.[e.campo.k] : '') || p.docs?.['lanc_' + e.id] || '—')}</td><td data-l="Por">${esc(f.por)}</td></tr>`).join('')}</tbody></table>` : '<div class="vazio">Nenhum lançamento marcado neste período.</div>'}</div>
+  <p class="mut pq">Os itens são opcionais: cadastre uma vez em <b>Editar dados</b> do processo (dá para colar direto da planilha da ordem). Sem itens, a ficha traz os números da ordem, das guias e dos termos.</p>`;
+}
+async function fichaLanc(p, eid) {
+  const e = PROC[p.tipo].etapas.find(x => x.id === eid), L = e.lanca, feita = !!p.feitas?.[e.id];
+  const pe = podeEditar() && p.situacao === 'aberto' && !feita, campos = dadosFicha(p, e);
+  const atual = e.campo ? (e.campo.proc ? p[e.campo.k] : p.docs?.[e.campo.k]) : p.docs?.['lanc_' + e.id];
+  const corpo = `<div class="nota pq" style="margin-top:0">Transcreva no <b>${esc(L.sis)}</b>. ${feita ? `Lançado em ${fmt(p.feitas[e.id].d)} por ${esc(p.feitas[e.id].por)}.` : 'Depois de lançar, marque aqui para o processo seguir.'}</div>
+   <table class="ficha"><tbody>${campos.map(([r, v], i) => `<tr><th>${esc(r)}</th><td>${esc(v)}</td><td class="c">${i > 1 ? `<button class="lk" data-a="copiar" data-v="${esc(v)}" aria-label="Copiar ${esc(r)}">Copiar</button>` : ''}</td></tr>`).join('')}</tbody></table>
+   <h4 style="margin:14px 0 6px">Itens</h4>
+   ${p.itens?.length ? tabItens(p.itens) + `<div class="row" style="margin-top:8px"><button class="bt sm" data-a="copiarItens" data-v="${p.id}">Copiar itens (colar em planilha)</button></div>`
+     : `<p class="mut pq">Sem itens cadastrados. Use o espelho da ordem ou ${podeEditar() ? `<button class="lk" data-a="editProc" data-v="${p.id}">cadastre os itens</button>` : 'peça para cadastrar os itens'} para a ficha sair completa.</p>`}
+   ${pe ? `<div style="margin-top:12px">${e.campo ? campo('fCampo', e.campo.rot, atual || '', false, e.campo.tipo || 'text') : campo('fReg', 'Nº ou registro no sistema (opcional)', atual || '')}</div>` : ''}`;
+  return modal(`Ficha de lançamento: ${esc(L.op)}`, corpo, [{ rot: 'Voltar' }, { rot: 'Imprimir ficha', fn: () => { imprimirLanc(p, e); return false; } },
+    ...(pe ? [{ rot: 'Marcar como lançado', cls: 'pri', fn: async () => {
+      const tx = new Tx(), o = tx.get('Processos', p.id);
+      if (e.campo) guardarCampo(o, e, val('fCampo')); else if (val('fReg')) { o.docs = o.docs || {}; o.docs['lanc_' + e.id] = val('fReg'); }
+      marcar(o, e); tx.put('Processos', o);
+      return gravar(tx, `Lançamento no ${L.sis} marcado.`);
+    } }] : [])]);
+}
+// copia para a área de transferência; sem permissão, tenta o jeito antigo e só então mostra o texto para copiar à mão
+async function copiarTexto(txt, ok, titulo) {
+  try { await navigator.clipboard.writeText(txt); return toast(ok); } catch (e) { }
+  try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const r = document.execCommand('copy'); ta.remove(); if (r) return toast(ok); } catch (e) { }
+  if ($('#mod').classList.contains('on')) return toast('Não deu para copiar neste navegador. Selecione o texto e use Ctrl+C.');
+  modal(titulo, `<p class="pq">Selecione tudo e copie (Ctrl+C):</p><textarea style="min-height:200px" readonly>${esc(txt)}</textarea>`, [{ rot: 'Fechar', cls: 'pri' }]);
+}
+function copiarItens(p) {
+  const lin = [['NEE', 'Descrição', 'Unidade', 'Quantidade', 'Valor unitário', 'Valor total', 'Tipo'].join('\t'), ...(p.itens || []).map(x => [x.nee, x.desc, x.un, numCel(x.qtd), numCel(x.vu), numCel(Math.round(x.qtd * x.vu * 100) / 100), x.tipo].map(y => String(y ?? '').replace(/[\t\n]/g, ' ')).join('\t'))];
+  return copiarTexto(lin.join('\n'), `Itens copiados (${(p.itens || []).length}). Cole na planilha ou confira linha a linha no sistema.`, 'Copiar itens');
+}
+function imprimirLanc(p, e) {
+  const td = 'border:1px solid #999;padding:4px 6px', grupos = TIPOS_IT.map(t => [t, (p.itens || []).filter(x => x.tipo === t)]).filter(([, g]) => g.length);
+  imprimir(`<div style="font-family:Raleway,Arial,sans-serif;color:#000;font-size:12.5px"><div style="display:flex;gap:14px;align-items:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px"><img src="${SIMBOLO}" style="height:54px" alt="">
+   <div><b>EXÉRCITO BRASILEIRO</b><br>${esc(CFG.om || '11º Depósito de Suprimento')}<br>${esc(CFG.nome || 'Depósito de Classe II')}</div></div>
+   <h2 style="margin:0 0 4px;font-size:18px">Ficha de lançamento – ${esc(e.lanca.sis)}</h2><p style="margin:0 0 10px">${esc(PROC[p.tipo].nome)}: ${esc(e.t)}</p>
+   <table style="width:100%;border-collapse:collapse;margin-bottom:10px">${dadosFicha(p, e).map(([r, v]) => `<tr><td style="${td};width:34%"><b>${esc(r)}</b></td><td style="${td}">${esc(v)}</td></tr>`).join('')}</table>
+   ${grupos.map(([t, g]) => `<p style="margin:10px 0 4px"><b>Material ${t.toLowerCase()}</b></p><table style="width:100%;border-collapse:collapse"><tr>${['NEE', 'Descrição', 'Un', 'Qtd', 'Valor unit.', 'Total', 'Lançado'].map(h => `<th style="${td};background:#eee">${h}</th>`).join('')}</tr>
+    ${g.map(x => `<tr><td style="${td}">${esc(x.nee)}</td><td style="${td}">${esc(x.desc)}</td><td style="${td}">${esc(x.un)}</td><td style="${td};text-align:right">${nBR(x.qtd)}</td><td style="${td};text-align:right">${rBR(x.vu)}</td><td style="${td};text-align:right">${rBR(x.qtd * x.vu)}</td><td style="${td};width:50px"></td></tr>`).join('')}
+    <tr><td style="${td}" colspan="5"><b>Total</b></td><td style="${td};text-align:right"><b>${rBR(totIt(g))}</b></td><td style="${td}"></td></tr></table>`).join('')}
+   ${grupos.length > 1 ? '<p style="font-size:11px">Permanente e consumo em guias separadas (RAE, art. 50).</p>' : ''}
+   <p style="margin-top:22px">Lançado no ${esc(e.lanca.sis)} em ____/____/______ · Nº / registro: ______________________ · Por: ______________________</p>
+   <p style="margin-top:14px;font-size:11px;color:#555">Ficha para transcrição gerada em ${fmt(hoje())} pelo aplicativo de gestão da Classe II. O registro oficial é o do sistema.</p></div>`);
+}
+
 // ----------------------------------------------------------------------- relatório para o COL
 const PERIODOS = [[30, 'Últimos 30 dias'], [90, 'Últimos 90 dias'], [180, 'Últimos 6 meses'], [365, 'Últimos 12 meses']];
 function dadosRelatorio() {
@@ -872,7 +1008,7 @@ function dadosRelatorio() {
   const porTipo = xs => Object.fromEntries(tipos.map(t => [t, xs.filter(p => p.tipo === t).length]));
   const cg = ORDEM_EST.map(k => ({ k, xs: comCarga(k) })).filter(x => x.xs.length);
   const fr = {}; I.pen.forEach(x => { const f = fr[x.frente || 'Outros'] = fr[x.frente || 'Outros'] || [0, 0]; f[1]++; if (x.situacao === 'concluida') f[0]++; });
-  return { dias, I, tipos, ab: porTipo(I.abertos), nv: porTipo(I.novos), cc: porTipo(I.concl), cg, fr };
+  return { dias, I, tipos, ab: porTipo(I.abertos), nv: porTipo(I.novos), cc: porTipo(I.concl), cg, fr, fl: filaLanc() };
 }
 function telaRelatorio() {
   const R_ = dadosRelatorio(), I = R_.I, ok = xs => xs.filter(x => x.ok).length;
@@ -880,7 +1016,7 @@ function telaRelatorio() {
   return `<div class="row"><h2 class="sp">Relatório para o COL</h2>
    <select id="relDias" style="max-width:220px" aria-label="Período">${PERIODOS.map(([d, n]) => `<option value="${d}" ${R_.dias === d ? 'selected' : ''}>${n}</option>`).join('')}</select>
    <button class="bt" data-a="relCopiar">Copiar texto</button><button class="bt pri" data-a="relImprimir">Imprimir / PDF</button></div>
-  <p class="sub">Andamento dos processos da Classe II de ${fmt(I.ini)} a ${fmt(I.fim)}. Sai pronto dos processos que a seção já acompanha aqui, sem lançar nada a mais. Quantidades e saldos continuam no Sistema de Controle Físico e no SIGELOG.</p>
+  <p class="sub">Andamento dos processos da Classe II de ${fmt(I.ini)} a ${fmt(I.fim)}. Sai pronto dos processos que a seção já acompanha aqui, sem lançar nada a mais. Quantidades e saldos continuam no SISCOFIS e no SIGELOG.</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px">
    ${k('Processos abertos', I.abertos.length, `${I.novos.length} iniciado(s) e ${I.concl.length} concluído(s) no período`)}
    ${k('Etapas com prazo vencido', I.vencidas.length, 'agora', I.vencidas.length)}
@@ -898,7 +1034,8 @@ function telaRelatorio() {
      ${I.tremDestino.map(p => `<li>TREM do ${esc(p.om)} (${esc(p.numero)}) não chegou ${diff(diaDe(p, 'ent'), hoje())} dias depois da entrega.</li>`).join('')}
      ${I.trm.length ? `<li>${I.trm.length} recebimento(s) com rejeição (TRM): ${I.trm.map(p => esc(p.om)).join(', ')}.</li>` : ''}
      ${I.recRej.length ? `<li>${I.recRej.length} recolhimento(s) recusado(s) por documentação: ${I.recRej.map(p => esc(p.om)).join(', ')}.</li>` : ''}
-     ${!I.vencidas.length && !I.tremDestino.length && !I.trm.length && !I.recRej.length ? '<li>Nenhum.</li>' : ''}</ul></div>
+     ${R_.fl.length ? `<li>${R_.fl.length} lançamento(s) no SISCOFIS / SIGELOG por fazer; o mais antigo espera há ${Math.max(...R_.fl.map(x => x.dias))} d.</li>` : ''}
+     ${!I.vencidas.length && !I.tremDestino.length && !I.trm.length && !I.recRej.length && !R_.fl.length ? '<li>Nenhum.</li>' : ''}</ul></div>
   </div>
   <div class="card"><h3>Instalações (PECAM): ${I.penOk} de ${I.pen.length} pendências concluídas</h3>
    ${Object.entries(R_.fr).map(([f, [a, t]]) => `<div class="row" style="margin:6px 0;flex-wrap:nowrap"><span style="width:220px;flex:none">${esc(f)}</span><div class="bar sp"><i style="width:${a / t * 100}%"></i></div><b style="width:44px;text-align:right">${a}/${t}</b></div>`).join('')}</div>
@@ -914,7 +1051,8 @@ function textoRelatorio() {
     `4. Pontos de atenção:`, ...I.vencidas.map(x => `   - ${PROC[x.p.tipo].nome} ${x.p.numero} (${x.p.om}): ${x.e.t}, vencido há ${-x.pz.falta} dias.`),
     ...I.tremDestino.map(p => `   - TREM do ${p.om} (${p.numero}) pendente há ${diff(diaDe(p, 'ent'), hoje())} dias da entrega.`),
     ...(I.trm.length ? [`   - Rejeições (TRM): ${I.trm.map(p => p.om).join(', ')}.`] : []), ...(I.recRej.length ? [`   - Recolhimentos recusados por documentação: ${I.recRej.map(p => p.om).join(', ')}.`] : []),
-    ...(!I.vencidas.length && !I.tremDestino.length && !I.trm.length && !I.recRej.length ? ['   - Nenhum.'] : []),
+    ...(R_.fl.length ? [`   - Lançamentos no SISCOFIS / SIGELOG por fazer: ${R_.fl.length}; o mais antigo espera há ${Math.max(...R_.fl.map(x => x.dias))} dias.`] : []),
+    ...(!I.vencidas.length && !I.tremDestino.length && !I.trm.length && !I.recRej.length && !R_.fl.length ? ['   - Nenhum.'] : []),
     `5. Instalações (PECAM): ${I.penOk} de ${I.pen.length} pendências concluídas${Object.keys(R_.fr).length ? ' (' + Object.entries(R_.fr).map(([f, [a, t]]) => `${f} ${a}/${t}`).join('; ') + ')' : ''}.`];
   return L.join('\n');
 }
@@ -937,7 +1075,7 @@ const PRI_PEN = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
 const GUIA = {
   'Docas': 'Altura padrão de doca de 1,20 m; nivelador cobre cerca de +0,30 m e −0,20 m. O número de docas sai do fluxo: viaturas por dia no pico, tempo de descarga e turnos. Área de recebimento ≈ área média de viatura × recebimentos no pico (IMAM). Como o recebimento é agendado, a capacidade por dia em Configurações ajuda a não estourar a doca.',
   'Combate a incêndio': 'No DF valem a NT 01 (medidas por ocupação, área e altura) e a NT 02 (carga de incêndio) do CBMDF. Depósito é classificado pela carga de incêndio: até 300, de 300 a 1.200 e acima de 1.200 MJ/m². Têxtil e espuma costumam dar carga alta, o que pode levar a hidrantes, detecção e chuveiros automáticos. Precisa de projeto por profissional habilitado e aprovação no CBMDF.',
-  'Material controlado': 'Coletes e capacetes seguem a Portaria COLOG nº 289/2026 (EPBI), que revogou a Portaria 18-D Log/2006. Área fechada com chave e acesso registrado, controle por número de série no Sistema de Controle Físico e validade conforme o certificado de conformidade de cada lote.',
+  'Material controlado': 'Coletes e capacetes seguem a Portaria COLOG nº 289/2026 (EPBI), que revogou a Portaria 18-D Log/2006. Área fechada com chave e acesso registrado, controle por número de série no SISCOFIS e validade conforme o certificado de conformidade de cada lote.',
   'Monitoramento e segurança': 'Aproveitar o gravador e a rede do armazém principal: câmeras IP nos outros depósitos ligadas por fibra ou enlace ao mesmo gravador, cobrindo portas, docas, área de controlado e perímetro. Gravação contínua com retenção definida e acesso restrito. Enquadra-se na segurança das áreas e instalações (segurança orgânica).',
   'Pombos': 'Matar ou envenenar é proibido (Lei 9.605/98); o manejo depende de autorização (IN IBAMA 141/2006). O que funciona: fechar vãos com tela, espículas e gel repelente nos pousos, tirar ninhos e alimento. As fezes secas transmitem doenças como criptococose, histoplasmose e psitacose; limpeza úmida com máscara PFF2 e luvas. A vigilância de zoonoses orienta.',
   'Equipamentos de unitização': 'Unitizadora, balança de piso e arqueadora já foram comprados: limpar, revisar com o fabricante, aferir a balança, pôr em carga com responsável e treinar. A balança dá o peso da transferência (etapa do processo); a unitizadora aplica o filme do código de cores.',
@@ -989,9 +1127,9 @@ function telaGuia() {
       <li><b>Toda movimentação nasce de um documento.</b> Contrato ou empenho, ODF, ODT ou ODR. Sem ordem não há processo, e sem processo o material não se move.</li>
       <li><b>A cor do filme diz o que se pode fazer com a carga.</b> Quem passa pelo corredor sabe na hora se aquele palete pode sair. Só se separa o verde.</li>
       <li><b>Uma etapa de cada vez, com dono e prazo.</b> Cada processo segue os diagramas da seção: a próxima etapa aparece com a raia responsável (Chefia, Carteira ou Depósito) e o prazo.</li>
-      <li><b>Lançar uma vez só.</b> Quantidade, lote, número de série e valor ficam no Sistema de Controle Físico, no SIGELOG e no SIAFI. Este aplicativo não repete nada disso: acompanha só quem faz o quê, até quando, e mostra à chefia e ao COL como os processos andam.</li>
+      <li><b>Lançar uma vez só.</b> Quantidade, lote, número de série e valor ficam no SISCOFIS, no SIGELOG e no SIAFI. Este aplicativo não faz controle de estoque: acompanha quem faz o quê, até quando, e mostra à chefia e ao COL como os processos andam. Se quiser, os itens da ordem são colados uma vez no processo e viram a <b>ficha de lançamento</b>, pronta para transcrever no sistema.</li>
      </ol>
-     <div class="nota">O registro oficial continua no Sistema de Controle Físico, no SIGELOG e no SIAFI. As etapas "lançar no sistema" só lembram em que momento eles entram; o número do documento (GF, GT, TRP, TREM) é opcional e serve para achar o processo depois.</div>`,
+     <div class="nota">O registro oficial continua no SISCOFIS, no SIGELOG e no SIAFI. As etapas de lançamento aparecem em <a href="#lancar">Lançar no SISCOFIS / SIGELOG</a> com a ficha dos dados para transcrever; o aplicativo não envia nada aos sistemas. O número do documento (GF, GT, TRP, TREM) é opcional e serve para achar o processo depois.</div>`,
     processos: `<h3>Qual processo usar</h3>
      <table class="stack"><thead><tr><th>Aconteceu</th><th>Processo</th><th>Documento que abre</th><th>Documentos que saem</th></tr></thead><tbody>
       <tr><td>${esc(INFO.RECEBIMENTO.q)}</td><td>${tipoTag('RECEBIMENTO')}</td><td>Contrato / nota de empenho e NF</td><td>TRP, TRA (amostra), TRD ou TRM</td></tr>
@@ -1026,10 +1164,13 @@ function telaGuia() {
       <li>Endereço em cada posição (rua, estante, nível), com placa, para achar sem depender de quem guardou.</li></ul>`,
     controle: `<h3>Onde fica cada controle</h3>
      <table class="stack"><thead><tr><th>O quê</th><th>Onde</th></tr></thead><tbody>
-      <tr><td>Saldo, lotes, entradas e saídas, número de série</td><td>Sistema de Controle Físico / SIGELOG</td></tr>
+      <tr><td>Saldo, lotes, entradas e saídas, número de série</td><td>SISCOFIS (Sistema de Controle Físico) / SIGELOG</td></tr>
       <tr><td>Valor patrimonial</td><td>SIAFI</td></tr>
       <tr><td>Ordens, guias e termos (ODF, ODT, ODR, GF, GT, GR, TRP, TRD, TRM, TREM)</td><td>SPED e o próprio sistema que emite cada documento</td></tr>
-      <tr><td>Quem faz a próxima etapa, prazos, agenda da doca, pendências das instalações, relatório ao COL</td><td>Este aplicativo</td></tr></tbody></table>
+      <tr><td>Quem faz a próxima etapa, prazos, agenda da doca, pendências das instalações, relatório ao COL</td><td>Este aplicativo</td></tr>
+      <tr><td>Lançamentos que faltam fazer no SISCOFIS e no SIGELOG, com a ficha para transcrever</td><td>Este aplicativo, em <a href="#lancar">Lançar</a> (o lançamento em si é feito no sistema)</td></tr></tbody></table>
+     <h3>Ficha de lançamento</h3>
+     <p>Quando a próxima etapa de um processo é lançar num sistema (criar a GF ou a GT, processar a guia, unitizar no SIGELOG, incluir o recebido), o aplicativo monta a ficha com o número da ordem, origem e destino, as guias e os termos já emitidos e, se cadastrados, os itens com NEE, unidade, quantidade e valor, separados em permanente e consumo (RAE, art. 50). A pessoa transcreve, anota o número que o sistema deu e marca como lançado. Os itens são opcionais e podem ser colados direto da planilha da ordem.</p>
      <h3>Inventário</h3>
      <p>Inventariar faz parte do receber (EB70-MC-10.359, 2.2.2) e é obrigatório na passagem de função: o encarregado de depósito tem até <b>20 dias úteis</b> para a passagem do material (RAE, art. 131). A contagem é feita contra o controle físico. Para não esquecer, cadastre o inventário como pendência em <a href="#pecam">Instalações</a>, com responsável e prazo.</p>
      <h3>Curva ABC: contar mais o que vale mais</h3>
@@ -1100,9 +1241,12 @@ document.addEventListener('click', async ev => {
     verCarga: () => { FILTRO.carga = v; FILTRO.procTipo = ''; FILTRO.procSit = 'aberto'; if (location.hash === '#processos') render(); else location.hash = 'processos'; },
     semCarga: () => { FILTRO.carga = ''; render(); },
     relCopiar: () => copiarRelatorio(), relImprimir: () => imprimirRelatorio(),
-    editProc: () => formProc(proc(v)),
+    editProc: () => { if (modFecha) modFecha(); return formProc(proc(v)); },
     cancProc: () => cancelarProc(proc(v)),
     fichaProc: () => fichaProc(proc(v)),
+    ficha: () => { const [pid, eid] = v.split('|'); return fichaLanc(proc(pid), eid); },
+    copiar: () => copiarTexto(v, 'Copiado. Cole no sistema.', 'Copiar'),
+    copiarItens: () => copiarItens(proc(v)),
     fazer: () => { const [pid, eid] = v.split('|'); fazerEtapa(proc(pid), eid); },
     desfazer: () => { const [pid, eid] = v.split('|'); desfazerEtapa(proc(pid), eid); },
     salvarCfg: () => salvarCfg(), editUsu: () => formUsu(v ? DB.Usuarios.find(u => u.id === v) : null),
@@ -1169,6 +1313,10 @@ async function formProc(p, tipoNovo) {
    ${tipo === 'RECEBIMENTO' ? campo('fTRD', 'Prazo do TRD (contrato)', p?.prazoTRD, false, 'date') : ''}
    <div id="capAviso" class="pq" style="grid-column:1/-1;margin:-6px 0 8px"></div></div>
    <div class="fld"><label for="fMat">Material (resumo, opcional)</label><input id="fMat" placeholder="ex.: 200 gandolas e 200 calças" value="${esc(p?.material || '')}"></div>
+   <details id="dItens" ${p?.itens?.length ? 'open' : ''}><summary class="pq"><b>Itens da ordem (opcional)</b>: para a ficha de lançamento no SISCOFIS e no SIGELOG</summary>
+    <div class="fld" style="margin-top:8px"><label for="fItens">Um item por linha: NEE; descrição; unidade; quantidade; valor unitário; tipo (P = permanente, C = consumo)</label>
+     <textarea id="fItens" style="min-height:110px;font-family:ui-monospace,monospace;font-size:13px" placeholder="8405-00-000-0001; Gandola camuflada M; un; 200; 89,90; C&#10;Dá para copiar as colunas da planilha da ordem e colar aqui.">${esc(itensTxt(p?.itens))}</textarea></div>
+    <div id="itPrev" class="pq mut" style="margin:-6px 0 8px"></div></details>
    <details ${p && (p.diex || p.responsavel || p.obs) ? 'open' : ''}><summary class="pq"><b>Mais dados (opcional)</b>: DIEx, responsável, observações</summary><div class="f2" style="margin-top:8px">${campo('fDiex', 'DIEx (SPED)', p?.diex)}
     <div class="fld"><label for="fResp">Responsável</label><input id="fResp" list="lsResp" value="${esc(p?.responsavel || '')}"><datalist id="lsResp">${resp.map(r => `<option value="${esc(r)}">`).join('')}</datalist></div></div>
     <div class="fld"><label for="fObs">Observações</label><textarea id="fObs">${esc(p?.obs || '')}</textarea></div></details>
@@ -1176,8 +1324,12 @@ async function formProc(p, tipoNovo) {
   const pr = modal(novo ? `Novo processo: ${esc(PROC[tipo].nome)}` : 'Editar dados do processo', corpo, [{ rot: 'Voltar' }, { rot: novo ? 'Abrir processo' : 'Salvar', cls: 'pri', fn: async () => {
     if (!val('fNum')) throw new Error(`Informe: ${I.num}.`);
     if (!val('fOm')) throw new Error(`Informe: ${I.om}.`);
+    const LI = lerItens($('#fItens').value);
+    if (LI.erros.length) { $('#dItens').open = true; throw new Error(`Itens: não entendi a(s) linha(s) ${LI.erros.join(', ')}. Confira a descrição, a quantidade e o valor.`); }
+    if (LI.itens.length > 300) throw new Error('Itens: no máximo 300 por processo. Divida a ordem em mais de um processo.');
+    const resumo = LI.itens.length && !val('fMat') ? LI.itens.map(x => `${nBR(x.qtd)} ${x.un ? x.un + ' ' : ''}${x.desc}`).join(', ') : val('fMat');
     const tx = new Tx(), o = novo ? { id: novoId('p'), tipo, situacao: 'aberto', ramos: [], feitas: {}, docs: {}, criado: hoje(), v: 0 } : tx.get('Processos', p.id);
-    Object.assign(o, { numero: val('fNum'), diex: val('fDiex'), om: val('fOm'), data: val('fData'), prazoTRD: tipo === 'RECEBIMENTO' ? val('fTRD') : '', responsavel: val('fResp'), material: val('fMat'), obs: val('fObs'), atualizado: agoraTxt() });
+    Object.assign(o, { numero: val('fNum'), diex: val('fDiex'), om: val('fOm'), data: val('fData'), prazoTRD: tipo === 'RECEBIMENTO' ? val('fTRD') : '', responsavel: val('fResp'), material: resumo.length > 160 ? resumo.slice(0, 157) + '…' : resumo, itens: LI.itens, obs: val('fObs'), atualizado: agoraTxt() });
     if (novo) { const e0 = PROC[tipo].etapas[0]; if (e0.auto) o.feitas[e0.id] = { d: hoje(), por: EU.nome }; }
     tx.put('Processos', o);
     if (await gravar(tx, novo ? 'Processo aberto. Siga a etapa em destaque.' : 'Processo salvo.')) { if (novo) location.hash = 'proc-' + o.id; return true; }
@@ -1186,6 +1338,9 @@ async function formProc(p, tipoNovo) {
   const tCap = () => { const d = val('fData'), n = d && ENTRADAS.includes(tipo) ? (entradasPorDia(p?.id)[d] || 0) : 0;
     $('#capAviso').innerHTML = n ? `<span style="${n >= capReceb() ? 'color:var(--vm);font-weight:700' : 'color:var(--mut)'}">Já há ${n} entrega(s) agendada(s) para ${fmt(d)}; a capacidade é de ${capReceb()} por dia.</span>` : ''; };
   $('#fData').onchange = tCap; tCap();
+  const tIt = () => { const { itens, erros } = lerItens($('#fItens').value);
+    $('#itPrev').innerHTML = erros.length ? `<span style="color:var(--vm);font-weight:700">Não entendi a(s) linha(s) ${erros.join(', ')}.</span>` : itens.length ? `${itens.length} item(ns) · ${TIPOS_IT.map(t => [t, itens.filter(x => x.tipo === t).length]).filter(([, n]) => n).map(([t, n]) => `${n} ${t.toLowerCase()}`).join(', ')} · total ${rBR(totIt(itens))}` : ''; };
+  $('#fItens').oninput = tIt; tIt();
   return pr;
 }
 
@@ -1201,6 +1356,7 @@ async function cancelarProc(p) {
 // ----- marcar etapa
 async function fazerEtapa(p, eid) {
   const e = PROC[p.tipo].etapas.find(x => x.id === eid);
+  if (e.lanca) return fichaLanc(p, eid);
   if (e.decide) return decidir(p, e);
   if (e.campo) {
     const atual = e.campo.proc ? p[e.campo.k] : (p.docs || {})[e.campo.k];
@@ -1304,6 +1460,7 @@ function fichaProc(p) {
   imprimir(`<div style="font-family:Barlow,sans-serif;color:#000"><h2 style="margin:0">${esc(CFG.nome || '')}</h2><h1 style="font-size:26px;margin:6px 0">${esc(d.nome)} · ${esc(d.ordem)} ${esc(p.numero)}</h1>
    <p>${esc(d.om)}: <b>${esc(p.om)}</b> · DIEx: ${esc(p.diex || '—')} · Data: ${fmt(p.data) || '—'} · Responsável: ${esc(p.responsavel || '—')}</p>
    ${p.material ? `<p>Material: <b>${esc(p.material)}</b></p>` : ''}
+   ${p.itens?.length ? `<p>Itens: ${p.itens.length} · valor total ${rBR(totIt(p.itens))}</p>` : ''}
    <table style="width:100%;border-collapse:collapse">${visiveis(p).map((e, i) => { const f = p.feitas?.[e.id]; return `<tr><td style="border:1px solid #999;padding:5px;width:28px;text-align:center">${f ? '✓' : i + 1}</td><td style="border:1px solid #999;padding:5px;width:80px">${e.raia}</td><td style="border:1px solid #999;padding:5px">${esc(e.t)}</td><td style="border:1px solid #999;padding:5px;width:150px">${f ? fmt(f.d) + ' ' + esc(f.por) : ''}</td></tr>`; }).join('')}</table></div>`);
 }
 
@@ -1336,15 +1493,17 @@ function passoCodigo(em, msg, cod) {
 function semente() {
   const H = hoje(), d = n => addDias(H, n);
   const F = (...ids) => Object.fromEntries(ids.map(([id, n, esc]) => [id, Object.assign({ d: d(n), por: 'Exemplo' }, esc ? { esc } : {})]));
-  const P0 = { diex: '', responsavel: '', situacao: 'aberto', ramos: [], docs: {}, material: '', obs: '', v: 1 };
+  const P0 = { diex: '', responsavel: '', situacao: 'aberto', ramos: [], docs: {}, material: '', itens: [], obs: '', v: 1 };
+  // itens de exemplo: NEE e valores fictícios, só para mostrar a ficha de lançamento
+  const it = (nee, desc, un, qtd, vu, tipo = 'Consumo') => ({ nee: nee + ' (exemplo)', desc, un, qtd, vu, tipo });
   const P = [
     { id: 'p1', tipo: 'RECEBIMENTO', numero: '2026NE000123', om: 'Têxtil Exemplo Ltda', data: d(-38), prazoTRD: d(2), feitas: F(['agendar', -45], ['receber', -38], ['trp', -36]), docs: { nf: '4512', trp: '041/2026' }, material: '2.000 toalhas de banho', criado: d(-46) },
     { id: 'p2', tipo: 'RECEBIMENTO', numero: '2026NE000098', om: 'Confecções Modelo S.A.', data: d(-25), prazoTRD: d(5), ramos: ['trm'], feitas: F(['agendar', -30], ['receber', -25], ['trp', -24], ['enc', -10, 'Rejeição (TRM)'], ['rj1', -8], ['rj2', -8]), docs: { nf: '981', trp: '038/2026' }, material: '300 lençóis de solteiro', obs: 'Tecido fora da especificação.', criado: d(-31) },
-    { id: 'p3', tipo: 'DISTRIBUICAO', numero: '045/2026', om: 'Batalhão Alfa (exemplo)', data: d(2), feitas: F(['reg', -5], ['gf', -4], ['esp', -4], ['sep', -2]), docs: { gf: '2026GF00311' }, material: '200 gandolas e 200 calças', criado: d(-5) },
-    { id: 'p4', tipo: 'TRANSF_SAIDA', numero: '012/2026', om: 'OP de destino (exemplo)', data: d(6), feitas: F(['reg', -9], ['gt', -8], ['esp', -8], ['sep', -6], ['peso', -6]), docs: { gt: '2026GT00087', peso: '1.240 kg · 9,6 m³', pgt: d(3) }, material: '150 mochilas de campanha', criado: d(-9) },
+    { id: 'p3', tipo: 'DISTRIBUICAO', numero: '045/2026', om: 'Batalhão Alfa (exemplo)', data: d(2), feitas: F(['reg', -5], ['gf', -4], ['esp', -4], ['sep', -2]), docs: { gf: '2026GF00311' }, material: '200 gandolas e 200 calças', itens: [it('8405-00-000-0001', 'Gandola camuflada, tamanho M', 'un', 200, 89.9), it('8405-00-000-0002', 'Calça camuflada, tamanho M', 'un', 200, 79.5)], criado: d(-5) },
+    { id: 'p4', tipo: 'TRANSF_SAIDA', numero: '012/2026', om: 'OP de destino (exemplo)', data: d(6), feitas: F(['reg', -9], ['gt', -8], ['esp', -8], ['sep', -6], ['peso', -6]), docs: { gt: '2026GT00087', peso: '1.240 kg · 9,6 m³', pgt: d(3) }, material: '150 mochilas de campanha', itens: [it('8465-00-000-0003', 'Mochila de campanha 70 L', 'un', 150, 312, 'Permanente')], criado: d(-9) },
     { id: 'p5', tipo: 'TRANSF_SAIDA', numero: '007/2026', om: 'OP de destino (exemplo)', data: d(-35), feitas: F(['reg', -50], ['gt', -49], ['esp', -49], ['sep', -45], ['peso', -45], ['sig', -42], ['prep', -40], ['ag', -40], ['ent', -35], ['ass', -35], ['sis', -33]), docs: { gt: '2026GT00052', pgt: d(-41) }, material: '400 cobertores', criado: d(-50) },
-    { id: 'p6', tipo: 'RECOLHIMENTO', numero: '007/2026', om: 'Batalhão Bravo (exemplo)', data: d(-6), feitas: F(['reg', -20], ['cont', -19, 'Não é descarregado e controlado'], ['ag', -15], ['aval', -6, 'Aceitar o recolhimento'], ['rec', -6], ['gr', -6], ['sis', -4]), docs: { gr: '007/2026' }, material: '12 coletes balísticos', criado: d(-20) },
-    { id: 'p7', tipo: 'DISTRIBUICAO', numero: '051/2026', om: 'Batalhão Charlie (exemplo)', data: '', feitas: F(['reg', 0]), material: '900 gandolas, 300 pares de coturno, 40 capacetes', obs: 'Fardamento da incorporação.', criado: H },
+    { id: 'p6', tipo: 'RECOLHIMENTO', numero: '007/2026', om: 'Batalhão Bravo (exemplo)', data: d(-6), feitas: F(['reg', -20], ['cont', -19, 'Não é descarregado e controlado'], ['ag', -15], ['aval', -6, 'Aceitar o recolhimento'], ['rec', -6], ['gr', -6]), docs: { gr: '007/2026' }, material: '12 coletes balísticos', itens: [it('8470-00-000-0004', 'Colete balístico nível III-A', 'un', 12, 0, 'Permanente')], criado: d(-20) },
+    { id: 'p7', tipo: 'DISTRIBUICAO', numero: '051/2026', om: 'Batalhão Charlie (exemplo)', data: '', feitas: F(['reg', 0]), material: '900 gandolas, 300 pares de coturno, 40 capacetes', itens: [it('8405-00-000-0001', 'Gandola camuflada, tamanho M', 'un', 900, 89.9), it('8430-00-000-0005', 'Coturno de combate, nº 41', 'par', 300, 245), it('8470-00-000-0006', 'Capacete balístico', 'un', 40, 1890, 'Permanente')], obs: 'Fardamento da incorporação.', criado: H },
     { id: 'p8', tipo: 'RECEBIMENTO', numero: '2026NE000140', om: 'Calçados Exemplo Ltda', data: d(4), prazoTRD: d(40), feitas: F(['agendar', -2]), material: '1.200 pares de coturno', criado: d(-3) },
     { id: 'p9', tipo: 'TRANSF_CHEGADA', numero: '019/2026', om: 'OP de origem (exemplo)', data: d(4), feitas: F(['reg', -3], ['ag', -2]), material: '400 cobertores', criado: d(-3) },
     { id: 'p10', tipo: 'RECOLHIMENTO', numero: '010/2026', om: 'Batalhão Delta (exemplo)', data: d(4), feitas: F(['reg', -4]), material: '30 mochilas', criado: d(-4) },

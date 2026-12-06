@@ -20,7 +20,7 @@ As atividades de suprimento são levantar necessidades, obter, receber, armazena
 1. **Toda movimentação nasce de um documento.** São quatro: contrato ou nota de empenho, ODF, ODT ou ODR. Sem ordem não há processo, e sem processo o material não se move. A exceção é o ajuste de inventário, que sempre leva justificativa.
 2. **A cor do filme diz o que se pode fazer com a carga.** Quem passa pelo corredor sabe na hora se aquele palete pode sair.
 3. **Uma etapa de cada vez, com dono e prazo.** Cada processo segue os diagramas da seção, separados em três raias: Chefia, Carteira e Depósito.
-4. **Lançar uma vez só.** Quantidade, lote, número de série e valor ficam no Sistema de Controle Físico, no SIGELOG e no SIAFI. O aplicativo de gestão não repete nada disso: acompanha só quem faz cada etapa, até quando, e mostra à chefia e ao COL como os processos andam.
+4. **Lançar uma vez só.** Quantidade, lote, número de série e valor ficam no SISCOFIS (Sistema de Controle Físico), no SIGELOG e no SIAFI. O aplicativo de gestão não faz controle de estoque: acompanha quem faz cada etapa, até quando, e mostra à chefia e ao COL como os processos andam. Se a seção quiser, os itens da ordem são colados uma vez no processo e viram a ficha de lançamento, pronta para transcrever no sistema (seção 7).
 
 ## 3. Os cinco processos
 
@@ -84,10 +84,20 @@ As pendências das instalações (docas, incêndio, área de controlados, câmer
 
 | O quê | Onde |
 |---|---|
-| Saldo, lotes, entradas e saídas, número de série | Sistema de Controle Físico / SIGELOG |
+| Saldo, lotes, entradas e saídas, número de série | SISCOFIS / SIGELOG |
 | Valor patrimonial | SIAFI |
 | Ordens, guias e termos | SPED e o sistema que emite cada documento |
 | Quem faz a próxima etapa, prazos, agenda da doca, pendências das instalações, relatório ao COL | Aplicativo de gestão da Classe II |
+| Lançamentos que faltam fazer no SISCOFIS e no SIGELOG, com a ficha para transcrever | Aplicativo de gestão (o lançamento em si é feito no sistema) |
+
+**Ficha de lançamento.** Quando a próxima etapa é lançar num sistema, o aplicativo monta a ficha com:
+
+- o número da ordem e o DIEx;
+- origem e destino;
+- as guias e os termos já emitidos (NF, TRP, GF, GT, GR, TREM, peso e cubagem);
+- os itens com NEE, unidade, quantidade e valor, se cadastrados, separados em permanente e consumo, que vão em guias separadas (RAE, art. 50).
+
+As etapas com ficha são: criar e processar a GF; criar e processar a GT; unitizar no SIGELOG; incluir o material recebido por compra, por transferência ou por recolhimento. A pessoa transcreve, anota o número que o sistema deu e marca como lançado. Os itens são opcionais e podem ser colados direto da planilha da ordem, um por linha.
 
 **Inventário.** Inventariar faz parte do receber (EB70-MC-10.359, 2.2.2). É obrigatório na passagem de função: o encarregado de depósito tem até 20 dias úteis para a passagem do material (RAE, art. 131). A contagem é feita contra o controle físico, de preferência **às cegas** (a folha sem a quantidade do sistema). Para não esquecer o prazo, cadastre o inventário como pendência no aplicativo, com responsável e data.
 
@@ -121,6 +131,7 @@ O aplicativo calcula tudo a partir das etapas já marcadas, sem nada digitado a 
 - entregas às OM e saídas de transferência na data marcada;
 - carga parada por cor do filme e há quantos dias;
 - TREM do destino pendente, rejeições (TRM) e recolhimentos recusados por documentação;
+- lançamentos no SISCOFIS e no SIGELOG ainda por fazer;
 - andamento das pendências do PECAM.
 
 O relatório pode ser copiado como texto para o DIEx ou impresso em PDF. Quem acompanha pelo COL pode ter o perfil **consulta** e ver tudo ao vivo, sem alterar.
@@ -143,7 +154,7 @@ O relatório pode ser copiado como texto para o DIEx ou impresso em PDF. Quem ac
   - Unitiza e entrega.
   - Mantém o endereço das posições em dia.
 
-O aplicativo acompanha o dia a dia da seção. O registro oficial continua no Sistema de Controle Físico, no SIGELOG e no SIAFI; as etapas "lançar no sistema" só lembram em que momento eles entram.
+O aplicativo acompanha o dia a dia da seção. O registro oficial continua no SISCOFIS, no SIGELOG e no SIAFI; as etapas de lançamento mostram em que momento eles entram e trazem a ficha para transcrever.
 
 ## Base normativa
 

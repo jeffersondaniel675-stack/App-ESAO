@@ -82,7 +82,7 @@ A proposta separa o que dá para fazer **já, com pouco recurso** do que precisa
   - gaiola ou sala fechada dentro do depósito, com chave sob responsabilidade do encarregado;
   - registro de quem entra;
   - câmera cobrindo o acesso;
-  - controle **por número de série** no Sistema de Controle Físico / SIGELOG (o aplicativo de gestão não repete esse cadastro);
+  - controle **por número de série** no SISCOFIS / SIGELOG (o aplicativo de gestão não repete esse cadastro);
   - validade acompanhada pelo certificado;
   - filme preto (código de cores) em todo palete desse material.
 
@@ -152,14 +152,14 @@ O WMS contratado voltou ao projeto. Pontos a pesar antes de reincorporar:
 - **Volume:** o volume de entrada e saída do depósito não exige WMS. O ganho de um WMS aparece com muitos SKUs e muitas movimentações diárias por endereço.
 - **Sobreposição com o SIGELOG:** o SIGELOG substituiu o SIMATEX, e um TCC da EsAO aponta que o módulo de controle físico do SIGELOG cobre lacunas do SISCOFIS. Um WMS à parte seria um terceiro cadastro do mesmo estoque.
 - **O que já está coberto:**
-  - saldo, lotes e números de série: Sistema de Controle Físico / SIGELOG;
+  - saldo, lotes e números de série: SISCOFIS / SIGELOG;
   - endereçamento e situação por cor do filme: placas e código de cores no próprio depósito;
   - fluxo dos 5 processos, prazos e relatório ao COL: aplicativo de gestão da Classe II, numa planilha Google, sem custo de licença e sem repetir o controle físico.
 - **Proposta:** pedir ao contrato um quadro "o que o WMS faz que SIGELOG + controle local não fazem" e o custo total (licença, manutenção, equipamento, treinamento). Decida com esse quadro.
 
 ## 4. Controle e inventário
 
-- **Inventário:** contagem feita contra o Sistema de Controle Físico, de preferência às cegas (a folha sem a quantidade do sistema), com divergências apuradas antes de ajustar. O aplicativo de gestão só lembra o prazo, cadastrado como pendência com responsável.
+- **Inventário:** contagem feita contra o SISCOFIS (Sistema de Controle Físico), de preferência às cegas (a folha sem a quantidade do sistema), com divergências apuradas antes de ajustar. O aplicativo de gestão só lembra o prazo, cadastrado como pendência com responsável.
 - **Passagem de função:** prazo de 20 dias úteis (RAE, arts. 130 e 131).
 - **Inventário rotativo pela curva ABC:** sugestão, não norma.
   - A e preto: todo mês;

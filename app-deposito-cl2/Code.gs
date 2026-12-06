@@ -7,7 +7,7 @@
  *
  * Ferramenta de gestão: acompanha as etapas dos 5 processos, os prazos, a agenda da doca,
  * as pendências do PECAM e o relatório para o COL. Não repete o controle físico (saldos,
- * lotes, números de série), que fica no Sistema de Controle Físico / SIGELOG.
+ * lotes, números de série), que fica no SISCOFIS / SIGELOG.
  * As regras ficam na página (Index.html). Aqui só se lê, grava e confere permissão e versão.
  */
 
@@ -16,11 +16,11 @@ const TABELAS_ = {
   Config: ['chave', 'valor'],
   Usuarios: ['id', 'email', 'nome', 'perfil', 'ativo', 'v'],
   Sessoes: ['token', 'email', 'criada', 'expira', 'aparelho'],
-  Processos: ['id', 'tipo', 'numero', 'diex', 'om', 'data', 'prazoTRD', 'responsavel', 'situacao', 'ramos', 'feitas', 'docs', 'material', 'obs', 'criado', 'atualizado', 'v'],
+  Processos: ['id', 'tipo', 'numero', 'diex', 'om', 'data', 'prazoTRD', 'responsavel', 'situacao', 'ramos', 'feitas', 'docs', 'material', 'itens', 'obs', 'criado', 'atualizado', 'v'],
   Pendencias: ['id', 'frente', 'titulo', 'local', 'responsavel', 'prazo', 'situacao', 'prioridade', 'custo', 'obs', 'atualizado', 'v']
 };
 // colunas guardadas como JSON (listas e objetos)
-const JSON_ = { Processos: ['ramos', 'feitas', 'docs'] };
+const JSON_ = { Processos: ['ramos', 'feitas', 'docs', 'itens'] };
 // tabelas que só o administrador altera
 const SO_ADMIN_ = ['Config', 'Usuarios'];
 // tabelas que a página pode gravar
