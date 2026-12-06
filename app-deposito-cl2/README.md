@@ -6,6 +6,12 @@ Ferramenta de **gestão** para a seção de Classe II do 11º D Sup e para o aco
 
 **Prepara o lançamento para você só transcrever.** Se quiser, os itens da ordem (NEE, descrição, unidade, quantidade, valor, permanente ou consumo) são colados uma vez no processo, direto da planilha da ordem. Quando a próxima etapa é lançar num sistema (criar a GF ou a GT, processar a guia, unitizar no SIGELOG, incluir o recebido), a tela **Lançar no SISCOFIS / SIGELOG** mostra a **ficha de lançamento** com tudo o que vai ser digitado. O aplicativo não envia nada aos sistemas: a pessoa transcreve, anota o número que o sistema deu e marca como lançado.
 
+**Traz a carga patrimonial do SISCOFIS para consulta.** Importe a *Relação de Material Carga* (PDF emitido pelo SISCOFIS ou uma planilha Excel) e ache um item, uma ficha ou um número de patrimônio sem abrir o sistema. A importação confere o total lido com o do rodapé da relação antes de gravar. Continua sendo uma cópia: o aplicativo não altera nada no SISCOFIS.
+
+**Documentos no padrão do Sistema da 1ª Cia.** Relação de carga, ficha de lançamento, ficha do processo, relatório para o COL e registro fotográfico saem com o brasão e o cabeçalho da OM, e podem ser **impressos**, salvos em **PDF** no Drive, criados como **Google Doc editável** (baixa como Word) ou, as listas, baixadas em **Excel**.
+
+**Fotos do material e especificação técnica.** Cada processo tem uma área para anexar fotos do material recebido e a especificação técnica (PDF ou foto). Os arquivos vão para o Drive; no processo aparece a miniatura.
+
 Roda dentro da conta Google de quem instala, com uma planilha como banco de dados. Abre no computador e no celular. Não precisa de servidor nem de mensalidade.
 
 ## Como é a tela
@@ -24,11 +30,12 @@ Segue o padrão visual do Sistema da 1ª Cia (Design System do gov.br): fonte Ra
 | **Minhas tarefas** | A próxima etapa de cada processo aberto, filtrada por Chefia, Carteira ou Depósito, com o prazo e o botão para concluir. |
 | **Processos** | Cada ODF, ODT, ODR ou contrato vira um processo com as etapas dos diagramas BPMN, raia por raia, e os caminhos de decisão (TRD, amostra, TRM; TREM com ou sem alteração; documentos do material descarregado e controlado; recolhimento aceito ou recusado). Prazos contados sozinhos: TREM do destino em 30 dias, TREM da chegada em 8 dias úteis (RAE, art. 58), data limite do PGT, prazo do TRD do contrato, data agendada. Ficha para imprimir e pôr na pasta física. |
 | **Lançar no SISCOFIS / SIGELOG** | Fila dos processos cuja próxima etapa é lançar num sistema, com o sistema, o prazo e há quantos dias espera. A **ficha** traz o número da ordem, DIEx, origem e destino, guias e termos já emitidos e os itens separados em permanente e consumo (RAE, art. 50), com totais. Botões para copiar cada campo, copiar os itens (para colar numa planilha) e imprimir a ficha. "Marcar como lançado" conclui a etapa e guarda o nº da GF ou GT, ou o registro do sistema. Mostra também o que foi lançado nos últimos 30 dias. |
+| **Carga patrimonial (SISCOFIS)** | Importa a Relação de Material Carga em **PDF** (o do SISCOFIS) ou **Excel** (colunas Seção, Nome material, Nr Ficha, Cod Mat, Conta Contábil, Acervo, Quantidade, Valor Unitário, Valor Total, Nr Patrimoniais; há modelo para baixar). Lê material permanente (com a lista de patrimônios) e de uso duradouro/consumo, descarta a linha repetida na virada de página e confere quantidade e valor com os totais do rodapé. Mostra os totais, busca por nome, ficha, código, conta ou **nº de patrimônio**, e imprime a relação no modelo oficial (com ou sem os patrimônios), em PDF, Google Doc ou Excel. Nova importação da mesma dependência troca os itens; o histórico das importações fica. |
 | **Agenda e doca** | Recebimentos, distribuições, transferências e recolhimentos por data, os abertos sem data e quantas entregas cada dia tem frente à **capacidade da doca**. Avisa também ao agendar um processo novo. |
-| **Relatório para o COL** | Período de 30 dias a 12 meses: processos abertos, iniciados e concluídos por tipo, tempo médio de cada processo, TREM em até 8 dias úteis, TRD no prazo do contrato, entregas na data marcada, carga parada por cor, pontos de atenção (prazos vencidos, TREM pendente, TRM, recolhimento recusado, lançamentos por fazer) e andamento do PECAM. Botões para **copiar o texto** (para o DIEx) e **imprimir / PDF**. |
+| **Relatório para o COL** | Período de 30 dias a 12 meses: processos abertos, iniciados e concluídos por tipo, tempo médio de cada processo, TREM em até 8 dias úteis, TRD no prazo do contrato, entregas na data marcada, carga parada por cor, pontos de atenção (prazos vencidos, TREM pendente, TRM, recolhimento recusado, lançamentos por fazer) e andamento do PECAM. Botões para **copiar o texto** (para o DIEx) e **imprimir, PDF ou Google Doc** no modelo com brasão. |
 | **Instalações (PECAM)** | As frentes que faltam para concluir o PECAM, cada uma com pendências, responsável, prazo, situação, custo e o resumo da pesquisa. A proposta completa está em [`docs/PROPOSTA_PECAM.md`](docs/PROPOSTA_PECAM.md). |
 | **Gestão da Classe II** | Guia de leitura rápida para quem chega à seção: princípios, os 5 processos, cores e armazenagem, onde fica cada controle, calendário do ano, indicadores, quem faz o quê e a base normativa. Texto completo em [`docs/GESTAO_CLASSE_II.md`](docs/GESTAO_CLASSE_II.md). |
-| **Configurações** | Linhas do cabeçalho, alertas, meses do turno, capacidade da doca, feriados (para os dias úteis), usuários e perfis, cópia dos processos para colar no Excel. |
+| **Configurações** | Cabeçalho dos documentos (as linhas abaixo do brasão) e cidade da data, alertas, meses do turno, capacidade da doca, feriados (para os dias úteis), usuários e perfis, cópia dos processos para colar no Excel. |
 
 ### Como a cor da carga aparece sem lançar estoque
 
@@ -76,6 +83,10 @@ Também foi corrigido o documento "Espelho da GF" na transferência de saída, q
 
 > Só quem instala autoriza o Google. Os outros usuários não veem tela de permissão e não dão acesso à conta Google deles.
 
+> **Drive e Google Docs.** PDF, Google Doc e anexos usam o Google Drive e o Google Docs da conta de quem instala: ao rodar `setup` de novo, o Google pede mais uma autorização. Os arquivos ficam na pasta `Arquivos - <nome da planilha>` do Drive, em `PDFs`, `Google Docs` e `Anexos`, separados por tipo, ano e mês. Quem só imprime não precisa disso.
+
+> **Relação grande.** Para o PDF, o Google converte o HTML do documento; para o Google Doc ele monta página por página, o que pode demorar alguns minutos numa relação com milhares de linhas. Para relações grandes prefira **PDF** ou **imprimir**.
+
 > Ao alterar o código depois, use **Implantar → Gerenciar implantações → editar → Versão: nova versão**, para o link continuar o mesmo.
 
 ## Demonstração
@@ -90,6 +101,6 @@ Abrindo o `Index.html` direto no navegador (fora do Google), o sistema roda em m
 
 ## Estrutura da planilha
 
-Uma aba por tabela: `Config`, `Usuarios`, `Sessoes`, `Processos` e `Pendencias`. As etapas feitas, os caminhos escolhidos e os números dos documentos ficam em JSON nas colunas. Não mude os cabeçalhos da linha 1.
+Uma aba por tabela: `Config`, `Usuarios`, `Sessoes`, `Processos`, `Pendencias`, `Cargas` (cabeçalho de cada relação importada), `CargaItens` (itens e patrimônios da relação mais recente de cada dependência) e `Anexos` (registro das fotos e especificações; o arquivo fica no Drive). As etapas feitas, os caminhos escolhidos e os números dos documentos ficam em JSON nas colunas. Não mude os cabeçalhos da linha 1.
 
 **Quem já instalou a versão anterior (com estoque):** cole o `Code.gs` e o `Index.html` novos, rode `setup` pelo menu **Gestão Cl II → Configurar / atualizar planilha** e publique uma nova versão da implantação. Os processos e as pendências continuam. As abas `Depositos`, `Itens`, `Lotes`, `Movimentos` e `Inventarios` deixam de ser usadas; podem ser apagadas depois de conferidas. O resumo do material fica na coluna `material`, e a coluna `itens` dos processos guarda os itens opcionais da ficha de lançamento (o `setup` cria as colunas que faltarem, no fim).

@@ -216,6 +216,14 @@ i.f-vd { background: var(--vd); } i.f-am { background: var(--am); } i.f-vm { bac
 .placa .qt { font: 800 54px/1 var(--fonte); }
 .srsl { display: flex; flex-wrap: wrap; gap: 4px 14px; max-height: 170px; overflow: auto; padding: 6px 0; } .srsl label { font-size: 14px; display: flex; gap: 5px; align-items: center; }
 
+/* ---------- fotos e especificação, documentos */
+.ocul { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.anx { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin: 8px 0 4px; }
+.anx .th { border: 1px solid var(--border); border-radius: 8px; padding: 6px; background: var(--surface); text-align: center; cursor: pointer; font: inherit; color: inherit; display: block; width: 100%; }
+.anx .th:hover { border-color: var(--azul); background: var(--azul-claro); }
+.anx .th img { width: 100%; height: 84px; object-fit: cover; border-radius: 4px; display: block; }
+.anx .th .pdf { height: 84px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: var(--vm); background: var(--surface-2); border-radius: 4px; }
+.anx .th span { display: block; font-size: 12px; margin-top: 4px; overflow-wrap: anywhere; line-height: 1.25; }
 @media (max-width: 900px) { .links, .vsep.l { display: none; } }
 @media (max-width: 700px) {
   .org, .marca .sep { display: none; }
@@ -447,7 +455,7 @@ for (const [t, m] of Object.entries(LANCA)) for (const e of PROC[t].etapas) if (
 
 // ======================================================================= dados
 let DB = null, CFG = {}, EU = null, TOKEN = LS ? LS.getItem('depcl2-token') : null;
-const T = ['Config', 'Usuarios', 'Processos', 'Pendencias'];
+const T = ['Config', 'Usuarios', 'Processos', 'Pendencias', 'Cargas', 'Anexos'];
 const VERS = ['Usuarios', 'Processos', 'Pendencias'];
 const chave = t => t === 'Config' ? 'chave' : 'id';
 const proc = id => DB.Processos.find(x => x.id === id);
@@ -456,7 +464,7 @@ const ehAdmin = () => EU && EU.perfil === 'admin';
 
 // ----- demonstração: a mesma API do servidor, guardada neste navegador
 const DEMO = {
-  chave: 'depcl2-demo-v4', mem: null,
+  chave: 'depcl2-demo-v5', mem: null,
   carregar() {
     if (this.mem) return this.mem;
     try { this.mem = LS && JSON.parse(LS.getItem(this.chave) || 'null'); } catch (e) { this.mem = null; }
@@ -464,7 +472,7 @@ const DEMO = {
     return this.mem;
   },
   guardar() { try { LS && LS.setItem(this.chave, JSON.stringify(this.mem)); } catch (e) { } },
-  bootstrap() { const d = clone(this.carregar()); d.eu = { id: 'demo', nome: 'Usuário da demonstração', perfil: 'admin', email: 'demo' }; return d; },
+  bootstrap() { const d = clone(this.carregar()); delete d.CargaItens; delete d.AnexosDados; d.Anexos = (d.Anexos || []).map(a => { const o = Object.assign({}, a); delete o.mini; return o; }); d.eu = { id: 'demo', nome: 'Usuário da demonstração', perfil: 'admin', email: 'demo' }; return d; },
   salvar(mud) {
     const db = this.carregar(), versoes = {};
     for (const t of Object.keys(mud)) {
@@ -488,7 +496,33 @@ const DEMO = {
     this.guardar();
     return { ok: true, versoes, quando };
   },
-  reiniciar() { this.mem = semente(); this.guardar(); }
+  reiniciar() { this.mem = semente(); this.guardar(); },
+  // carga patrimonial, anexos e documentos: o que o servidor faz no Drive e na planilha, simulado neste navegador
+  cargaLer() { const m = this.carregar(); return clone({ Cargas: m.Cargas || [], CargaItens: m.CargaItens || [] }); },
+  cargaSubstituir(meta, itens) {
+    const m = this.carregar(); m.Cargas = m.Cargas || []; m.CargaItens = m.CargaItens || [];
+    const antigas = m.Cargas.filter(r => r.dependencia === meta.dependencia).map(r => r.id);
+    m.CargaItens = m.CargaItens.filter(i => !antigas.includes(i.rel));
+    const id = 'c' + Date.now().toString(36), cab = Object.assign({}, meta, { id, importado: agoraTxt(), por: 'Usuário da demonstração', v: 1 });
+    m.Cargas.push(cab); itens.forEach((x, i) => m.CargaItens.push(Object.assign({}, x, { id: id + '-' + (i + 1), rel: id })));
+    this.guardar(); return { meta: cab, itens: itens.length };
+  },
+  anexoEnviar(proc, tipo, nome, mime, b64, mini) {
+    const m = this.carregar(); m.Anexos = m.Anexos || []; m.AnexosDados = m.AnexosDados || {};
+    const reg = { id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 1000), proc, tipo, nome, mime, arquivoId: '', mini: mini || '', criado: agoraTxt(), por: 'Usuário da demonstração' };
+    m.Anexos.push(reg); if (b64.length < 300000) m.AnexosDados[reg.id] = b64;
+    this.guardar(); return clone(reg);
+  },
+  anexoMinis(proc) { const r = {}; (this.carregar().Anexos || []).forEach(a => { if (a.proc === proc && a.mini) r[a.id] = a.mini; }); return r; },
+  anexoLer(id) {
+    const m = this.carregar(), a = (m.Anexos || []).find(x => x.id === id); if (!a) throw new Error('Anexo não encontrado.');
+    const b64 = (m.AnexosDados || {})[id] || String(a.mini || '').split(',')[1];
+    if (!b64) throw new Error('Na demonstração só ficam guardados anexos pequenos. Na versão instalada o arquivo vai para o Drive.');
+    return { nome: a.nome, mime: (m.AnexosDados || {})[id] ? a.mime : 'image/jpeg', base64: b64 };
+  },
+  anexoExcluir(id) { const m = this.carregar(); m.Anexos = (m.Anexos || []).filter(a => a.id !== id); if (m.AnexosDados) delete m.AnexosDados[id]; this.guardar(); return true; },
+  salvarPdf(tipo, titulo) { return { titulo, url: '#', formato: 'PDF' }; },
+  criarDoc(tipo, titulo) { return { titulo, url: '#', formato: 'Google Doc' }; }
 };
 
 function api(fn, ...args) {
@@ -503,6 +537,7 @@ async function carregar() {
   catch (e) { if (/SESSAO_EXPIRADA/.test(msgErro(e))) return telaLogin(); throw e; }
   EU = DB.eu;
   for (const t of T) (DB[t] = DB[t] || []).forEach(r => { if ('v' in r) r.v = Number(r.v) || 0; });
+  prepararCargas();
   CFG = {}; (DB.Config || []).forEach(c => CFG[c.chave] = String(c.valor ?? ''));
   CFG.diasAlertaTRP = CFG.diasAlertaTRP || '30'; CFG.diasAlertaSeparado = CFG.diasAlertaSeparado || '15';
   CFG.turnoInicio = CFG.turnoInicio || '10'; CFG.turnoFim = CFG.turnoFim || '3'; CFG.capRecebDia = CFG.capRecebDia || '2';
@@ -642,6 +677,8 @@ function alertas() {
   for (const [d, n] of Object.entries(entradasPorDia())) if (d >= hoje() && d <= addDias(hoje(), 14) && n > capReceb()) a.push({ g: 1, cor: '#f2c200', t: `${fmt(d)}: ${n} entregas agendadas para uma capacidade de ${capReceb()} por dia`, d: 'Recebimento, chegada de transferência e recolhimento no mesmo dia. Reagendar ou reforçar a doca.', h: '#agenda' });
   const fl = filaLanc();
   if (fl.length) a.push({ g: 2, cor: '#1351b4', t: `${fl.length} lançamento(s) esperando no SISCOFIS / SIGELOG`, d: fl.slice(0, 4).map(x => `${esc(x.p.numero)} (${x.dias} d)`).join(', ') + '. A ficha já traz os dados para transcrever.', h: '#lancar' });
+  const velha = cargasAtuais().filter(r => r.importado && diff(String(r.importado).slice(0, 10), hoje()) > 60);
+  if (velha.length) a.push({ g: 2, cor: '#888', t: 'Carga patrimonial importada há mais de 60 dias', d: velha.map(r => esc(r.dependencia)).join(', ') + '. Importe a relação atual do SISCOFIS.', h: '#carga' });
   const pv = DB.Pendencias.filter(x => x.situacao !== 'concluida' && x.prazo && x.prazo < hoje());
   if (pv.length) a.push({ g: 1, cor: '#d0312d', t: `${pv.length} pendência(s) do PECAM com prazo vencido`, d: pv.slice(0, 3).map(x => esc(x.titulo)).join('; '), h: '#pecam' });
   return a.sort((x, y) => x.g - y.g);
@@ -721,8 +758,8 @@ function linhaTarefa(x, comProc = true) {
    ${podeEditar() ? `<button class="bt pri" data-a="fazer" data-v="${p.id}|${e.id}">${esc(rotAcao(e))}</button>` : `<a class="bt" href="#proc-${p.id}">Abrir</a>`}</div>`;
 }
 
-const NOMES = { inicio: 'Início', tarefas: 'Minhas tarefas', processos: 'Processos', agenda: 'Agenda', lancar: 'Lançar no SISCOFIS / SIGELOG', relatorio: 'Relatório para o COL', pecam: 'Instalações (PECAM)', guia: 'Gestão da Classe II', config: 'Configurações', busca: 'Busca' };
-const TELAS = () => ({ inicio: telaInicio, tarefas: telaTarefas, processos: telaProcessos, agenda: telaAgenda, lancar: telaLancar, relatorio: telaRelatorio, pecam: telaPecam, guia: telaGuia, config: telaConfig, busca: telaBusca });
+const NOMES = { inicio: 'Início', tarefas: 'Minhas tarefas', processos: 'Processos', agenda: 'Agenda', lancar: 'Lançar no SISCOFIS / SIGELOG', carga: 'Carga patrimonial (SISCOFIS)', relatorio: 'Relatório para o COL', pecam: 'Instalações (PECAM)', guia: 'Gestão da Classe II', config: 'Configurações', busca: 'Busca' };
+const TELAS = () => ({ inicio: telaInicio, tarefas: telaTarefas, processos: telaProcessos, agenda: telaAgenda, lancar: telaLancar, carga: telaCarga, relatorio: telaRelatorio, pecam: telaPecam, guia: telaGuia, config: telaConfig, busca: telaBusca });
 function base() { return ROTA.startsWith('proc-') ? 'processos' : ROTA; }
 
 function montar() {
@@ -774,7 +811,7 @@ function abrirMenu() {
    ${it('inicio', 'inicio', 'Início')}${it('tarefas', 'tarefas', 'Minhas tarefas', nT ? `<span class="n">${nT}</span>` : '')}
    <div class="area">Processos</div>${it('processos', 'processos', 'Todos os processos')}
    ${Object.keys(PROC).map(k => `<button class="it" data-a="irProc" data-v="${k}">${ico(k)}${esc(PROC[k].nome)}</button>`).join('')}
-   <div class="area">Gestão</div>${it('lancar', 'lancar', 'Lançar no SISCOFIS / SIGELOG', nL ? `<span class="n">${nL}</span>` : '')}${it('agenda', 'agenda', 'Agenda e doca')}${it('relatorio', 'relatorio', 'Relatório para o COL')}${it('pecam', 'instalacoes', 'Instalações (PECAM)')}${it('guia', 'guia', 'Gestão da Classe II')}${it('config', 'config', 'Configurações')}
+   <div class="area">Gestão</div>${it('lancar', 'lancar', 'Lançar no SISCOFIS / SIGELOG', nL ? `<span class="n">${nL}</span>` : '')}${it('carga', 'estoque', 'Carga patrimonial (SISCOFIS)')}${it('agenda', 'agenda', 'Agenda e doca')}${it('relatorio', 'relatorio', 'Relatório para o COL')}${it('pecam', 'instalacoes', 'Instalações (PECAM)')}${it('guia', 'guia', 'Gestão da Classe II')}${it('config', 'config', 'Configurações')}
    <div class="rodape">${esc(EU.nome)}<br>${esc(CFG.om || '11º Depósito de Suprimento')}</div></nav>`;
   $('#menu').classList.add('on');
 }
@@ -809,6 +846,7 @@ function telaInicio() {
   </div>
   <div class="card"><div class="row"><h4 class="sp" style="margin:0">Carga dos processos abertos, pela cor do filme</h4><a href="#guia" data-a="guiaTab" data-v="cores" class="pq">O que cada cor quer dizer</a></div>
    <div class="filmes" style="margin-top:12px">${filmes}</div><p class="mut pq" style="margin:10px 0 0">Número de processos com carga em cada situação, tirado das etapas já feitas. Quantidades e saldos ficam no SISCOFIS. Toque numa cor para ver os processos.</p></div>
+  ${cardCarga()}
   <div class="grid">
    <div class="card"><h4>Agenda dos próximos 14 dias</h4>${ag.length ? ag.map(p => `<div class="alerta"><div style="width:56px;flex:none;font-size:20px;font-weight:700;color:var(--azul-escuro)">${fmt(p.data).slice(0, 5)}</div><div>${tipoTag(p.tipo)} <a href="#proc-${p.id}"><b>${esc(p.numero)}</b></a><div class="mut pq">${esc(p.om)}</div></div></div>`).join('') : '<div class="vazio">Nada agendado.</div>'}<p class="pq" style="margin-bottom:0"><a href="#agenda">Ver agenda completa</a></p></div>
    <div class="card"><h4>Processos abertos: ${abertos.length}</h4>
@@ -816,6 +854,13 @@ function telaInicio() {
     <h4 style="margin-top:16px">Com quem está a próxima etapa</h4>
     ${Object.entries(comQuem).map(([k, v]) => { const max = Math.max(1, ...Object.values(comQuem)); return `<button class="row" data-a="fRaiaIr" data-v="${k}" style="margin:6px 0;width:100%;border:0;background:none;padding:0;cursor:pointer;flex-wrap:nowrap"><span style="width:80px;text-align:left">${k}</span><div class="bar sp"><i style="width:${v / max * 100}%"></i></div><b style="width:24px;text-align:right">${v}</b></button>`; }).join('')}</div>
   </div>`;
+}
+
+function cardCarga() {
+  const rs = cargasAtuais();
+  return `<div class="card"><div class="row"><h4 class="sp" style="margin:0">Carga patrimonial (SISCOFIS)</h4><a class="pq" href="#carga">Abrir</a></div>
+   ${rs.length ? rs.map(r => `<div class="alerta"><div><a href="#carga"><b>${esc(r.dependencia)}</b></a><div class="mut pq">${nBR(r.nPerm || 0)} patrimônio(s) · ${rBR(r.vPerm || 0)}${r.nDur ? ` · ${nBR(r.nDur)} de uso duradouro` : ''} · importada em ${fmt(String(r.importado || '').slice(0, 10))}</div></div></div>`).join('')
+     : '<p class="mut pq" style="margin:8px 0 0">Importe a Relação de Material Carga (PDF ou Excel) para consultar itens, fichas e patrimônios sem abrir o SISCOFIS.</p>'}</div>`;
 }
 
 // ----------------------------------------------------------------------- tarefas
@@ -874,7 +919,7 @@ function telaProcesso(id) {
      ${pe ? `<div class="row" style="margin-top:10px"><button class="bt pri lg" data-a="fazer" data-v="${p.id}|${prox.id}">${esc(rotAcao(prox))}</button>${(() => { const dep = vis.slice(vis.indexOf(prox) + 1).find(x => !p.feitas?.[x.id]); return dep ? `<span class="mut pq">Depois: ${esc(dep.t.length > 90 ? dep.t.slice(0, 88) + '…' : dep.t)} (${dep.raia})</span>` : '<span class="mut pq">É a última etapa.</span>'; })()}</div>` : ''}</div>`
     : `<div class="card"><h3 style="margin:0">${p.situacao === 'cancelado' ? 'Processo encerrado' : 'Processo concluído'}</h3>${p.docs?.motivo ? `<p class="pq">${esc(p.docs.motivo)}</p>` : '<p class="mut pq" style="margin-bottom:0">Todas as etapas foram feitas.</p>'}</div>`;
   return `<div class="row"><div class="sp" style="min-width:min(100%,420px)">${tipoTag(p.tipo)}<h2 style="margin-top:8px">${esc(d.ordem)} ${esc(p.numero)}</h2><div class="mut">${esc(d.om)}: <b style="color:var(--text)">${esc(p.om)}</b></div></div>
-   <div class="row"><button class="bt sm" data-a="fichaProc" data-v="${p.id}">Imprimir ficha</button>${pe ? `<button class="bt sm" data-a="editProc" data-v="${p.id}">Editar dados</button><button class="bt sm per" data-a="cancProc" data-v="${p.id}">Cancelar</button>` : ''}</div></div>
+   <div class="row">${botoesDoc('proc', p.id, { rot: 'Imprimir ficha' })}${pe ? `<button class="bt sm" data-a="editProc" data-v="${p.id}">Editar dados</button><button class="bt sm per" data-a="cancProc" data-v="${p.id}">Cancelar</button>` : ''}</div></div>
   <div class="fases" title="${a} de ${t} etapas">${vis.map(e => `<i class="${p.feitas?.[e.id] ? 'ok' : prox && prox.id === e.id ? 'ag' : ''}"></i>`).join('')}</div><p class="mut pq" style="margin:0 0 14px">${a} de ${t} etapas feitas</p>
   ${agora}
   <div class="grid">
@@ -890,9 +935,10 @@ function telaProcesso(id) {
      ${p.obs ? `<p class="pq mut" style="margin-bottom:0">${esc(p.obs)}</p>` : ''}</div>
     <div class="card"><h3>Carga</h3>${cargas(p).length ? cargas(p).map(x => `<div class="alerta">${chipEst(x.k)}<div><b>${esc(EST[x.k].nome)}</b><div class="mut pq">${esc(EST[x.k].regra)}${x.desde ? ` Desde ${fmt(x.desde)} (${diff(x.desde, hoje())} d).` : ''}</div></div></div>`).join('') : `<div class="vazio">${p.situacao === 'aberto' ? 'A carga ainda não chegou ao depósito ou já saiu.' : 'Processo encerrado.'}</div>`}
      <p class="mut pq" style="margin-bottom:0">Quantidades, lotes e números de série ficam no SISCOFIS / SIGELOG.</p></div>
-    <div class="card"><div class="row"><h3 class="sp" style="margin:0">Itens da ordem</h3>${p.itens?.length ? `<button class="bt sm" data-a="copiarItens" data-v="${p.id}">Copiar itens</button>` : ''}</div>
+    <div class="card"><div class="row"><h3 class="sp" style="margin:0">Itens da ordem</h3>${p.itens?.length ? `<button class="bt sm" data-a="copiarItens" data-v="${p.id}">Copiar itens</button><button class="bt sm" data-a="excel" data-v="itens~${p.id}">Excel</button>` : ''}</div>
      ${p.itens?.length ? `<div style="margin-top:10px">${tabItens(p.itens)}</div><p class="pq" style="margin-bottom:0">Valor total: <b>${rBR(totIt(p.itens))}</b>. Servem só para a ficha de lançamento; o registro oficial é o do sistema.</p>`
        : `<p class="mut pq" style="margin-bottom:0">Opcional. Cole os itens da ordem uma vez (em Editar dados) e a ficha de lançamento no SISCOFIS e no SIGELOG sai pronta para transcrever.</p>`}</div>
+    ${cardAnexos(p)}
    </div>
   </div>`;
 }
@@ -930,6 +976,8 @@ function telaConfig() {
   <div class="grid">
   <div class="card"><h3>Geral</h3>
    ${campo('cOm', 'OM (2ª linha do cabeçalho)', CFG.om || '11º Depósito de Suprimento', !ad)}${campo('cNome', 'Seção (3ª linha do cabeçalho)', CFG.nome || 'Depósito de Classe II', !ad)}
+   <div class="fld"><label for="cCab">Cabeçalho dos documentos, uma linha por linha (sai em maiúsculas, abaixo do brasão)</label><textarea id="cCab" ${ad ? '' : 'disabled'}>${esc(CFG.cabecalho || cabecalhoPadrao().join('\n'))}</textarea></div>
+   ${campo('cCid', 'Cidade, na data dos documentos', CFG.cidade || 'Brasília-DF', !ad)}
    <div class="f2">${campo('cTRP', 'Alerta: carga aguardando liberação há mais de (dias)', CFG.diasAlertaTRP, !ad, 'number')}${campo('cSep', 'Alerta: carga separada sem sair há mais de (dias)', CFG.diasAlertaSeparado, !ad, 'number')}
    ${campo('cTi', 'Turno de distribuição começa no mês', CFG.turnoInicio, !ad, 'number')}${campo('cTf', 'e termina no mês', CFG.turnoFim, !ad, 'number')}
    ${campo('cCap', 'Capacidade de recebimento (entregas por dia)', CFG.capRecebDia, !ad, 'number')}</div>
@@ -969,6 +1017,7 @@ async function fichaLanc(p, eid) {
      : `<p class="mut pq">Sem itens cadastrados. Use o espelho da ordem ou ${podeEditar() ? `<button class="lk" data-a="editProc" data-v="${p.id}">cadastre os itens</button>` : 'peça para cadastrar os itens'} para a ficha sair completa.</p>`}
    ${pe ? `<div style="margin-top:12px">${e.campo ? campo('fCampo', e.campo.rot, atual || '', false, e.campo.tipo || 'text') : campo('fReg', 'Nº ou registro no sistema (opcional)', atual || '')}</div>` : ''}`;
   return modal(`Ficha de lançamento: ${esc(L.op)}`, corpo, [{ rot: 'Voltar' }, { rot: 'Imprimir ficha', fn: () => { imprimirLanc(p, e); return false; } },
+    ...(podeEditar() ? [{ rot: 'PDF', fn: () => { emitir('lanc', p.id + '|' + e.id, 'pdf'); return false; } }, { rot: 'Editável', fn: () => { emitir('lanc', p.id + '|' + e.id, 'doc'); return false; } }] : []),
     ...(pe ? [{ rot: 'Marcar como lançado', cls: 'pri', fn: async () => {
       const tx = new Tx(), o = tx.get('Processos', p.id);
       if (e.campo) guardarCampo(o, e, val('fCampo')); else if (val('fReg')) { o.docs = o.docs || {}; o.docs['lanc_' + e.id] = val('fReg'); }
@@ -987,19 +1036,7 @@ function copiarItens(p) {
   const lin = [['NEE', 'Descrição', 'Unidade', 'Quantidade', 'Valor unitário', 'Valor total', 'Tipo'].join('\t'), ...(p.itens || []).map(x => [x.nee, x.desc, x.un, numCel(x.qtd), numCel(x.vu), numCel(Math.round(x.qtd * x.vu * 100) / 100), x.tipo].map(y => String(y ?? '').replace(/[\t\n]/g, ' ')).join('\t'))];
   return copiarTexto(lin.join('\n'), `Itens copiados (${(p.itens || []).length}). Cole na planilha ou confira linha a linha no sistema.`, 'Copiar itens');
 }
-function imprimirLanc(p, e) {
-  const td = 'border:1px solid #999;padding:4px 6px', grupos = TIPOS_IT.map(t => [t, (p.itens || []).filter(x => x.tipo === t)]).filter(([, g]) => g.length);
-  imprimir(`<div style="font-family:Raleway,Arial,sans-serif;color:#000;font-size:12.5px"><div style="display:flex;gap:14px;align-items:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px"><img src="${SIMBOLO}" style="height:54px" alt="">
-   <div><b>EXÉRCITO BRASILEIRO</b><br>${esc(CFG.om || '11º Depósito de Suprimento')}<br>${esc(CFG.nome || 'Depósito de Classe II')}</div></div>
-   <h2 style="margin:0 0 4px;font-size:18px">Ficha de lançamento – ${esc(e.lanca.sis)}</h2><p style="margin:0 0 10px">${esc(PROC[p.tipo].nome)}: ${esc(e.t)}</p>
-   <table style="width:100%;border-collapse:collapse;margin-bottom:10px">${dadosFicha(p, e).map(([r, v]) => `<tr><td style="${td};width:34%"><b>${esc(r)}</b></td><td style="${td}">${esc(v)}</td></tr>`).join('')}</table>
-   ${grupos.map(([t, g]) => `<p style="margin:10px 0 4px"><b>Material ${t.toLowerCase()}</b></p><table style="width:100%;border-collapse:collapse"><tr>${['NEE', 'Descrição', 'Un', 'Qtd', 'Valor unit.', 'Total', 'Lançado'].map(h => `<th style="${td};background:#eee">${h}</th>`).join('')}</tr>
-    ${g.map(x => `<tr><td style="${td}">${esc(x.nee)}</td><td style="${td}">${esc(x.desc)}</td><td style="${td}">${esc(x.un)}</td><td style="${td};text-align:right">${nBR(x.qtd)}</td><td style="${td};text-align:right">${rBR(x.vu)}</td><td style="${td};text-align:right">${rBR(x.qtd * x.vu)}</td><td style="${td};width:50px"></td></tr>`).join('')}
-    <tr><td style="${td}" colspan="5"><b>Total</b></td><td style="${td};text-align:right"><b>${rBR(totIt(g))}</b></td><td style="${td}"></td></tr></table>`).join('')}
-   ${grupos.length > 1 ? '<p style="font-size:11px">Permanente e consumo em guias separadas (RAE, art. 50).</p>' : ''}
-   <p style="margin-top:22px">Lançado no ${esc(e.lanca.sis)} em ____/____/______ · Nº / registro: ______________________ · Por: ______________________</p>
-   <p style="margin-top:14px;font-size:11px;color:#555">Ficha para transcrição gerada em ${fmt(hoje())} pelo aplicativo de gestão da Classe II. O registro oficial é o do sistema.</p></div>`);
-}
+function imprimirLanc(p, e) { return emitir('lanc', p.id + '|' + e.id); }
 
 // ----------------------------------------------------------------------- relatório para o COL
 const PERIODOS = [[30, 'Últimos 30 dias'], [90, 'Últimos 90 dias'], [180, 'Últimos 6 meses'], [365, 'Últimos 12 meses']];
@@ -1015,7 +1052,7 @@ function telaRelatorio() {
   const k = (t, v, d, ruim) => `<div class="card" style="margin:0"><span class="rot">${t}</span><div class="big" style="${ruim ? 'color:var(--vm)' : ''}">${v}</div><div class="mut pq">${d}</div></div>`;
   return `<div class="row"><h2 class="sp">Relatório para o COL</h2>
    <select id="relDias" style="max-width:220px" aria-label="Período">${PERIODOS.map(([d, n]) => `<option value="${d}" ${R_.dias === d ? 'selected' : ''}>${n}</option>`).join('')}</select>
-   <button class="bt" data-a="relCopiar">Copiar texto</button><button class="bt pri" data-a="relImprimir">Imprimir / PDF</button></div>
+   <button class="bt" data-a="relCopiar">Copiar texto</button>${botoesDoc('relcol', '', { grande: 1, pri: 1 })}</div>
   <p class="sub">Andamento dos processos da Classe II de ${fmt(I.ini)} a ${fmt(I.fim)}. Sai pronto dos processos que a seção já acompanha aqui, sem lançar nada a mais. Quantidades e saldos continuam no SISCOFIS e no SIGELOG.</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px">
    ${k('Processos abertos', I.abertos.length, `${I.novos.length} iniciado(s) e ${I.concl.length} concluído(s) no período`)}
@@ -1061,12 +1098,7 @@ async function copiarRelatorio() {
   try { await navigator.clipboard.writeText(txt); toast('Texto copiado. Cole no DIEx ou no e-mail.'); }
   catch (e) { modal('Copiar texto', `<p class="pq">Selecione tudo e copie (Ctrl+C):</p><textarea style="min-height:280px" readonly>${esc(txt)}</textarea>`, [{ rot: 'Fechar', cls: 'pri' }]); }
 }
-function imprimirRelatorio() {
-  imprimir(`<div style="font-family:Raleway,Arial,sans-serif;color:#000;font-size:13px"><div style="display:flex;gap:14px;align-items:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><img src="${SIMBOLO}" style="height:60px" alt="">
-   <div><b>EXÉRCITO BRASILEIRO</b><br>${esc(CFG.om || '11º Depósito de Suprimento')}<br>${esc(CFG.nome || 'Depósito de Classe II')}</div></div>
-   <pre style="font-family:inherit;white-space:pre-wrap;font-size:13px;line-height:1.55;margin:0">${esc(textoRelatorio().split('\n').slice(1).join('\n'))}</pre>
-   <p style="margin-top:18px;font-size:11px;color:#555">Gerado em ${fmt(hoje())} pelo aplicativo de gestão da Classe II.</p></div>`);
-}
+function imprimirRelatorio() { return emitir('relcol', ''); }
 
 // ----------------------------------------------------------------------- instalações (frentes do PECAM)
 const SIT_PEN = { afazer: ['A fazer', '#888'], andamento: ['Em andamento', '#2563c9'], recurso: ['Aguardando recurso', '#b58900'], concluida: ['Concluída', '#2f8f3a'] };
@@ -1168,7 +1200,8 @@ function telaGuia() {
       <tr><td>Valor patrimonial</td><td>SIAFI</td></tr>
       <tr><td>Ordens, guias e termos (ODF, ODT, ODR, GF, GT, GR, TRP, TRD, TRM, TREM)</td><td>SPED e o próprio sistema que emite cada documento</td></tr>
       <tr><td>Quem faz a próxima etapa, prazos, agenda da doca, pendências das instalações, relatório ao COL</td><td>Este aplicativo</td></tr>
-      <tr><td>Lançamentos que faltam fazer no SISCOFIS e no SIGELOG, com a ficha para transcrever</td><td>Este aplicativo, em <a href="#lancar">Lançar</a> (o lançamento em si é feito no sistema)</td></tr></tbody></table>
+      <tr><td>Lançamentos que faltam fazer no SISCOFIS e no SIGELOG, com a ficha para transcrever</td><td>Este aplicativo, em <a href="#lancar">Lançar</a> (o lançamento em si é feito no sistema)</td></tr>
+      <tr><td>Cópia de consulta da carga patrimonial e fotos e especificação técnica do material recebido</td><td>Este aplicativo, em <a href="#carga">Carga patrimonial</a> e no próprio processo (o registro oficial continua no SISCOFIS)</td></tr></tbody></table>
      <h3>Ficha de lançamento</h3>
      <p>Quando a próxima etapa de um processo é lançar num sistema (criar a GF ou a GT, processar a guia, unitizar no SIGELOG, incluir o recebido), o aplicativo monta a ficha com o número da ordem, origem e destino, as guias e os termos já emitidos e, se cadastrados, os itens com NEE, unidade, quantidade e valor, separados em permanente e consumo (RAE, art. 50). A pessoa transcreve, anota o número que o sistema deu e marca como lançado. Os itens são opcionais e podem ser colados direto da planilha da ordem.</p>
      <h3>Inventário</h3>
@@ -1219,6 +1252,728 @@ function telaGuia() {
   <div class="guia">${C[t] || C.visao}</div>`;
 }
 
+const HTTPS = 'https:' + '/' + '/';
+/** Brasão do Exército, o mesmo do Sistema da 1ª Cia (base64url em pedaços curtos). */
+const BRASAO_PADRAO = imagemPng(
+  'iVBORw0KGgoAAAANSUhEUgAAAMkAAADeBAMAAABlOzkVAAAAMFBMVEX____7-' +
+  '_vy8vLk5OTT09O9vb2jo6OKiopxcXFYWFhBQUEsLCwcHBwODg4EBAQAAAC456YOAAAs7UlEQVR42u1cd1xTZ_f_3uyBbYILR2sIuEDbSHCB41rBilWJI2ptk' +
+  'agtWFslahU3sS60VqLSVkRLwFWDSlDrAFti3RIktQ5UEFpFXAhWWWGc3x_BaqtS-_bt5_P74z1_3Rtu7pfnnOfs8wT4H_2P_kf_o_8HJH_6prPu73yV8_KPT' +
+  'lX9Z9_7208_oWrTv4_i9u_JpaVKbKm_TIMXmH9jLVxZKRhF_Y0CKvT8N1CEilq2FtBBhzAAC_4dfkkUsMKKHOTgAq7ACr9_Yy3k3FQcsSvu_lmBJP8MhfldR' +
+  'diK-gvXpnrgJoBluOx8gwJr_hkKJ_bxlQECACeAD-Dz-LN7ANqCp-G6_UOO-' +
+  'UDo3FciNIUbvgSX1Q9__Mc7AJpCaeVm_zORM1EqsRVyAP7whz-80Zfa1dphhVViZSywYA9Oo4-Okf2TtVC-' +
+  'ghRIAw8FKEABgNLaul8BSAuYjv5GXinvFbRBK1NzzT_i2LfGyq-' +
+  'QihYajoajYVig9ECuCQB0wze8bxTpRNbROfgCngX_AEWoctzGV1ip57AO1qHisoDhexx2A-DXYqseJCPDQK-' +
+  'kK8wU6z9AYZIwA4yhTnETxah17mgcynZl9LjnuOOYMwOLm50fWK3_S-vZIErlHWQby2fRgLoBCLfIVXgwt9W6dmGpLUtBuF_3oFmpgLl5jWOXZv-jnXxEU-' +
+  'lLltp1r5lo76ueJtzqUhykwKdr0A8AAnXghW4vPYvBesE_QVnB0o91a1UCGV9xqfiEIQAjq9Q1PNkI9Acg-' +
+  'ugbft4gYL3RH_8ERV4bVndL9ZMsWZbwzSNU7zsC6FDCFAHAfAs3aDVTvQIM_ysdov9zneSWI4IVa0QFsHb0nHEZ1pk8alvjJx2Zr1mCJZ3K2di-Or-' +
+  'AsYvddIKf__O10D5FHgtT5U0I38u9sEMDNHHQgYKa-QsMDJcu_3jA8x0T_7uteZ5y5RQeC7yYbw2h1C1SHGQhxlcQ7BTfNVQaIawpXGCoKt3dHJxiz9mfVgz' +
+  'CKLMeozsusvqW8pMgAPzYv2_G9iBdPBivGb4zJCFNYl2Qb0gTX4GfpO6RQO-H01IrY211mWPxPsLkIHg8NoGTI_tba-' +
+  'HKEEB3VSOLjybd7LiwdFzHsOmyL9qUCuZpUNLsF3tPPOhXUeXXsqD0gN-orhxuQb_1CW5t4X-w9GWXEA7OpxAbMB8io-iYqJxXLgBnCfczq6RakGNoCf7emM' +
+  '1vzpp_yipduREhiBPo4hcKKi1YpeLlvDyjQgzMFyruabyi5xZyv1ZXq8v5EKt4V25JbkhqVBvA2Sp85O19vuuVXXxCQtPrPVRu5cKlFvFR9Da8PIpLEUTn0N' +
+  'nIK2ciBom7eA2alYikD1t6ZEbYo3zEV4Cl_NpBHCtO1GUV7y9pNi2Iw2xsPn6Mi4mTA1fZS8MM1WGTinMS41ixRQ2xJaKnB3iyjv4xiavcl7QEpIoYB8-' +
+  'KkkcCfcb8qZqeLkGSU5MFv6GRERGal0bhF0F0DAMVYsNgVYBwtmKy-xIMVG5tU9Vkr1AzFxDqYy5KiyJXbG6hf5OqsMIlCCt1unDebAhv_Y2dPNTArFKJLdz' +
+  'Lk9ZF9h6BWeLuO9TSsjZlrQzJIgeAW72KpKMrBPpklXnwMXEVPwjC8dZGy3_D6pcH2SzjFkH0E5OOzsa0Fj_CMitJvgd7Zr1Z5i3xWTgIgB8n_-OmjwRzL0v' +
+  'rrlldgqCEUKdofMtdeP3ldf9eUm24rvJYX01STunK99_ilhYu_mCo1xti9nPVZw_DCgD8NtVuRIGv-4S9GQ_8ErD4G6At16jLDw9x-' +
+  'oSXConjFfwivGpizAuQrRP2UEbO1nB2XBxco8nfO1szFwBf_-Yjvj4mCdLIgzFJQdCDFx00oUf3QvDOvTTLOlowVM-fBa8yYSE4F3nkiExOvCquFt1TnRc5A' +
+  'HCWNH_UUVWig_T4or57emu6AwiC8AcWvae9vPR3yrhFELFijfgteLXwXatU9inzl_wqOSdWLQzWA_iibe0gZv80SIt1wcX5uiDIEQThI3i8vPKzkOzBUJ1wn' +
+  '7jfLBeuCYO1_WccvdiKCuYrlwgNb-oBSDUxDmmzFZzkKl5FzH4dVxUEoY7dzEk3vLT0Z-' +
+  'vKbykOLJ8ydjrHC10_031e0vnya9PFMFXdtM2y6wCg2pAFICKyPE80R-' +
+  'YBzrBigNH_0OHiy5uY4Jti8SEEVwgoiOWv5bw9Yh13qV3iSZ6LYkU3RBF6AMiRVoUJllZ3tC4059NRDMJioc4iTlPgs5fOacZdO7nLyKtjIwbDS4aII4rOa_' +
+  'zEx8ubrrAuVM18Uw8Afpz7jwT6I9J755VKZWzv4afk28cqXBJl4zRQviSMoFg44VTT9WXz78EIQY3HEnNyL1X2hTbneTcE-lA9AHTSpzzy4x1JWaMFPF2A7h' +
+  'DqIBbOLAc37SW9mCOqqumnc_MviwwCI0Sz89ud0PZfjGTdTt4nS43OnOxSYwM0wlOamx48luevRxZbV4AKeE1Gj4uA7iVQNsAkPHuyW-n9-' +
+  'T7fKoTra9Z_qxGGnau1DLCsOnj6Yz0AoJa5JQyasX_ZMi8qnXy7AlxFtRXotl8lWWjEyr-0ZowCrRNdRP3Xa-' +
+  'SexfdclWHKjtehnFIwpZqxiFULFUudcsHqpmT9MnjCkU0KdJsQBKUCCleXa8PHbHRH-1wZRGyDa-' +
+  'FfQKGLjshXXpJfbL2_q69o0Unf3o33bazzmj6vaNTNq_Wp5gL_qc37rL9yofNejN1eM-3LZSMWt-2TlFbYNJ9__oNSfmRDK-' +
+  'kKRCwFPw8YdQRcY6PIyGgFuLblS16Zb5jjpmnEzo-k7ZGRekBgl5Leut5LV8MCn55CxOyj-qSuLnwVP0YHftRJVUMuPxH8BYkIHIWQiQauKYEOAYjfYpwlIN' +
+  'XMWNEuMxERkcNswhipo4X2hn_H8ysB7pDt_LXD2M0DeVg0ZCYwpOzFkuEoIMxLlMl3uieNThQHmDrnldCjrNyzQ4x7xIF1vrXnooiI6kqIiGoLBzH385pNt0' +
+  'gVm1JlithrEy0cqG8Bm9bImE4nFQ2UJ44rIMnQQ5LxG1JFQ_WHRHU7y8SlIRNOvdadygTOZdCtqPqLRSkPp76_ZrPbUVpqBP-uozU3wwK4AO-' +
+  'mNbi_Er4Guufo4L8G40Vv40Cv5eIvxlSIKyJ6HI0oe_zygveJiG4TVcVUFo72SvpcdWlBNIsJV0ZHVloAF4guqSBc-' +
+  'mIUz4z9QOBdVsQColRkfCkT98n7QFzT0rIsYX0J0QYi-lLDG01EWiIiOnbDX1GbfGfXmEwjJq09MI0F-Mu-' +
+  'Y4GEvQ0sRjnuuoKJsLlpFJz1GtE5FcR5a5pUeBrTxXSfiAxnWtJnQFs6p-QTEVHodEvLQUqfTWcfXZsgl7afaJIKh1co4JE7XNGgBTMfb3tAktF_c1sRK-' +
+  '5vQIQJr-yaeEpqJiJy6BBFpEAJOYDJJUREq45vjtBtZ722TTGPFFtS9n_iybGg7ZkG7T9fBczb9J6qu8-kt0XsQFUgJrfHAm1Rr8VERKQHN-' +
+  'V3FEGJU0yV9C3GLBVGRtawM9dbpnTlWITx-obDijMA53uxRsiKWBEbzlkHD57wZuHQXdVERGQCJ4HKvfeFkgNYSOVU7kQy767dw0k51kJ4vYgHzp0f-' +
+  'gPihmA23VJiy_brHTQidjTPKAHPyOn4qC6fiPIon2oNypZUl1-XTz97qWLoUR99Cf2ozMvLu0a1eSXF-' +
+  'dtrKzkmTu1woIOtQVNpLhmx2ZJCgcCoIQBCt4YSkSODyMP8JtGSkvj67Uz2GHoElJBjGACx2WzOJyKimVrtHnBH3fmT6vP-mEmOCt9-' +
+  'etOr0uHpHInu4GKMVoxFpaGKWISMagN0kH3w-' +
+  'EmRCgBk4H8bAxwcBYxWgLsUK4GaaM7MYX9RMUHQbwP4Rang3Lmyk4jogwAW3GyiUrShP5KjH_A2EdGnlJmefgAAd2RAQAQRUV1y-' +
+  'v4GIKRJKiSPQeg9t2Ki2ryLrkqO0rP4GlG5ArwSoiuuSqXSQ61Wq0uo7pqq1TUiOpHn0yq_NjcrL0-' +
+  'pVKpclcrWeXn5VPFHSfzxLnlQqG5La4kBtBPV70ELyTw7ZwTwlTVlmJ8eYaUABr1nAcAdjp8y9NV8VLeZn35l_obT26SlfE1FKOp2AaHxyxpSGZ7TWtVFRgK' +
+  'YHV1yMlIDMRFRtYSoItJJOgAQRFFOBj2MIdK1P60X3mLbR0NIy-dSdbQeCQ8aEsrn6buJqCwgAJz09PTigAAVgBCiUKqbQ6QBROm_UwYR0aPm5SWZ6FqtCYh' +
+  'H4AEMPMMdQmSSUEN9E2EJ5eUNV7qr1RG2vHNKd2dKTvl1fYnu12XZbO4tfJROcvfx8CeiR4yihLLGN8vycT3l3uy8e6tbnbNqmJTKXbYGAowo0gDaUTVm8xO' +
+  'HKiC_rW2IqEar1TZN1A7nfKjVarXa7V7mFLq9GfwS0m7TiL8dxt-mEX-prdkhTu1ItKNBE0NGfjQt__Tpz14lA5onENGByEjPqsgdi-ulA4gph4ULkVU428A' +
+  '7rRfOViXQTMSrEpbHsE6j-AKKcHAy6I-' +
+  'LTaAqwIsqAlQAj9KzNWhVL5nDREfBK6G7mibJ8P1E45ZZFQDJHgkNj9MI0394Ec8GZ5VQogvdK_J44h7EREfAr6uz2Ww2W1uiwk62VHk9SelRs_tElOvjmjV' +
+  'RWJf7sxzMTialyMOt2HZOLnuRvohN3Vp2-EadhfL4xw0dcTl8fA4X3HYD0NXPiGmF-' +
+  'L1GXb657B0rgM_aH9pyZe74EwagY_Tsi_ub9kkc_ceizh_uanZWBmPdBM25RcPEPzg_enssmPmbJ_FdAgLz100CDjWVy8X11Gj3O1wVAHX3AYNaX1__LYDlK' +
+  '2eo2m48dqsAYKJ7P2vOmPQ0ABjo4GRE_zh7aE19WhVBRJRBIwMCApiAfKLzzqe99_GdkqGqBKo2ulQFOMOgPRL6IEgj0oCTnv48rWFybVnFHmpTSlJr497Rj' +
+  'U27s677AFyiPCKiwLr7uTbbccqiAJvNZrOdXsLI5XJZAlHVaqJam7MXw-xESiVcERqSa7sklz_H8pMnBJuXB0pOaM4enJnq93BKzx3LN949ARwKUuDMh_E4a' +
+  'QKvetSswT01ACD3LBgPyJB2ba60m9DX-Y4O_LYyU9sRX5wxxhqfay27nXHWxiZ2xW-NryxrfTX3I1vG-' +
+  'dMn9XUjolQ4ZAcYGe5-2mXsAoEz2T4h7gKUrRtvAi_9QX2NJ_6rqWNk3zZ9691fnu9gmKz0AwDA2f5BULWhjymtRb8wF86xKKoIQEBUTUA9lfHeevyNvj-' +
+  'bwP-BMmXoTfUbUrKHIZ3oQwtCNZCmPydfZmw2m-1-' +
+  'sdrXtA4plY0vtVKkjm5s2ikqIQ2YqGoPtVrtdT_XIrY9pmN9y7rVyOUlJEM2HamXCrO7CO0nuieF3rPZjE8pzB_0JQ7t2C2zhlQmTstr-' +
+  '0bhkp4zh3ePYh_IeNWOVCoFcNKZ7TEjgWpLhBH79iIOvHHXrA4hALRYP6pyycKoN8xjd_XTNeDFENxDs6ONDlUuF-' +
+  '69XTX_5sZNbdgHMl71LwqRAXisjsyHlYaappGo6fo2RIbPI7bpnCjxX46dMuwgdiWL6E9y-' +
+  'WN0AZm_MWDc8cL98z88xMxTbVdpzwDv56BVOq_HkCdPmWusnX4G6ux2ZGDm41xV0v7KzGkyAOkV2hfWFaW2a_fvV2yaJG1_XZRf0Ti__5pWIk0EUV3JfRqh_' +
+  'p1iim02m81mkWSTQ2Kz9SYioioAzE5O7yIuA2zmyEPvZ92_-dy1lPnOUeDVT0oPfhI_fPL-kI9fu3i_x8zlTjbVW6VSAmD-yHmjs_OX--' +
+  'm8AdxtyqjscBPwj3wmqO5kJ0Hf2uSI8ukv4NhyYEzFV7OtKQ-7GaNFp6wtY-MO2lUAMKsAADhDewBg4oC7TeHYWaVf9ZWcA2B-HF9lZz5b6AkD-' +
+  'M7u_6SvI9a9WC7AilxDzyn2NwWGWQk9N69frIDOBMQ7pd5mTn3lu46DWqzYcPnyCsGyY7-a4gCg_U9npwLVdqDa3n2N-' +
+  'ccXSWb33t6VEmzC2nBwMmjYuAfi_nFEvrXZ1EUulz8RTddF3fTXzneU2GxNbbb8KmAV6bBR1qlICgBIAkL7he950R7LdP_EUo5PNPrdcQIWCc2i6167CLz67' +
+  'eTSwFJg8ZHHz92dMH9E-oFL8AV8ObtaAnNmgHvz4bq4wHobIKg63r0EL5ZLW2AST3AciJ4tHrviXd1cOPLei6kqBZjI3yct-JNrK9D_sh4AGI0D-AjMl-' +
+  's79Oi3-' +
+  'eYZpzm0wdijAX25CvQLC_gVOLpz1bI2pceza3sWgOVpAcnN9x4rsgHc1RG1d5MBgPgeECwCvH46Oxf4RSM6X84Yp3_CZP36QhThcWbZroJb40fsGTV7am2Ld' +
+  'ybXyrjHW5QWvCHQgNyd_VVXWZ6toE2FrXGbEgDFr-no_kAZ4pt4v17iittvnYiOANB-xeurHH4vQGGWHBjOWw07gEX6css2WVUcREpfa9BWLWonTPO6_rMGQ' +
+  'UGiLcVzffGuCgAO7LOr5ElAxcN1V-' +
+  'EJTB0wVbQnmfOGa3PfF1Z7anyYgYwMK_Rg8yxCiMbqPYDxcUahXC6XiVjxjFLgwCQYvrkNfB0eHp5dGvRlKdAeSOjAHsAZAGmACHUfy_wbsJZJOsvQtVOh4m' +
+  'xVl2f0ONW-jQOo5QJd7EC2y42fWjntk8SwrBQAkzFwEfcgADjcfti6ZaBpcwgAriJPUi5pZ3-RXNRwlRWAA7RPPsQ11ohfefBOyDoZF8BGwAFPj9QN-' +
+  'W6lAKjUBjDuwEHwYFed9UGrN2rnTQfA2a15NWJq--wua1xb-tfan4cyQHG7XSzmAA889WP0FlRv3CaZyAJArAkfx-' +
+  'L2iV69nuL12gQADMaagosEP1f5xs1KAMiOgTETg4cG-' +
+  's5RhF2yP59jjcJPHxU4IArYlxqcGhzNnTEhlK0UAY7wtELglq7NH0aVEgC0LFz0U50FqN10z_W2RwgwfV_16KqcIntDSZKF9_VwI0Q2pCIVGRUZV0vogZ-' +
+  'Wbqj4RFT3VLWgU32snE1W9CUqCwiovT56s1EinHBirUgT-' +
+  'uKOklqtTjFxkqAE9iARh0W_9e9DRNXgUbW66YWMmuyy1jabzZZ5ODM9_XC96wqtkUFQUmur8q3kYvPbkrcbmWRj8Ikt84Za7fMc6XNs1Ql3LtXtR7tX7Nm-o' +
+  'agB_yvrqk9RC7L2CYvxfnXfgM9v-' +
+  'ALo1vK78YAgzBkqPNLG66zvxPacnDR5HQ5pLI3spa8LeL6YE8aETtnwbNQX7jChG3JhHWiPmmRDJRN1JTUemI3ayO3fT8O2Y0bEAUA396ZPrAUEsfFxwIaNM' +
+  '9atbbwbDD5aKb4SuRhYDuaFBYwxEoCTBIkrRJrRMpFt81A6gtaZJTd9A7w9HgdlqidZlJSobixRlW_t8SpfCwCowMXu9B9fWLvgdJF93DLt8LUIDjgPZKLS9' +
+  'jvxoWgd-pQH-UII3FTXP7a_-KtAw8qWwwHAE2CUgODIAM2vLAfCoFPK8fJZSZb4dE4kZT2r-7wJ3K82kH62Iar6aOPDDq_uG2Y3_3Siz-' +
+  'oclF9RoeoX68pZj-vzxcVzlq0WAABnl3dbAKhZPWv81gtnxwDdznRwGzgbgNiodX2WV70oLAzgnobA0uhy7y-ZWPGouE0zBQlEjnwi-' +
+  'n3g5d24uK8lRIUfxcXFrfOm40REFdVrPtIhKQiAAbHi6vUAgFHPkUhjNQBGeN-' +
+  'IKYN7nK2QKLaMq1G3OjuOiIiuR9U441a9yUOtVi8kYj3UanW_vnSkV3eiaSU1p2TY2BiQqCSqWHXvwz_KXzwB0T8l_ehJlfAGZ4-oNoK-' +
+  '_qW_bU2fmhKqO6yKqFYA8GwSEBDQnzuAiFjfgH78fKoxoS-RLnj8KTR2OfwQaxvHRugAxH8_8UWKH3F7PcC_NOLs5HIRVX-jP3C54KP88hiqBqJoW1iY7t2O' +
+  'cXFxXwuJiAo_iluHGEoCooh0wcvCBN1chA95ipgYqghTAIK4F1h-YdQZC8C_Urt57qwO3b5OrA65Lrvbf3aL0rqJpgEdjeFw1Hv-' +
+  'UU1jUTciCGjHmkcjyoDxJZZUbbXL3E_Mr-0CwOt70thQAR5yadbESU1SeYm9kAgXESvOLn-VyAhkkO0JTabFwXq1OpSITPLmdPJ6cNn-sXAprlarwQCiD-' +
+  '792FBDLKA2HZjkW9knsQ89gLRWbcwwvpLt4MoiiOhJ0iNxeAYEBASUEJE1gWqCH_augwt6HwDWekiNvIrHYeLz_T5Xu_5jCL7Gqo8RbyniN6-' +
+  'yh8hQu8A8iU8A2oXVb5x7N4oDVWA-xO7hcOuLimL7aaCG904QcKxxnj40W1HwIRrKX4CeYc1a7jh1Z0Ba62Grzrt8kd1lfm05qiKNVRWy2rFOh1xzTWYBJGU' +
+  'IWykD8GjUoBmVHHwbrTF0U5gh0D8Kfvsv-lXS7Ikq3-Jzo-Wh_SK5iVxjinEzJ5vq8qmsL9Udl8vl8k42m76TzWbLrrsju1ZCVPcwyF1QB4mPRCVPkhoxRsb' +
+  'xtfVrcDBCkA6MAeLTM0g3igsgw2iBCxGlH2-' +
+  'VXkJUk35YAQDcUKJygNOLyIQeLoI6zjpIXNcC4FUGBPRDvKnh1fDCVnbRAaLom2hUj8JJIdID_HyiyjAnfUJEpENHIgLgwj8r1EEwCwA-WhFHiWAaLMIL4jY' +
+  'SDZslBjBq69J6FEQQVQIhfyj0biSyoy8RNdXABQnrFZilYQzopoG44RocAOEjtbqHxq2_DGB6_CIDDiusgEe2U__Lg6m-' +
+  'h3D_jpTIKu9LVZ0EOtNqU0LqOsF4QOWaCGxS9z7Z8FixW9lBuWrfW18aAeBLE3BYXAqgNVVz-' +
+  '0dRGS8zlO5RDZEeUqK36QTdkjbTWTZaVqsWjwHAiVfB7Tdg8PdvNdR77RK7afzIzAE_3wCAOTfAd-6Vm1Zm0iEFUNPVgJurowEf1HyOg-jpyKkplaECC42LO' +
+  'wCYdJcV6Ao12PfOJFWDW7nw3SaCGeMnqQAIFkNcI9YDgD8RUeFEiEqoiM8nqpaBT0T00AquyrrO6mKZ1R0QO_ZjoWbUHRXQrsFmkmslz8ipAJPMgOGaIH4oV' +
+  'gEAJ5uIavTg5JMDfKIySLKI6LaXVQao1nVxsbi7MkNG-LgLixn0yPyLae8mGd8P-' +
+  '0Q3RgbOSVakCYf4gZgFAG42EVGFvF8KWYB5JUv6S4koUyY2xTYGEORSiSYtjQDCmVMsOCfZhnrigtmnByp4o3frUNd3dGUXoMvjvddxRSkgan_AjpNs87uYd' +
+  '0gF1M4srYhUtBcAqOGq2rbTA-FB1Hs76vqMbqg4_spRYAdGGd6FWM_XQo2IBzwFAIzWIJSI-' +
+  'hIR6dsQEX1P9AGADo96uvA1PeFQAcCgWbdZjDKrIJjbgPS5CjTPA8KbGLkKuLEiW_4DZwg5q5MtU5lN2UREN7KdKjMDAASPgqQC3WWmkpHJm2U2loX-LEOPc' +
+  'zK4ZTbYFC_nGCHcN5sFACWXnCiCuxbAN_jqE9WvTa-3hwtvSQW6W-' +
+  '6Uafk8XcPtJ7i7B5DGKhqcJW9_WY_2CoioAghAOJeMYQAwRcOJjFyxXjM75THK77UcoTVEoNs_njR6QMBfi8hoPdDzTxM-' +
+  'f6wni5OWm5jkLo5FvxiirlaVLvZXf9QqC8DXrUdcrDwdW_BR42Wbu8qAix9neddnKLXLyu67el-wV30zJIeb-AEy_ft5WG-0aGjGZ5MSso3f3m2sVjA-' +
+  'O222jtcj2DAA4rseakYutp0ILsf8-5-dqCue1vgL98ezZg8HSffrgnXMOhm6ZzLy90uK_sJYrgWm7AmX7pMBXJmoVMw6UaYoPAOC0r-' +
+  'D52UMIDsutyihEeK0-hku_vUgF8HDYB3baJ-7EYI0Tkb6M32EP3LsAITJq-SenJ7fg98u9FdvL8-ffrsGzoRW_spO7ybPDMkQHvpesn602-' +
+  'vnZ5TM2FJjB4C69qfv1EbGBbbOSBTeKCt0DK0ZXfCXI32aDL2GF2Y27zB_92plPvXXA9zvwlgIzbtqhnOzq_3ssPYqiiKHMdDhzOuG7HARPBQ87KCJKv9ww4' +
+  '6bYU8sGOfFLTiPe5mMXO1LIxS7TW9QfyPg7S4X2c72j3pL9j29I7HjMudKVHBJFbrlugMA97ZU8EjwkFnX_p7co2T80yOVxoYWFFrWH-' +
+  '_5Bu1NCq5RGwHb_PTvwA3V82JqL3hL7Di25Iq07RwqZ-tl49dP8IOgDD4HBx1SCMqe7uc8Y8d4T9UZb68LjGz9Tuo4YU-HHeAfFgZqIuf0MM7TV5kAoOaKAk' +
+  'zFF6e3dx-3XAegdI9jKCQz3xzc-' +
+  '6LKMfcpC_bJs7744dN3onLtuO3mDHM514gQ1VjzLqqUjS2Jn3i8lcSOHN4dqetir16UhkCHBuDs7e4ipKNzzdu0ceA_lYSnPuu-Nj99M1qBXUUe6t7ljYzc-' +
+  '7aLaq-' +
+  '77p3zqyVdy85I7MjTX5HacgdxTtBlWbdcBdAqyAUpOR7tH6L10xGS6JdnOEYfPbXLh3Qs8Pryl9Ihp8AUcE76dpYP69p4z73L_ZadKOkHXBcwrwdox0-' +
+  'ojWp3U9J5iQIlFqBkYp_L8WxhRxl-f8_o0GdF3sjyZDvngIlWhRrw6j4XuPAj51XqhAm1mmvRsrd5ZMcJYUkSJkLoEOZkFLEdlgNxLrpvdNshOg9_I-_kY4Y' +
+  'kPKfLx7_4JPLTYCXLyXDoXzG64Jvto0gnTKm4KvoQ6NqU7Limy4-' +
+  'TARits_aiNARuR_PdlgRLggELWG5ar9rHmQE9B4W59fReuB5iy8vLzTa6iH726bxWHkGGsycA3gU-2XH8Rv5cBQCsui3Ny78sa3e-' +
+  'GVla38vLgfA6XsvpVO8TWk967tDg71HnCAxkQ3RtZcgwSiNGDjrEDa1Jx2kAHFWTKDuOikv0Vh4LIG0xxFTOztuSctSlanPvaVjNNjJwjjptV-bN56H4Pe78' +
+  'Cx3tL8Cvomd3ZBinJNApxTu0V6Q1AOBqWs2xIpfN11tDCgF0ZoEYuqTyoqpG9JB3CaLz4WCcibho7XMjcmHdY-' +
+  '9_6HsW744yCL7LMGaby1hJRiHLLFQB2GDedcaOkp_zz0zOrjUDscDcplpK44RU8ek3DDVggQ4IYQFgYEsT8OzMirD-sBZayXbBw4hwTocSY8ZN9xbXrhUwkP' +
+  'igbeHVlo6Fdqi9aHrf6T96n5Z0QbvpQDDluCoZuifj3kIHDSDSAOAWucgAIP3Pi0nZ-' +
+  '1hlJfuywEwdhMPI1AuoSlwq0mBnwG79aYkJVphFDnTSb5YGVvvxTEDg6DQqZxkaa0Hv6dUsIPgNwCuGwQCYQZZnugnxKgDgnwOTUAHRVgMOQ8-' +
+  'PqrrYywA9ROZWsEoVsKL19JXgaryEF_a0GwN0iF6GlXRJRbql4J3SOd0UEI4DAET0TMQ0JC4VAETTgBalWMqO1R8GQihp1KkWEAPzkmHlyWCFd7wXAD_kqLy' +
+  'nQbxVBXDfpzTSubHYhkVOWyx4gFRAuK3ymXiZa9kpAxCqAdeULPoFr-feYzpfuypjOr4DvgGuZxgrRwErvCRXIND74TaTJMuboJACkA4tIZ3w53HDFBtlgIs' +
+  'RoRqRBpxxI8ufBtAqAHCONrIACGEx9FBLYrmnRTWD6FJT7UgkGLjfAbGSAslWrRXequRA7_MdPY29WN52oCfQ-DMsJB34-5nTkqNg-' +
+  'SaEQcRiqOGVpzM_JmENAGa98DzALAX_kn-_BIPYKCKir3qsqpsdta85mmsajTWMaVFlR6fFr5JiCX9X84yfowGsg3CZUD9mpY4XzVvubYyfbYnQCS3ooepeh' +
+  'PA_5mAOA4Ah7AIWHBOGlIrYtqd5MhFValnwtNrQcj7aXElZqVjKX2OFV8fkBMUSPmUszV3UA_xpWKbha3_lqnovGjKTmyYm9jusZjGac1oj_NNcTEKxDgjWC' +
+  'K_DxcQt2pX3_prORohq5ODIAHA6qtDKIyvfZxm_7MiCa9fqSny-yM1Xxx6RKcEoT8kB4T0ocxCkVHZKVHbQiK6DU7HTiFD2j_5l8qvLWByQVyWzdZAeMm2d2' +
+  'rppDw2ltuEHKgDUXfoAGBy9c3bQcMmdzjbbzoLZr52aspylR1Mx4t0eJYCuCSfuILh5eYHNCy48mBkCiHh6pvmfW-PrJ91SIQnC88yl7h_miUr57XsUQXRM9' +
+  'OFyABjTYbE0InpH5I7IFBkEQHRk5BeR3H1WoVv0MnRgIbTCO5G_iLc88lxX4VLmPCA6qYDoGUs2lH33R5iBBf2iNKKyIQ4kGIK3Ml-' +
+  'oeNr3zOYdbeWrkiMUXUdXm7MV8AI-rw4cMXnnI-vcL7VAWxV_v0X8pUJYbQCSsBorWaARC2x6xsEIr2NjYmsZRMPlm909iryxN5wT8Zbra2tlrkqlMgzyzAj' +
+  'bcaVaHeOuPOOqiAm22S4oY61SiwwAJ8inNstdKXiUo8z7Vfiz8LpTFPI9z5rk1WAyFliA1axkr2QPvCzhPOEu1StXneNvjPZqhEJkNpuz29KWfFNMdaBWq91' +
+  'iBV8HcMeadxdhzFk2KbjcHBiGMfVLCGWfjZNPRBw_teAXC6ypa94661M4rUChkMRM8dnyqWzw96Ilge-m_daPvVZU5HLo9XDOpwP3xZ1TtnxdYKqzQxjRarL' +
+  'gh5-yR8z8gd3_yZDyS9uclWdm8tFbz_r9SiCwHMACtmNqW-W-0G8LO6i8aoQ36YP3tmq1KmlEmVar1cYo_JtcQExytQlYcgmAd4oG_jf5e6YEXWp0lCco-' +
+  '_10imTPc-NWHeCOIedE17HT3cXI6fiT-C1l5-zhaoWrApBnRryl7GWz5SskuWWI6e8_2Ga7cd-' +
+  'WazvtyrQ6Jc_LC8679r4F4zS_n07Z-dwamTPEbaFhV7OSKhkwpcuqvpWysXSlcATAbEwOcZhNWm2C4nPTB4gxZ2u1WLJr5lEAY86AqXT57lfhQ2OgEQvql-J' +
+  'leW7-UlvW0Q7E7N2yZNAheucgR_91yvUj73xe9bowt8_ggAefXryf1myl3XMHf_lZDLx6Xu4W9MYc8e3OIwMix9xiXlX3-' +
+  'v474fy9g0Vr66WydN7zj47xywHJni-' +
+  'iNB1SuZkG7h5J4mHxRAMztk4fqB0JniQ5e-Tn5uw0s9lszqYz5m0jt_gBXWkpuxhwK586xQihXvBdg1KB07PsFNYqZdgp8yhCWLoo71pvI-PumXtOAfBWHPX' +
+  'Lu5ApKc7Ly6Ppfq59c89OH8Rpl5sq651lgWC82wQTZwwed8Q43i-' +
+  'sXArKBIkCswmQfKd450OhqYO6fKheEKvFhqUjwds6zpyMVrACvBK9F_zgfcYRYtZwhwWJrcC2KRoMNQRue3JQ58WjcDpmKUwAM8-' +
+  'ICB0mexw9iUbv1mkwcHX0iqq7kMIbVkH06jl6L_RiW3xbEwnhysogzAJCC8HLeXLCLr6ByhW_nFMhMQHgZhr4d1Ve6UYrNo4LMwJ87ajqu2iFVriy-4aWs-' +
+  'QN3ZuZGUtHAi7HUvpoggAei4PDvn_sGl8sFQAIHTYuVwbXxiaPIrgNZ7zFLPPjLJ7hDQPAtMjLuqrMVOYv9lEqlwbfyzqvlLnKwLFK9-v76gBsTOyUKHu-rv' +
+  'ypXiYolcWHIoo4hndaxm_av0v8_pa7HAnOnNDzht21ipKePFkVArxV238hjvX67o2uA02BTSYNTA0anuyUSnRwg5l4-' +
+  'FJAdDELQMQSYbyCv0C8ZB8EM4yQLNfMfrroNaKdUBbrvxdYAUvcRrZDdmT3eJV_gv4vpQIAnFoWLt0KRwG8BRYvC3i8JkaM8zVCohLdUCWne6YrxDJ8K0477' +
+  'yeVxfb8HOgJS9cR4rQArO6PoKYWAPh8z1-VFZpfx64O5-' +
+  '9rAPlO951rleCWpy68ZkDEWxIVjrRsW9s29wyuMH31fhJrrJ_Ugj55Fk77a0plyPDGyoGcSgCi67K_OmVzezv76_nJmYlAybhvt7X6XNvog4dhh2VwCUdXlk' +
+  'pdFxds0eBIRCmYdk3ADPXEyawR7138uPu36pTJqzKWnNQAM0NK__Isz6yB62e_edMIDGw29avtBe2iBeM-' +
+  'mQxUjx6ubCaDqBRqPSYDuM9uLeUF7Ud1yPINc_uuDtNj3rjaBx8Dkyr-ap4bAFocwfc8GRCaisC72u_DrqrAUXEvIkohsUv6Zratdohdl_TV8_V9zvspmoCf' +
+  'cWyQYAnLpO-d8oMRQs0fqhcN0K7E1icAHvUvh9vZdb4rbDd9wCtE1FsSe0t_Dn-' +
+  'Rn-R4mUAv0Atu9ERj76zpQa2zdK6MZbOwNkeaNTxE83JnrN534_kB0ixuPm71annaEv4oc0RNK9z9CE0XMW-ASlF4pQ2o1NH6ZODYxd0_8FytNk1SNH6Issh' +
+  'AdY3HcywY9zkoNVdDDgORF_NO5qA6pU6_T8K8pg7o9XlqHedOzoqTb1x8sP_WhVcv2iFcOqHk48Utrk4D86Pd0VfUTJauiNW-' +
+  '9Bm7ofuBfaGH30sDwBuUvtweGbqhOt0EoEmAq6oJTwYA89J_OL-' +
+  'FKz7WDwAGHg2eWdH7R-Y0-9IgYEJHIDHit4jBXBnANMm9v85f4ltz9p6tvH64y6vYZrtQPG2Pt81Wr-ZbgsePYeTJcvwNEuwegYjN5e9H9GMBYMOumvd8DWO' +
+  'Pc81ms8Ns3kW0Heh1_Mup5ifhPP9mOcIT8bdIGK_q7rH3cGjPr5YDAD8yJe6gfa4BgBXcLyrmy8DLuFM5ExA-Pp2F0bpJM_E3ydMM7t0bEYenfgIAH8IzIKY' +
+  '6uwqAVXx4CStVgE8B_QBIZfOctRsj_Avxt6n1JZUbG_FTxHti21rZLAByuTgTwI9fuMsQo4Bz6Jbp1C3XuXVdO5le6Op5L0S5MePEIOtrof697eFmu1JWihJ' +
+  'AA-A1Jt-ZOrkDAD-pcodzvupt3dv4T2hSjoKvmGz4qGPcIzKOBABvAPNZYCUpwH8EAIKwowd0APDRJdV_BAImKNMAr9Iwl44jN1sX-KYr4A3AC5jniFHU_3a' +
+  'MQFcU3wNAemFDitLgrzccHDhuRIUC3wz45T5vjv2sk_-M-9BBzQHUOc17rOuDSfDZWOht_Q9RQMUd3o_VbBhVI6lUoXGF87UBF3etGfX64_-' +
+  'crt__VDfglEBX2mDbuGGmOcZ8Guc5P6dAbegrsDrfHG6AO717xgQZAFQbxFhRF2bCPyNuYE0aeAFNjK_PtqMVACdnrICXc-P6px9T4J-' +
+  'T7PDZ_l0g49lUsALYq1ar1assgFQGcNUbs8bL8F8hoflU2MT6FaDlJqLazQCk4IdNMSfhv0dvz3bExdZzS1Ie5gAAaVxCZCT-' +
+  'q8QEDKhJT7cDgITFIACQBgTgv09yufOXwSQKeD13MOS_ShKZE-Vv0H_wW2qMHjr868S9LP7530dB0_My_I_-R_-' +
+  'j_9H_F_o_kslew6tlaKYAAAAASUVORK5CYII=');
+
+// ======================================================================= leitor da Relação de Material Carga (PDF ou Excel)
+// O PDF é lido no próprio navegador (pdf.js); nada sai do computador antes de você confirmar a importação.
+// Atenção ao Apps Script: nada de barra dupla nem barra-asterisco dentro de texto. Os endereços usam HTTPS + '...'.
+function carregarScript(src, msg) { return new Promise((ok, falha) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => falha(new Error(msg)); document.head.appendChild(s); }); }
+function carregarSheetJS() {
+  if (window.XLSX) return Promise.resolve();
+  return carregarScript(HTTPS + 'cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'Não foi possível carregar o leitor de planilhas (precisa de internet).');
+}
+// O "worker" roda na própria página, porque o Apps Script não deixa criar workers de outro endereço.
+function carregarPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve();
+  const base = HTTPS + 'cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', msg = 'Não foi possível carregar o leitor de PDF (precisa de internet).';
+  return carregarScript(base + 'pdf.worker.min.js', msg).then(() => carregarScript(base + 'pdf.min.js', msg)).then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js'; });
+}
+/** Pedaços de texto de cada página do PDF, com a posição (x, y) e onde terminam (fim). */
+async function itensDoPdf(file) {
+  await carregarPdfJs();
+  const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const paginas = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const conteudo = await (await pdf.getPage(n)).getTextContent();
+    paginas.push(conteudo.items.filter(it => it.str && it.str.trim()).map(it => ({ x: it.transform[4], y: it.transform[5], s: it.str.trim(), fim: it.transform[4] + (it.width || 0) })));
+  }
+  if (!paginas.some(pg => pg.length)) throw new Error('Este PDF não tem texto (parece digitalizado como imagem). Use o PDF original, gerado pelo SISCOFIS.');
+  return paginas;
+}
+/** Texto em linhas, na ordem de leitura (agrupa os pedaços pela altura na página). */
+function linhasDe(paginas) {
+  const linhas = [];
+  paginas.forEach(itens => {
+    const porAltura = [];
+    itens.forEach(it => { let l = porAltura.find(g => Math.abs(g.y - it.y) < 2.5); if (!l) porAltura.push(l = { y: it.y, itens: [] }); l.itens.push(it); });
+    porAltura.sort((a, b) => b.y - a.y).forEach(l => {
+      l.itens.sort((a, b) => a.x - b.x);
+      let texto = '', fim = null;
+      l.itens.forEach(i => { if (fim !== null && i.x - fim > 1) texto += ' '; texto += i.s; fim = i.fim; });
+      linhas.push(texto.replace(/\s+/g, ' ').trim());
+    });
+  });
+  return linhas;
+}
+const numBR = v => { const n = Number(String(v ?? '').replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : 0; };
+const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function dataExtensoParaIso(t) {
+  const m = String(t || '').match(/(\d{1,2})\s+de\s+([a-zç]+)\s+de\s+(\d{4})/i), i = m ? NOMES_MES.indexOf(m[2].toLowerCase()) : -1;
+  return i < 0 ? '' : `${m[3]}-${pad(i + 1)}-${pad(m[1])}`;
+}
+const SECOES = ['Permanente', 'Uso duradouro', 'Consumo'];
+const arred2 = n => Math.round(n * 100) / 100;
+
+/**
+ * Relação de material carga do SISCOFIS (texto em linhas).
+ * Material permanente: "NOME  Nr Ficha  Cod Mat  Conta  Acervo  Qtd  Valor Unit  Valor Total" + "Nr Patrimoniais:" e os números.
+ * Uso duradouro e consumo: "Nr Ficha  Cod Mat  Conta  NOME  Qtd  Valor Unit  Valor Total". Nomes longos continuam na linha de baixo.
+ * Quando um item cai na virada da página, o SISCOFIS repete a linha na página seguinte (a primeira vem sem patrimônios): descartada.
+ */
+function lerSiscofis(linhas) {
+  const NUM = '([\\d.]+,\\d{2})';
+  const PERM = new RegExp('^(.+?)\\s*\\b(\\w{6,8})\\s+(\\d{6,12})\\s+(\\d{9})\\s+([NS])\\s+(\\d+)\\s+' + NUM + '\\s+' + NUM + '$');
+  const PERM2 = new RegExp('^(.+?)(\\d{6})\\s+(\\d{6,12})\\s+(\\d{9})\\s+([NS])\\s+(\\d+)\\s+' + NUM + '\\s+' + NUM + '$');
+  const DUR = new RegExp('^(\\w{6,8})\\s+(\\d{6,12})\\s+(\\d{9})\\s+(.+?)\\s+(\\d+)\\s+' + NUM + '\\s+' + NUM + '$');
+  const IGNORAR = /^(p[áa]gina \d|minist[ée]rio da defesa|ex[ée]rcito brasileiro|nome material|nr ficha|rela[çc][ãa]o dos patrim|rela[çc][ãa]o emitida|rel mat carga|observa[çc][ãa]o|movimento|n[úu]mero total|valor total|detentor)/i;
+  const ehPatrimonios = l => { const p = l.split(/[,\s]+/).filter(Boolean); return p.length > 0 && p.every(x => /^\d{6,20}$/.test(x)); };
+  const itens = [], meta = { dependencia: '', om: '', emissao: '', usuario: '', detentor: '', decNPerm: '', decVPerm: '', decNDur: '', decVDur: '' };
+  let atual = null, secao = 'Permanente', depois = false, dropsPagina = 0;
+  const novo = (s, nome, ficha, cod, conta, acervo, qtd, vu, vt) => { atual = { secao: s, nome, ficha, cod, conta, acervo, qtd: Number(qtd), vu: numBR(vu), vt: numBR(vt), pat: [] }; itens.push(atual); depois = false; };
+  linhas.forEach((l, i) => {
+    let m;
+    if (/RELA[ÇC][ÃA]O DE MATERIAL CARGA DA DEPEND[ÊE]NCIA/i.test(l)) { meta.dependencia = l.replace(/.*DEPEND[ÊE]NCIA\s*/i, '').trim(); return; }
+    if (!meta.om && /^ex[ée]rcito brasileiro$/i.test(l) && linhas[i + 1] && !/^rela[çc][ãa]o/i.test(linhas[i + 1])) { meta.om = linhas[i + 1].trim(); return; }
+    if (/^\d\.\s*MATERIAL PERMANENTE/i.test(l)) { secao = 'Permanente'; atual = null; return; }
+    if (/^\d\.\s*MATERIAL (DE )?USO DURADOURO/i.test(l) || /^\d\.\s*MATERIAL DURADOURO/i.test(l)) { secao = 'Uso duradouro'; atual = null; return; }
+    if (/^\d\.\s*MATERIAL DE CONSUMO/i.test(l)) { secao = 'Consumo'; atual = null; return; }
+    if (/Data de emiss[ãa]o/i.test(l)) { meta.emissao = meta.emissao || dataExtensoParaIso(l); if ((m = l.match(/Usu[áa]rio\s*:\s*(.+?)\s+-\s+Data de emiss/i))) meta.usuario = meta.usuario || m[1].trim(); return; }
+    if (/detentor direto/i.test(l)) { meta.detentor = String(linhas[i - 1] || '').replace(/\s*-\s*$/, '').trim(); atual = null; return; }
+    if ((m = l.match(/N[úu]mero total de patrim[ôo]nios.*?:\s*(\d+).*?Valor total.*?:\s*([\d.]+,\d{2})/i))) { meta.decNPerm = Number(m[1]); meta.decVPerm = numBR(m[2]); atual = null; return; }
+    if ((m = l.match(/N[úu]mero total de materiais de uso duradouro.*?:\s*(\d+).*?Valor total.*?:\s*([\d.]+,\d{2})/i))) { meta.decNDur = Number(m[1]); meta.decVDur = numBR(m[2]); atual = null; return; }
+    if (/^(observa[çc][ãa]o|n[úu]mero total|valor total)/i.test(l)) { atual = null; return; }
+    if (/^nr patrimoniais:?$/i.test(l)) { depois = true; return; }
+    if (atual && ehPatrimonios(l)) { atual.pat.push(...l.split(/[,\s]+/).filter(Boolean)); return; }
+    if ((m = l.match(DUR))) { novo(secao === 'Consumo' ? 'Consumo' : 'Uso duradouro', m[4], m[1], m[2], m[3], 'N', m[5], m[6], m[7]); return; }
+    if ((m = l.match(PERM) || l.match(PERM2))) { novo('Permanente', m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8]); return; }
+    if (IGNORAR.test(l)) return;
+    // continuação do nome do material (o SISCOFIS quebra nomes longos na linha de baixo, antes dos patrimônios)
+    if (atual && !depois && !atual.pat.length && l.length < 220) atual.nome += ' ' + l;
+  });
+  itens.forEach(it => { it.nome = it.nome.replace(/\s*\/\s*\.$/, '').replace(/\s+/g, ' ').trim(); });
+  // linha repetida na virada da página: a cópia incompleta (menos patrimônios do que a quantidade) sai
+  const ok = itens.filter((it, i) => {
+    const n = itens[i + 1], igual = n && n.secao === it.secao && n.ficha === it.ficha && n.cod === it.cod && n.qtd === it.qtd && n.vu === it.vu && n.vt === it.vt && n.nome === it.nome;
+    if (igual && it.secao === 'Permanente' && it.pat.length < it.qtd) { dropsPagina++; return false; }
+    return true;
+  });
+  return { meta, itens: ok, dropsPagina };
+}
+
+/** Confere a leitura: totais contra os declarados no rodapé, patrimônios contra a quantidade, e resume tudo. */
+function fecharLeitura(r, origem) {
+  const itens = r.itens, avisos = [];
+  itens.forEach(it => {
+    it.pat = Array.isArray(it.pat) ? it.pat : [];
+    let pat = it.pat.join(', ');
+    if (pat.length > 45000) { pat = pat.slice(0, pat.lastIndexOf(',', 45000)); avisos.push(`Ficha ${it.ficha}: a lista de patrimônios é longa demais e foi cortada (a quantidade continua certa).`); }
+    it.patTxt = pat; it.nPat = it.pat.length;
+  });
+  const soma = (s, f) => arred2(itens.filter(x => x.secao === s).reduce((t, x) => t + f(x), 0));
+  const c = { nPerm: soma('Permanente', x => x.qtd), vPerm: soma('Permanente', x => x.vt), nDur: soma('Uso duradouro', x => x.qtd) + soma('Consumo', x => x.qtd), vDur: arred2(soma('Uso duradouro', x => x.vt) + soma('Consumo', x => x.vt)) };
+  const m = r.meta, conf = [];
+  if (m.decNPerm !== '' && m.decNPerm !== undefined) conf.push({ rot: 'Material permanente: quantidade', lido: c.nPerm, dec: m.decNPerm, ok: c.nPerm === m.decNPerm }, { rot: 'Material permanente: valor', lido: c.vPerm, dec: m.decVPerm, ok: Math.abs(c.vPerm - m.decVPerm) < 0.5, din: 1 });
+  if (m.decNDur !== '' && m.decNDur !== undefined) conf.push({ rot: 'Uso duradouro: quantidade', lido: c.nDur, dec: m.decNDur, ok: c.nDur === m.decNDur }, { rot: 'Uso duradouro: valor', lido: c.vDur, dec: m.decVDur, ok: Math.abs(c.vDur - m.decVDur) < 0.5, din: 1 });
+  const semPat = itens.filter(x => x.secao === 'Permanente' && x.nPat !== x.qtd);
+  if (semPat.length && itens.some(x => x.nPat)) avisos.push(`${semPat.length} item(ns) permanente(s) com número de patrimônios diferente da quantidade (ficha ${semPat.slice(0, 5).map(x => x.ficha).join(', ')}${semPat.length > 5 ? '…' : ''}). Confira no original.`);
+  if (r.dropsPagina) avisos.push(`${r.dropsPagina} linha(s) repetida(s) na virada de página foram descartadas.`);
+  if (conf.some(x => !x.ok)) avisos.push('Os totais lidos não batem com os declarados no rodapé da relação. Confira se o arquivo está completo antes de importar.');
+  return { meta: Object.assign({ dependencia: '', om: '', emissao: '', usuario: '', detentor: '' }, m), itens, avisos, conf, c, origem };
+}
+
+// ----- Excel / CSV: pelos nomes das colunas (Nome, Nr Ficha, Cod Mat, Conta, Acervo, Quantidade, Valor Unitário, Valor Total, Nr Patrimoniais, Seção)
+const COLS_CARGA = [['secao', /se[çc][ãa]o|^tipo|classe/], ['nome', /nome|descri|denomin/], ['ficha', /ficha/], ['cod', /cod/], ['conta', /conta/], ['acervo', /acervo/], ['qtd', /quant|^qtd/], ['vu', /unit/], ['vt', /total/], ['pat', /patrim/]];
+const tx_ = c => String(c ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+function secaoDe(t) { const s = tx_(t); return /durad/.test(s) ? 'Uso duradouro' : /consum/.test(s) ? 'Consumo' : 'Permanente'; }
+const numCel_ = c => typeof c === 'number' ? c : (String(c ?? '').includes(',') ? numBR(c) : (Number(String(c ?? '').replace(/\s/g, '')) || 0));
+function itensDeGrade(aoa, nomeAba) {
+  const h = aoa.slice(0, 40).findIndex(l => { const t = l.map(tx_).join('|'); return /ficha/.test(t) && /quant|qtd/.test(t); });
+  if (h < 0) return [];
+  const col = {}; aoa[h].forEach((c, j) => { const t = tx_(c); COLS_CARGA.forEach(([k, re]) => { if (col[k] === undefined && re.test(t)) col[k] = j; }); });
+  if (col.qtd === undefined || (col.nome === undefined && col.ficha === undefined)) return [];
+  const padrao = secaoDe(nomeAba), out = [];
+  aoa.slice(h + 1).forEach(l => {
+    const g = k => col[k] === undefined ? '' : l[col[k]];
+    const nome = String(g('nome')).trim(), ficha = String(g('ficha')).trim();
+    if (!nome && !ficha) return;
+    const qtd = numCel_(g('qtd')); if (!qtd) return;
+    const vu = numCel_(g('vu')), vt = col.vt === undefined || g('vt') === '' ? arred2(qtd * vu) : numCel_(g('vt'));
+    out.push({ secao: col.secao !== undefined && String(g('secao')).trim() ? secaoDe(g('secao')) : padrao, nome, ficha, cod: String(g('cod')).trim(), conta: String(g('conta')).trim(), acervo: /^s/i.test(String(g('acervo')).trim()) ? 'S' : 'N', qtd, vu, vt, pat: String(g('pat')).split(/[,;\s]+/).filter(x => /^\d{6,20}$/.test(x)) });
+  });
+  return out;
+}
+async function lerExcelCarga(file) {
+  await carregarSheetJS();
+  const wb = /\.csv$/i.test(file.name) ? XLSX.read(await file.text(), { type: 'string' }) : XLSX.read(await file.arrayBuffer(), { type: 'array' });
+  const folhas = wb.SheetNames.map(n => [n, XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' })]);
+  const itens = []; folhas.forEach(([n, aoa]) => itens.push(...itensDeGrade(aoa, n)));
+  if (itens.length) return fecharLeitura({ meta: {}, itens }, 'Excel');
+  // planilha no desenho do relatório (uma linha de texto por linha): tenta o mesmo leitor do PDF
+  const linhas = []; folhas.forEach(([, aoa]) => aoa.forEach(l => { const t = l.map(c => String(c ?? '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' '); if (t) linhas.push(t); }));
+  const r = lerSiscofis(linhas);
+  if (!r.itens.length) throw new Error('Não encontrei a relação nesta planilha. Use as colunas: Seção, Nome material, Nr Ficha, Cod Mat, Conta Contábil, Acervo, Quantidade, Valor Unitário, Valor Total, Nr Patrimoniais (baixe o modelo).');
+  return fecharLeitura(r, 'Excel');
+}
+async function lerArquivoCarga(file) {
+  if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+    const r = lerSiscofis(linhasDe(await itensDoPdf(file)));
+    if (!r.itens.length) throw new Error('Não achei itens de material carga neste PDF. Ele é a "Relação de Material Carga" emitida pelo SISCOFIS?');
+    return fecharLeitura(r, 'PDF');
+  }
+  if (/\.(xlsx|xls|csv)$/i.test(file.name)) return lerExcelCarga(file);
+  throw new Error('Envie o PDF da relação do SISCOFIS ou uma planilha (.xlsx, .xls ou .csv).');
+}
+
+// ======================================================================= documentos: um modelo para imprimir, PDF, Google Doc (editável) e Excel
+// Mesmo padrão do Sistema da 1ª Cia: brasão, cabeçalho em maiúsculas, título, corpo, local e data, assinatura.
+// Cada documento é uma lista de blocos: { p: texto, c, b, i, r, l, sz, mt, ind } parágrafo · { img: dataURL, w } imagem · { imgs: [dataURL], w } várias imagens na linha ·
+// { t: [[célula]], w: [%], h: linhas de cabeçalho, sz, sem, esq } tabela (célula = texto ou { v, b, i, c, l, r, span }) · { esp: n } linhas em branco ·
+// { hr: 1 } linha · { quebra: 1 } nova página · { paisagem: true } página deitada. O mesmo conteúdo vira HTML (impressão e PDF) e Google Doc.
+// Atenção: o Apps Script apaga tudo depois de barra dupla numa linha, mesmo dentro de um texto. Por isso o brasão fica em base64url
+// (sem a barra) em pedaços curtos e os endereços usam HTTPS + '...'. Não escreva barra dupla nem barra-asterisco em textos do código.
+const soAscii = s => Array.from(String(s ?? '').normalize('NFD')).filter(c => c.charCodeAt(0) < 128).join('');
+const fmtExt = iso => { const d = dt(iso); return `${d.getDate()} de ${NOMES_MES[d.getMonth()]} de ${d.getFullYear()}`; };
+const cabecalhoPadrao = () => ['Ministério da Defesa', 'Exército Brasileiro', CFG.om || '11º Depósito de Suprimento', CFG.nome || 'Depósito de Classe II'];
+function cabecalhoDoc() { const l = String(CFG.cabecalho || '').split('\n').map(x => x.trim()).filter(Boolean); return l.length ? l : cabecalhoPadrao(); }
+const blocosCabecalho = () => [{ img: BRASAO_PADRAO, w: 56 }, ...cabecalhoDoc().map(l => ({ p: l.toUpperCase(), c: 1, b: 1 }))];
+const cidadeDoc = () => CFG.cidade || 'Brasília-DF';
+const localData = iso => `${cidadeDoc()}, ${fmtExt(iso)}.`;
+const blocosAssinatura = (nome, funcao, esp = 3) => [{ esp }, { p: nome || '', c: 1, b: 1 }, { p: funcao || '', c: 1 }];
+const PERFIL_NOME = { admin: 'Administrador', chefia: 'Chefia', carteira: 'Carteira', deposito: 'Depósito', consulta: 'Consulta' };
+
+const CSS_DOC = `.doc { font: 10pt/1.25 Arial, "Liberation Sans", Helvetica, sans-serif; color: #000; background: #fff; }
+  .doc p { margin: 0; white-space: pre-wrap; }
+  .doc .c { text-align: center; } .doc .r { text-align: right; } .doc .j { text-align: justify; } .doc .l { text-align: left; }
+  .doc .b { font-weight: bold; } .doc .i { font-style: italic; }
+  .doc table { width: 100%; border-collapse: collapse; margin: 2pt 0; page-break-inside: auto; font-size: 9pt; }
+  .doc tr { page-break-inside: avoid; }
+  .doc td { border: 1px solid #000; padding: 1pt 4pt; text-align: center; vertical-align: middle; white-space: pre-wrap; background: none; color: #000; font-weight: normal; }
+  .doc table.esq td { text-align: left; } .doc table td.l { text-align: left; } .doc table td.c { text-align: center; } .doc table td.r { text-align: right; }
+  .doc td.b { font-weight: bold; } .doc td.i { font-style: italic; }
+  .doc tr:last-child td { border-bottom: 1px solid #000; } .doc tr:hover td { background: none; }
+  .doc table.sem td, .doc table.sem tr:last-child td { border: 0; }
+  .doc p.b { page-break-after: avoid; }
+  .doc img { display: inline-block; height: auto; margin: 2pt 4pt; }
+  .doc hr { border: 0; border-top: 1px solid #000; margin: 4pt 0; }`;
+
+function htmlDoc(blocos) {
+  const corpo = blocos.map(b => {
+    if (b.paisagem) return '';
+    if (b.hr) return '<hr>';
+    if (b.quebra) return '<div style="page-break-after:always;break-after:page"></div>';
+    if (b.esp) return `<div style="height:${b.esp * 1.25}em"></div>`;
+    if (b.img) return `<p class="c"><img src="${b.img}" alt="" style="width:${b.w || 56}pt"></p>`;
+    if (b.imgs) return `<p class="c">${b.imgs.map(s => `<img src="${s}" alt="" style="width:${b.w || 150}pt">`).join('')}</p>`;
+    if (b.t) {
+      const cols = b.w ? `<colgroup>${b.w.map(x => `<col style="width:${x}%">`).join('')}</colgroup>` : '';
+      return `<table class="${b.sem ? 'sem' : ''} ${b.esq ? 'esq' : ''}" style="font-size:${b.sz || 9}pt">${cols}${b.t.map((linha, r) => `<tr>${linha.map(c => {
+        const o = c && typeof c === 'object' ? c : { v: c };
+        const cls = [(o.b || r < (b.h || 0)) ? 'b' : '', o.i ? 'i' : '', o.l ? 'l' : o.r ? 'r' : o.c ? 'c' : ''].join(' ').trim();
+        return `<td${o.span > 1 ? ` colspan="${o.span}"` : ''}${cls ? ` class="${cls}"` : ''}>${esc(o.v ?? '') || ' '}</td>`;
+      }).join('')}</tr>`).join('')}</table>`;
+    }
+    const cls = [b.c ? 'c' : b.r ? 'r' : b.l ? 'l' : 'j', b.b ? 'b' : '', b.i ? 'i' : ''].join(' ');
+    return `<p class="${cls}" style="${b.mt ? `margin-top:${b.mt}pt;` : ''}${b.ind ? `padding-left:${b.ind}pt;` : ''}${b.sz ? `font-size:${b.sz}pt` : ''}">${esc(b.p) || ' '}</p>`;
+  }).join('');
+  return '<div class="doc">' + corpo + '</div>';
+}
+const paginaCss = d => d.blocos.some(b => b.paisagem) ? '@page { size: A4 landscape; margin: 12mm; }' : '@page { size: A4; margin: 15mm 15mm 15mm 22mm; }';
+
+/** Documentos do sistema: cada função recebe um argumento e devolve { tipo, titulo, blocos }. */
+const DOCS = {};
+/** Preparos assíncronos antes de montar o documento (ex.: buscar as miniaturas das fotos). */
+const PRE = {};
+const hojeExt = () => localData(hoje());
+/** Saídas de um documento: imprimir (navegador), PDF arquivado no Drive ou Google Doc editável. */
+async function emitir(chave, arg, modo) {
+  let d;
+  try { if (PRE[chave]) await PRE[chave](arg); d = DOCS[chave](arg); } catch (e) { return toast('Não foi possível montar o documento: ' + msgErro(e)); }
+  if (!d) return;
+  if (modo === 'pdf') return arquivarPdf(d);
+  if (modo === 'doc') return gerarDoc(d);
+  $('#print').innerHTML = `<style>${paginaCss(d)}</style>` + htmlDoc(d.blocos);
+  setTimeout(() => { try { window.print(); } catch (e) { aviso('A impressão não abriu aqui. No sistema instalado ela abre normalmente.'); } }, 80);
+}
+const argDoc = v => esc(v === undefined || v === null ? '' : v);
+/** Botões de um documento: imprimir sempre; PDF e Google Doc para quem pode gravar. */
+const botoesDoc = (chave, valor, o = {}) => {
+  const cl = o.grande ? 'bt' : 'bt sm', dv = (m) => `data-a="emitir" data-v="${chave}~${argDoc(valor)}~${m}"`;
+  return `<button class="${cl} ${o.pri ? 'pri' : ''}" ${dv('')}>${o.rot || 'Imprimir'}</button>${podeEditar() ? `<button class="${cl}" ${dv('pdf')} title="Gera o PDF e guarda na pasta de arquivo do Drive">PDF</button><button class="${cl}" ${dv('doc')} title="Cria um Google Doc editável (baixa como Word)">Editável</button>` : ''}${o.excel ? `<button class="${cl}" data-a="excel" data-v="${o.excel}~${argDoc(valor)}">Excel</button>` : ''}`;
+};
+async function arquivarPdf(d) {
+  const titulo = d.titulo.replace(/[\\/:*?"<>|]/g, '-');
+  const completo = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${paginaCss(d)} body { margin: 0; } ${CSS_DOC}</style></head><body>${htmlDoc(d.blocos)}</body></html>`;
+  try {
+    toast('Gerando PDF e arquivando no Drive…');
+    const reg = await api('salvarPdf', d.tipo, titulo, completo);
+    const onde = `PDFs / ${d.tipo} / ${new Date().getFullYear()} / mês atual`;
+    if (!GAS) return toast('Demonstração: na versão instalada o PDF é salvo no Drive em ' + onde + '.');
+    avisoArquivo(reg, onde, 'PDF arquivado', 'Abrir PDF para imprimir');
+  } catch (e) { toast('Não foi possível gerar o PDF: ' + msgErro(e)); }
+}
+async function gerarDoc(d) {
+  try {
+    toast('Criando Google Doc editável…');
+    const reg = await api('criarDoc', d.tipo, d.titulo, d.blocos);
+    const onde = `Google Docs / ${d.tipo} / ${new Date().getFullYear()} / mês atual`;
+    if (!GAS) return toast('Demonstração: na versão instalada é criado um Google Doc editável em ' + onde + '.');
+    avisoArquivo(reg, onde, 'Documento editável criado', 'Abrir no Google Docs', 'Para Word: no Docs, Arquivo → Fazer download → Microsoft Word (.docx). Depois de editar, Arquivo → Fazer download → PDF.');
+  } catch (e) { toast('Não foi possível criar o documento: ' + msgErro(e)); }
+}
+function avisoArquivo(reg, onde, titulo, botao, dica = '') {
+  return modal(esc(titulo), `<p><b>${esc(reg.titulo)}</b><br><span class="mut pq">Pasta do Drive: ${esc(onde)}</span></p>${dica ? `<p class="mut pq">${esc(dica)}</p>` : ''}`,
+    [{ rot: 'Fechar' }, { rot: esc(botao), cls: 'pri', fn: () => { window.open(reg.url, '_blank'); return true; } }]);
+}
+
+/** Nome de arquivo seguro para download: o navegador descarta nomes com "ª", "º" e afins. */
+const nomeArquivo = n => soAscii(String(n).replace(/ª/g, 'a').replace(/[º°]/g, 'o')).replace(/[^\w .()-]/g, '-');
+function baixarBlob(blob, nome) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+/** Listas exportáveis para Excel: cada função devolve { nome, cab: [...], linhas: [[...]] }. */
+const LISTAS = {};
+async function exportarExcel(chave, arg) {
+  try {
+    const l = LISTAS[chave](arg);
+    await carregarSheetJS();
+    const ws = XLSX.utils.aoa_to_sheet([l.cab, ...l.linhas]);
+    ws['!cols'] = l.cab.map((h, i) => ({ wch: Math.min(48, Math.max(String(h).length, ...l.linhas.slice(0, 300).map(r => String(r[i] ?? '').length)) + 2) }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, l.nome.slice(0, 31).replace(/[\\/?*[\]:]/g, '-'));
+    baixarBlob(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nomeArquivo(l.nome) + '.xlsx');
+    if (!GAS) toast('Na demonstração o download pode ser bloqueado; na versão instalada a planilha é baixada.');
+  } catch (e) { toast('Não foi possível exportar: ' + msgErro(e)); }
+}
+async function baixarModeloCarga() {
+  try {
+    await carregarSheetJS();
+    const cab = ['Seção', 'Nome material', 'Nr Ficha', 'Cod Mat', 'Conta Contábil', 'Acervo', 'Quantidade', 'Valor Unitário', 'Valor Total', 'Nr Patrimoniais'];
+    const ws = XLSX.utils.aoa_to_sheet([cab,
+      ['Permanente', 'EXEMPLO DE MATERIAL / MODELO XYZ', '040017', '001230754', '123110101', 'N', 2, 1047.01, 2094.02, '100134700210054, 100134700210055'],
+      ['Uso duradouro', 'EXEMPLO DE USO DURADOURO / NP', '14T0003', '0012309670', '123119910', 'N', 41, 33, 1353, '']]);
+    ws['!cols'] = cab.map(h => ({ wch: Math.max(14, h.length + 2) })); ws['!cols'][1] = { wch: 50 };
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Carga');
+    baixarBlob(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Modelo - carga patrimonial.xlsx');
+  } catch (e) { toast('Não foi possível gerar o modelo: ' + msgErro(e)); }
+}
+
+// ----------------------------------------------------------------------- os documentos do aplicativo
+const tabelaDados = (linhas, w = [30, 70]) => ({ t: linhas.map(([r, v]) => [{ v: r, b: 1, l: 1 }, { v: v ?? '', l: 1 }]), w, esq: 1, sz: 9.5 });
+const titulo2 = (t, sub) => [{ esp: 1 }, { p: t, c: 1, b: 1, sz: 12 }, ...(sub ? [{ p: sub, c: 1, b: 1 }] : []), { esp: 1 }];
+
+/** Relação de material carga (arg: "idDaRelação|1" para incluir a lista de patrimônios). */
+DOCS.carga = arg => {
+  const [rid, pat] = String(arg).split('|'), r = relPorId(rid);
+  if (!r || CARGA.itens === null) throw new Error('Abra a tela Carga patrimonial e importe a relação do SISCOFIS primeiro.');
+  const its = CARGA.itens.filter(i => i.rel === r.id), comPat = pat === '1';
+  const sec = (s, titulo) => {
+    const xs = its.filter(i => i.secao === s); if (!xs.length) return [];
+    const perm = s === 'Permanente', qtd = xs.reduce((t, x) => t + x.qtd, 0), vt = xs.reduce((t, x) => t + x.vt, 0);
+    const cab = perm ? ['Nome material', 'Nr Ficha', 'Cod Mat', 'Conta Contábil', 'Acervo', 'Qtd', 'Valor unitário', 'Valor total'] : ['Nr Ficha', 'Cod Mat', 'Conta Contábil', 'Nome material', 'Qtd', 'Valor unitário', 'Valor total'];
+    const linhas = [];
+    xs.forEach(x => {
+      linhas.push(perm ? [{ v: x.nome, l: 1 }, x.ficha, x.cod, x.conta, x.acervo, { v: nBR(x.qtd), r: 1 }, { v: nBR(x.vu, 2), r: 1 }, { v: nBR(x.vt, 2), r: 1 }]
+        : [x.ficha, x.cod, x.conta, { v: x.nome, l: 1 }, { v: nBR(x.qtd), r: 1 }, { v: nBR(x.vu, 2), r: 1 }, { v: nBR(x.vt, 2), r: 1 }]);
+      if (comPat && x.pat) linhas.push([{ v: 'Nr Patrimoniais: ' + x.pat, l: 1, i: 1, span: perm ? 8 : 7 }]);
+    });
+    linhas.push(perm ? [{ v: `Total (${xs.length} ficha(s))`, b: 1, l: 1, span: 5 }, { v: nBR(qtd), b: 1, r: 1 }, '', { v: nBR(vt, 2), b: 1, r: 1 }]
+      : [{ v: `Total (${xs.length} ficha(s))`, b: 1, l: 1, span: 4 }, { v: nBR(qtd), b: 1, r: 1 }, '', { v: nBR(vt, 2), b: 1, r: 1 }]);
+    return [{ p: titulo, b: 1, l: 1, mt: 6 }, { t: [cab, ...linhas], h: 1, w: perm ? [37, 8, 11, 11, 6, 6, 10, 11] : [8, 11, 11, 41, 7, 10, 12], sz: comPat ? 7.5 : 8 }];
+  };
+  const pm = its.filter(i => i.secao === 'Permanente'), du = its.filter(i => i.secao !== 'Permanente');
+  const tot = xs => [xs.reduce((t, x) => t + x.qtd, 0), xs.reduce((t, x) => t + x.vt, 0)];
+  return { tipo: 'Relação de carga', titulo: `Relação de material carga - ${r.dependencia}`.slice(0, 120), blocos: [{ paisagem: true }, ...blocosCabecalho(),
+    ...titulo2('RELAÇÃO DE MATERIAL CARGA DA DEPENDÊNCIA', r.dependencia),
+    { t: [[{ v: 'Detentor direto', b: 1, l: 1 }, { v: r.detentor || '—', l: 1 }, { v: 'Emissão no SISCOFIS', b: 1, l: 1 }, { v: r.emissao ? fmt(r.emissao) : '—', l: 1 }]], w: [16, 44, 18, 22], esq: 1, sz: 9 }, { esp: 1 },
+    ...sec('Permanente', '1. MATERIAL PERMANENTE'), ...sec('Uso duradouro', '2. MATERIAL DE USO DURADOURO'), ...sec('Consumo', '3. MATERIAL DE CONSUMO'), { esp: 1 },
+    ...(pm.length ? [{ p: `Número total de patrimônios da dependência: ${nBR(tot(pm)[0])}      Valor total do patrimônio da dependência: ${rBR(tot(pm)[1])}`, l: 1, b: 1 }] : []),
+    ...(du.length ? [{ p: `Número total de materiais de uso duradouro e consumo: ${nBR(tot(du)[0])}      Valor total: ${rBR(tot(du)[1])}`, l: 1, b: 1 }] : []),
+    { p: `Fonte: Relação de Material Carga emitida pelo SISCOFIS${r.emissao ? ' em ' + fmt(r.emissao) : ''}${r.usuario ? ' (usuário ' + r.usuario + ')' : ''}, importada em ${fmt(String(r.importado || '').slice(0, 10))}. Informações complementares (número de série, componentes) estão na relação detalhada do SISCOFIS.`, l: 1, sz: 8, mt: 6 },
+    { esp: 1 }, { p: hojeExt(), c: 1 }, ...blocosAssinatura(r.detentor, 'Detentor direto do material carga')] };
+};
+LISTAS.carga = arg => {
+  const r = relPorId(String(arg).split('|')[0]); if (!r || CARGA.itens === null) throw new Error('Importe a relação do SISCOFIS primeiro.');
+  return { nome: 'Carga - ' + r.dependencia, cab: ['Seção', 'Nome material', 'Nr Ficha', 'Cod Mat', 'Conta Contábil', 'Acervo', 'Quantidade', 'Valor Unitário', 'Valor Total', 'Nr Patrimoniais'],
+    linhas: CARGA.itens.filter(i => i.rel === r.id).map(x => [x.secao, x.nome, x.ficha, x.cod, x.conta, x.acervo, x.qtd, x.vu, x.vt, x.pat]) };
+};
+
+/** Ficha de lançamento no SISCOFIS / SIGELOG (arg: "idDoProcesso|idDaEtapa"). */
+DOCS.lanc = arg => {
+  const [pid, eid] = String(arg).split('|'), p = proc(pid), e = PROC[p.tipo].etapas.find(x => x.id === eid), L = e.lanca;
+  const grupos = TIPOS_IT.map(t => [t, (p.itens || []).filter(x => x.tipo === t)]).filter(([, g]) => g.length);
+  return { tipo: 'Fichas de lançamento', titulo: `Ficha de lançamento - ${L.sis} - ${PROC[p.tipo].nome} ${p.numero}`, blocos: [...blocosCabecalho(),
+    ...titulo2(`FICHA DE LANÇAMENTO – ${L.sis.toUpperCase()}`, `${PROC[p.tipo].nome}: ${e.t}`),
+    tabelaDados(dadosFicha(p, e)), { esp: 1 },
+    ...grupos.flatMap(([t, g]) => [{ p: `Material ${t.toLowerCase()}`, b: 1, l: 1, mt: 6 },
+      { t: [['NEE', 'Descrição', 'Un', 'Qtd', 'Valor unit.', 'Total', 'Lançado'], ...g.map(x => [x.nee, { v: x.desc, l: 1 }, x.un, { v: nBR(x.qtd), r: 1 }, { v: rBR(x.vu), r: 1 }, { v: rBR(x.qtd * x.vu), r: 1 }, '']),
+        [{ v: 'Total', b: 1, l: 1, span: 5 }, { v: rBR(totIt(g)), b: 1, r: 1 }, '']], h: 1, w: [15, 37, 6, 8, 12, 14, 8], sz: 8.5 }]),
+    ...(grupos.length > 1 ? [{ p: 'Permanente e consumo em guias separadas (RAE, art. 50).', l: 1, sz: 8, mt: 4 }] : []),
+    { esp: 1 }, { p: `Lançado no ${L.sis} em ____/____/______   ·   Nº / registro: ______________________   ·   Por: ______________________`, l: 1 },
+    { p: `Ficha para transcrição, gerada em ${fmt(hoje())} pelo aplicativo de gestão da Classe II. O registro oficial é o do sistema.`, l: 1, sz: 8, mt: 8 }] };
+};
+LISTAS.itens = pid => { const p = proc(pid); return { nome: `Itens - ${PROC[p.tipo].nome} ${p.numero}`, cab: ['NEE', 'Descrição', 'Unidade', 'Quantidade', 'Valor unitário', 'Valor total', 'Tipo'], linhas: (p.itens || []).map(x => [x.nee, x.desc, x.un, x.qtd, x.vu, arred2(x.qtd * x.vu), x.tipo]) }; };
+
+/** Ficha do processo: dados e etapas com o que já foi feito (arg: id do processo). */
+DOCS.proc = pid => {
+  const p = proc(pid), d = PROC[p.tipo];
+  return { tipo: 'Fichas de processo', titulo: `Ficha - ${d.nome} ${p.numero}`, blocos: [...blocosCabecalho(), ...titulo2(`FICHA DO PROCESSO: ${d.nome.toUpperCase()}`, `${d.ordem} ${p.numero}`),
+    tabelaDados([[d.om, p.om], ['DIEx (SPED)', p.diex || '—'], ['Data agendada', p.data ? fmt(p.data) : '—'], ['Responsável', p.responsavel || '—'], ['Situação', { aberto: 'Aberto', concluido: 'Concluído', cancelado: 'Cancelado' }[p.situacao] || p.situacao],
+      ...(p.material ? [['Material', p.material]] : []), ...(p.itens?.length ? [['Itens', `${p.itens.length} · valor total ${rBR(totIt(p.itens))}`]] : [])]), { esp: 1 },
+    { t: [['Nº', 'Etapa', 'Quem faz', 'Feito em / por'], ...visiveis(p).map((e, i) => { const f = p.feitas?.[e.id]; return [f ? '✓' : String(i + 1), { v: e.t, l: 1 }, e.raia, f ? `${fmt(f.d)} ${f.por}` : '']; })], h: 1, w: [6, 58, 14, 22], sz: 9 },
+    { esp: 1 }, { p: hojeExt(), c: 1 }] };
+};
+
+/** Relatório dos processos para o COL (mesmo texto da tela e do botão Copiar texto). */
+DOCS.relcol = () => {
+  const L = textoRelatorio().split('\n').slice(2);
+  return { tipo: 'Relatórios', titulo: `Relatório Classe II - ${fmt(hoje())}`, blocos: [...blocosCabecalho(), ...titulo2('RELATÓRIO DOS PROCESSOS DA CLASSE II', textoRelatorio().split('\n')[1].replace(/^Relatório dos processos da Classe II de /, 'Período: ')),
+    ...L.map(l => !l ? { esp: 1 } : /^\d\./.test(l) ? { p: l, b: 1, l: 1, mt: 4 } : { p: l.replace(/^\s*-\s*/, '– '), l: 1, ind: 14 }),
+    { esp: 1 }, { p: hojeExt(), c: 1 }, ...blocosAssinatura(EU.nome, PERFIL_NOME[EU.perfil] || '')] };
+};
+
+/** Registro fotográfico do material recebido e das especificações técnicas anexadas ao processo (arg: id do processo). */
+PRE.registro = pid => carregarMinis(pid);
+DOCS.registro = pid => {
+  const p = proc(pid), d = PROC[p.tipo], xs = DB.Anexos.filter(a => a.proc === pid), fotos = xs.filter(a => a.tipo === 'foto'), esp = xs.filter(a => a.tipo !== 'foto');
+  const linhasImgs = (lista, n0) => { const out = []; for (let i = 0; i < lista.length; i += 3) { const g = lista.slice(i, i + 3); const com = g.filter(a => MINIS[a.id]);
+    if (com.length) out.push({ imgs: com.map(a => MINIS[a.id]), w: 150 }); out.push({ p: g.map((a, k) => `${n0 + i + k + 1} – ${a.nome}`).join('     '), c: 1, sz: 8 }, { esp: 1 }); } return out; };
+  return { tipo: 'Registro fotográfico', titulo: `Registro fotográfico - ${d.nome} ${p.numero}`, blocos: [...blocosCabecalho(), ...titulo2('REGISTRO FOTOGRÁFICO E ESPECIFICAÇÕES TÉCNICAS', `${d.ordem} ${p.numero} – ${p.om}`),
+    tabelaDados([['Processo', `${d.nome} · ${d.ordem} ${p.numero}`], [d.om, p.om], ['Material', p.material || '—'], ['Data', p.data ? fmt(p.data) : '—']]), { esp: 1 },
+    { p: `Fotos do material recebido (${fotos.length})`, b: 1, l: 1 }, ...(fotos.length ? linhasImgs(fotos, 0) : [{ p: 'Nenhuma foto anexada.', l: 1, i: 1 }]),
+    { p: `Especificações técnicas e outros anexos (${esp.length})`, b: 1, l: 1, mt: 6 },
+    ...(esp.length ? [{ t: [['Nº', 'Arquivo', 'Tipo', 'Anexado em / por'], ...esp.map((a, i) => [String(i + 1), { v: a.nome, l: 1 }, TIPOS_ANEXO[a.tipo][1], `${fmt(String(a.criado || '').slice(0, 10))} ${a.por || ''}`])], h: 1, w: [6, 50, 18, 26], sz: 9 }] : [{ p: 'Nenhum arquivo anexado.', l: 1, i: 1 }]),
+    { p: 'Os arquivos originais ficam no Drive e podem ser abertos pelo processo no aplicativo.', l: 1, sz: 8, mt: 4 }, { esp: 1 }, { p: hojeExt(), c: 1 }, ...blocosAssinatura(EU.nome, PERFIL_NOME[EU.perfil] || '')] };
+};
+
+// ======================================================================= carga patrimonial (Relação de Material Carga do SISCOFIS)
+// Cópia de consulta: serve para achar item, ficha ou patrimônio sem abrir o SISCOFIS e para conferir a carga da dependência.
+// Nada é enviado ao SISCOFIS. Para atualizar, importa-se a relação nova (PDF ou Excel); os itens da dependência são trocados e o histórico fica.
+let CARGA = { itens: null, carregando: false, rel: '', busca: '', secao: '', mostra: 100 };
+const nulo = v => v === '' || v === null || v === undefined ? null : Number(v);
+function prepararCargas() {
+  DB.Cargas = (DB.Cargas || []).map(r => { ['nPerm', 'vPerm', 'nDur', 'vDur', 'decNPerm', 'decVPerm', 'decNDur', 'decVDur'].forEach(k => r[k] = nulo(r[k])); return r; });
+  DB.Anexos = DB.Anexos || [];
+}
+/** Uma linha por dependência: a importação mais recente. */
+const maisNova = (a, b) => String(b.importado).localeCompare(String(a.importado)) || String(b.id).localeCompare(String(a.id));
+const cargasAtuais = () => { const m = {}; [...DB.Cargas].sort(maisNova).forEach(r => { if (!m[r.dependencia]) m[r.dependencia] = r; }); return Object.values(m); };
+const relPorId = id => DB.Cargas.find(c => c.id === id);
+async function carregarCarga() {
+  if (CARGA.carregando) return;
+  CARGA.carregando = true;
+  try {
+    const r = await api('cargaLer');
+    CARGA.itens = r.CargaItens.map(x => { x.qtd = Number(x.qtd) || 0; x.vu = Number(x.vu) || 0; x.vt = Number(x.vt) || 0; x.pat = String(x.pat ?? ''); x.ficha = String(x.ficha ?? ''); x.cod = String(x.cod ?? ''); x.conta = String(x.conta ?? ''); return x; });
+    DB.Cargas = r.Cargas; prepararCargas();
+  } catch (e) { CARGA.itens = []; toast('Não foi possível ler a carga: ' + msgErro(e)); }
+  finally { CARGA.carregando = false; if (base() === 'carga') render(); }
+}
+const nPat = x => x.pat ? x.pat.split(', ').length : 0;
+function telaCarga() {
+  const rels = cargasAtuais(), pe = podeEditar();
+  const topo = `<div class="row"><h2 class="sp">Carga patrimonial (SISCOFIS)</h2>${pe ? `<button class="bt pri" data-a="cargaImportar">${ico('mais')}Importar relação do SISCOFIS</button>` : ''}</div>
+   <p class="sub">Cópia de consulta da <b>Relação de Material Carga</b> do SISCOFIS: ache um item, uma ficha ou um número de patrimônio sem abrir o sistema e confira a carga da dependência. O aplicativo não altera nada no SISCOFIS; para atualizar, importe a relação nova (PDF ou Excel).</p>`;
+  if (!rels.length) return topo + `<div class="card"><div class="vazio">Nenhuma relação importada ainda.</div>
+    <p class="pq">No SISCOFIS, emita a <b>Relação de Material Carga</b> da dependência e salve o PDF. Aqui, toque em <b>Importar relação do SISCOFIS</b> e escolha o arquivo (PDF ou Excel). O aplicativo confere o total lido com o do rodapé da relação antes de importar.</p>
+    ${pe ? '<p><button class="bt pri" data-a="cargaImportar">Importar relação do SISCOFIS</button> <button class="bt" data-a="modeloCarga">Baixar modelo de planilha</button></p>' : ''}</div>`;
+  if (CARGA.itens === null) carregarCarga();
+  const r = rels.find(x => x.id === CARGA.rel) || rels[0];
+  const todos = (CARGA.itens || []).filter(i => i.rel === r.id), q = tx_(CARGA.busca);
+  const secoes = SECOES.filter(s => todos.some(i => i.secao === s));
+  const lista = todos.filter(i => (!CARGA.secao || i.secao === CARGA.secao) && (!q || tx_(`${i.nome} ${i.ficha} ${i.cod} ${i.conta}`).includes(q) || i.pat.includes(CARGA.busca.trim())));
+  const permN = r.nPerm || 0, durN = r.nDur || 0, fichas = new Set(todos.map(i => i.ficha)).size;
+  const k = (t, v, d) => `<div class="card" style="margin:0"><span class="rot">${t}</span><div class="big">${v}</div><div class="mut pq">${d}</div></div>`;
+  const conf = r.decNPerm !== null && r.decNPerm !== undefined ? ((r.decNPerm === r.nPerm && Math.abs((r.decVPerm || 0) - (r.vPerm || 0)) < 0.5 && (r.decNDur === null || r.decNDur === r.nDur)) ? '<span class="tag ok">conferido com o rodapé da relação</span>' : '<span class="tag dng">não bate com o rodapé: confira</span>') : '';
+  const rm = lista.slice(0, CARGA.mostra);
+  const achouPat = x => q && CARGA.busca.trim().length >= 6 && x.pat.includes(CARGA.busca.trim()) ? `<div class="pq" style="color:var(--azul)">patrimônio ${esc(CARGA.busca.trim())} está neste item</div>` : '';
+  return topo + `<div class="card"><div class="row" style="gap:10px"><div class="sp"><b>${esc(r.dependencia)}</b><div class="mut pq">${esc(r.om || '')}${r.emissao ? ` · emitida no SISCOFIS em ${fmt(r.emissao)}` : ''}${r.usuario ? ` · usuário ${esc(r.usuario)}` : ''}</div>
+    <div class="mut pq">Detentor direto: <b style="color:var(--text)">${esc(r.detentor || '—')}</b> · importada em ${fmt(String(r.importado || '').slice(0, 10))} por ${esc(r.por || '')}${r.arquivo ? ` (${esc(r.arquivo)})` : ''} ${conf}</div></div>
+    ${rels.length > 1 ? `<select id="cargaRel" style="max-width:300px" aria-label="Dependência">${rels.map(x => `<option value="${x.id}" ${x.id === r.id ? 'selected' : ''}>${esc(x.dependencia)}</option>`).join('')}</select>` : ''}</div></div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 16px">
+    ${k('Material permanente', nBR(permN), `${rBR(r.vPerm || 0)} em patrimônios`)}${k('Uso duradouro e consumo', nBR(durN), `${rBR(r.vDur || 0)} em valor`)}${k('Fichas diferentes', nBR(fichas), `${nBR(todos.length)} linha(s) na relação`)}
+   </div>
+   <div class="card"><div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">Itens da carga</h3>
+     <label class="row pq" style="gap:6px;flex-wrap:nowrap"><input type="checkbox" id="cargaPat" style="width:auto">incluir lista de patrimônios</label>
+     <button class="bt sm" data-a="cargaDoc" data-v="">Imprimir</button>${pe ? `<button class="bt sm" data-a="cargaDoc" data-v="pdf" title="Gera o PDF e guarda no Drive">PDF</button><button class="bt sm" data-a="cargaDoc" data-v="doc" title="Google Doc editável">Editável</button>` : ''}<button class="bt sm" data-a="excel" data-v="carga~${r.id}">Excel</button></div>
+    <div class="row" style="margin-bottom:10px"><input id="cargaBusca" placeholder="Buscar nome, ficha, código, conta ou nº de patrimônio" value="${esc(CARGA.busca)}" style="max-width:420px">
+     <div class="tabs" style="margin:0"><button class="${!CARGA.secao ? 'on' : ''}" data-a="cargaSecao" data-v="">Todas</button>${secoes.map(s => `<button class="${CARGA.secao === s ? 'on' : ''}" data-a="cargaSecao" data-v="${s}">${s}</button>`).join('')}</div></div>
+    ${CARGA.itens === null ? '<div class="vazio">Carregando a carga…</div>' : lista.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Ficha</th><th>Nome do material</th><th>Seção</th><th class="n">Qtd</th><th class="n">Valor unit.</th><th class="n">Valor total</th><th class="n">Patrim.</th></tr></thead><tbody>
+     ${rm.map(x => `<tr class="clic" data-a="cargaItem" data-v="${x.id}"><td data-l="Ficha" class="pq">${esc(x.ficha)}</td><td data-l="Material">${esc(x.nome)}${achouPat(x)}</td><td data-l="Seção" class="pq">${esc(x.secao)}</td><td class="n" data-l="Qtd">${nBR(x.qtd)}</td><td class="n" data-l="Valor unit.">${rBR(x.vu)}</td><td class="n" data-l="Valor total">${rBR(x.vt)}</td><td class="n" data-l="Patrimônios">${x.pat ? nPat(x) : '—'}</td></tr>`).join('')}</tbody></table></div>
+     <p class="mut pq" style="margin-bottom:0">${nBR(lista.length)} linha(s)${lista.length > rm.length ? ` · mostrando ${rm.length}` : ''}. Toque numa linha para ver os patrimônios.${lista.length > rm.length ? ' <button class="lk" data-a="cargaMais">Mostrar mais</button>' : ''}</p>` : '<div class="vazio">Nada encontrado.</div>'}</div>
+   <details class="card"><summary><b>Importações anteriores (${DB.Cargas.length})</b></summary><table class="stack" style="margin-top:8px"><thead><tr><th>Importada em</th><th>Dependência</th><th>Emissão no SISCOFIS</th><th>Por</th><th>Arquivo</th></tr></thead><tbody>
+    ${[...DB.Cargas].sort(maisNova).map(c => `<tr><td data-l="Importada em">${fmt(String(c.importado || '').slice(0, 10))}</td><td data-l="Dependência">${esc(c.dependencia)}</td><td data-l="Emissão">${c.emissao ? fmt(c.emissao) : '—'}</td><td data-l="Por">${esc(c.por || '')}</td><td data-l="Arquivo" class="pq">${esc(c.arquivo || '')}</td></tr>`).join('')}</tbody></table>
+    <p class="mut pq" style="margin-bottom:0">Só a importação mais recente de cada dependência guarda os itens; as anteriores ficam como histórico.</p></details>`;
+}
+function itemCarga(id) {
+  const x = (CARGA.itens || []).find(i => i.id === id); if (!x) return;
+  const perm = x.secao === 'Permanente', pats = x.pat ? x.pat.split(', ') : [];
+  return modal(esc(x.nome.length > 90 ? x.nome.slice(0, 88) + '…' : x.nome), `<table class="ficha"><tbody>
+    <tr><th>Nome do material</th><td>${esc(x.nome)}</td></tr><tr><th>Seção</th><td>${esc(x.secao)}</td></tr><tr><th>Nr Ficha</th><td>${esc(x.ficha)}</td></tr><tr><th>Cod Mat</th><td>${esc(x.cod)}</td></tr>
+    <tr><th>Conta contábil</th><td>${esc(x.conta)}</td></tr>${perm ? `<tr><th>Acervo</th><td>${esc(x.acervo)}</td></tr>` : ''}<tr><th>Quantidade</th><td>${nBR(x.qtd)}</td></tr>
+    <tr><th>Valor unitário</th><td>${rBR(x.vu)}</td></tr><tr><th>Valor total</th><td>${rBR(x.vt)}</td></tr></tbody></table>
+    ${pats.length ? `<h4 style="margin:14px 0 6px">Nr patrimoniais (${pats.length})</h4><div style="max-height:30vh;overflow:auto;font-family:ui-monospace,monospace;font-size:13px;line-height:1.7;word-spacing:6px">${pats.map(p => esc(p)).join(', ')}</div>` : (perm ? '<p class="mut pq">Esta relação não trouxe os números de patrimônio deste item.</p>' : '<p class="mut pq">Material de uso duradouro ou consumo não tem número de patrimônio.</p>')}`,
+    [{ rot: 'Fechar' }, ...(pats.length ? [{ rot: 'Copiar patrimônios', cls: 'pri', fn: () => { copiarTexto(pats.join('\n'), `${pats.length} patrimônio(s) copiado(s).`, 'Copiar patrimônios'); return false; } }] : [])]);
+}
+async function importarCarga() {
+  let lido = null, arquivo = '';
+  const corpo = `<p class="mut pq" style="margin-top:0">Escolha o PDF da <b>Relação de Material Carga</b> emitido pelo SISCOFIS, ou uma planilha Excel com as colunas Seção, Nome material, Nr Ficha, Cod Mat, Conta Contábil, Acervo, Quantidade, Valor Unitário, Valor Total e Nr Patrimoniais. O arquivo é lido aqui no seu navegador; só depois de você conferir é que a carga é gravada.</p>
+   <div class="fld"><label for="cgArq">Arquivo (PDF, .xlsx, .xls ou .csv)</label><input id="cgArq" type="file" accept=".pdf,.xlsx,.xls,.csv,application/pdf"></div>
+   <p class="pq" style="margin-top:-4px"><button class="lk" data-a="modeloCarga">Baixar modelo de planilha Excel</button></p><div id="cgPrev"></div>`;
+  const pr = modal('Importar a relação do SISCOFIS', corpo, [{ rot: 'Voltar' }, { rot: 'Importar', cls: 'pri', fn: async () => {
+    if (!lido) throw new Error('Escolha o arquivo primeiro.');
+    const dep = val('cgDep'); if (!dep) throw new Error('Informe o nome da dependência.');
+    const m = lido.meta, c = lido.c, meta = { dependencia: dep, om: m.om || CFG.om || '', emissao: m.emissao || '', usuario: m.usuario || '', detentor: val('cgDet') || m.detentor || '', arquivo, nPerm: c.nPerm, vPerm: c.vPerm, nDur: c.nDur, vDur: c.vDur,
+      decNPerm: m.decNPerm ?? '', decVPerm: m.decVPerm ?? '', decNDur: m.decNDur ?? '', decVDur: m.decVDur ?? '' };
+    const itens = lido.itens.map(x => ({ secao: x.secao, nome: x.nome, ficha: x.ficha, cod: x.cod, conta: x.conta, acervo: x.acervo, qtd: x.qtd, vu: x.vu, vt: x.vt, pat: x.patTxt }));
+    await api('cargaSubstituir', meta, itens);
+    CARGA = { itens: null, carregando: false, rel: '', busca: '', secao: '', mostra: 100 };
+    await carregarCarga(); toast(`Carga importada: ${itens.length} linha(s).`); location.hash = 'carga'; render();
+    return true;
+  } }]);
+  $('#cgArq').onchange = async ev => {
+    const f = ev.target.files[0], prev = $('#cgPrev'); lido = null; if (!f) { prev.innerHTML = ''; return; }
+    arquivo = f.name; prev.innerHTML = '<p class="pq">Lendo o arquivo…</p>';
+    try {
+      lido = await lerArquivoCarga(f);
+      const m = lido.meta, c = lido.c, ja = cargasAtuais().find(x => x.dependencia === m.dependencia);
+      const por = s => lido.itens.filter(x => x.secao === s).length;
+      prev.innerHTML = `<div class="nota pq" style="margin-top:0"><b>${lido.itens.length} linha(s) lidas</b> (${lido.origem}): ${por('Permanente')} de material permanente, ${por('Uso duradouro')} de uso duradouro${por('Consumo') ? `, ${por('Consumo')} de consumo` : ''}.</div>
+       <div class="f2">${campo('cgDep', 'Dependência', m.dependencia)}${campo('cgDet', 'Detentor direto', m.detentor)}</div>
+       <p class="pq mut" style="margin-top:-4px">${m.om ? 'OM: ' + esc(m.om) + ' · ' : ''}${m.emissao ? 'Emitida em ' + fmt(m.emissao) + ' · ' : ''}${m.usuario ? 'Usuário ' + esc(m.usuario) : ''}</p>
+       <table class="itens"><thead><tr><th>Conferência</th><th class="n">Lido</th><th class="n">Rodapé da relação</th><th></th></tr></thead><tbody>
+       ${lido.conf.length ? lido.conf.map(x => `<tr><td>${esc(x.rot)}</td><td class="n">${x.din ? rBR(x.lido) : nBR(x.lido)}</td><td class="n">${x.din ? rBR(x.dec) : nBR(x.dec)}</td><td style="color:${x.ok ? 'var(--vd)' : 'var(--vm)'};font-weight:700">${x.ok ? '✓ confere' : '✗ diferente'}</td></tr>`).join('') : `<tr><td colspan="4" class="mut">Esta origem não traz totais para conferir.</td></tr>`}
+       <tr><td>Soma lida</td><td class="n" colspan="3">${nBR(c.nPerm)} permanente(s), ${rBR(c.vPerm)} · ${nBR(c.nDur)} de uso duradouro/consumo, ${rBR(c.vDur)}</td></tr></tbody></table>
+       ${lido.avisos.length ? `<div class="nota pq">${lido.avisos.map(a => esc(a)).join('<br>')}</div>` : ''}
+       ${ja ? `<div class="nota pq"><b>Já existe uma carga de “${esc(ja.dependencia)}”</b> importada em ${fmt(String(ja.importado || '').slice(0, 10))}. Importar troca os itens dela por estes; o cabeçalho antigo fica no histórico.</div>` : ''}
+       <p class="mut pq" style="margin-bottom:0">Primeiras linhas: ${lido.itens.slice(0, 3).map(x => esc(x.nome.slice(0, 60))).join(' · ')}…</p>`;
+    } catch (e) { prev.innerHTML = `<div class="nota pq" style="border-color:var(--vm)"><b>${esc(msgErro(e))}</b></div>`; }
+  };
+  return pr;
+}
+
+// ======================================================================= fotos do material recebido e especificação técnica
+// O arquivo vai para o Drive (pasta do sistema); no processo aparece a miniatura. Foto é reduzida antes de enviar.
+const TIPOS_ANEXO = { foto: ['Fotos do material recebido', 'Foto'], espec: ['Especificação técnica', 'Especificação'], outro: ['Outros arquivos', 'Outro'] };
+const IMG_ACEITA = 'image' + '/' + '*';   // sem barra-asterisco junto, por causa do Apps Script
+const MINIS = {}, MINIS_PRONTAS = new Set();
+async function carregarMinis(pid) {
+  if (MINIS_PRONTAS.has(pid) || !DB.Anexos.some(a => a.proc === pid)) return;
+  try { Object.assign(MINIS, await api('anexoMinis', pid)); } finally { MINIS_PRONTAS.add(pid); }
+}
+function cardAnexos(p) {
+  const xs = DB.Anexos.filter(a => a.proc === p.id), pe = podeEditar();
+  if (xs.length && !MINIS_PRONTAS.has(p.id)) carregarMinis(p.id).catch(() => { }).finally(() => { if (ROTA === 'proc-' + p.id) render(); });
+  const th = a => `<button class="th" data-a="anexoVer" data-v="${a.id}" title="${esc(a.nome)}">${a.mime === 'application/pdf' ? '<div class="pdf">PDF</div>' : MINIS[a.id] ? `<img src="${esc(MINIS[a.id])}" alt="${esc(a.nome)}">` : '<div class="pdf">…</div>'}<span>${esc(a.nome)}</span></button>`;
+  const grupo = (k, aceita, rotBt) => { const g = xs.filter(a => a.tipo === k); return `<div class="row" style="margin-top:10px"><b class="sp">${esc(TIPOS_ANEXO[k][0])} (${g.length})</b>${pe ? `<label class="bt sm" for="anx-${k}">${ico('mais')}${rotBt}</label><input class="ocul" type="file" id="anx-${k}" data-anx="${p.id}|${k}" accept="${aceita}" multiple>` : ''}</div>
+    ${g.length ? `<div class="anx">${g.map(th).join('')}</div>` : '<p class="mut pq" style="margin:4px 0 0">Nenhum arquivo.</p>'}`; };
+  const outros = xs.filter(a => a.tipo === 'outro');
+  return `<div class="card"><div class="row"><h3 class="sp" style="margin:0">Fotos e especificação técnica</h3>${xs.length ? botoesDoc('registro', p.id, { rot: 'Imprimir registro' }) : ''}</div>
+   <p class="mut pq" style="margin:6px 0 0">Fotografe o material ao receber e anexe a especificação técnica (PDF ou foto). Os arquivos ficam guardados no Drive; aqui aparece a miniatura.</p>
+   ${grupo('foto', IMG_ACEITA, 'Adicionar foto')}${grupo('espec', 'application/pdf,' + IMG_ACEITA, 'Adicionar especificação')}
+   ${outros.length ? `<div class="row" style="margin-top:10px"><b class="sp">${esc(TIPOS_ANEXO.outro[0])} (${outros.length})</b></div><div class="anx">${outros.map(th).join('')}</div>` : ''}</div>`;
+}
+/** Reduz a foto (lado maior em máx px) e devolve um data URL em JPEG. */
+function imagemRedim(file, max, q) {
+  return new Promise((ok, er) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', q)); };
+    im.onerror = () => { URL.revokeObjectURL(url); er(new Error('Não consegui abrir esta imagem. Use JPG ou PNG.')); };
+    im.src = url;
+  });
+}
+const lerBase64 = file => new Promise((ok, er) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => er(new Error('Não consegui ler o arquivo.')); r.readAsDataURL(file); });
+async function prepararAnexo(f) {
+  if (String(f.type).startsWith('image') || /\.(jpe?g|png|webp|gif)$/i.test(f.name)) {
+    const grande = await imagemRedim(f, 1600, .82); let mini = await imagemRedim(f, 280, .65);
+    if (mini.length > 38000) mini = await imagemRedim(f, 200, .5);
+    return { nome: f.name.replace(/\.[^.]+$/, '') + '.jpg', mime: 'image/jpeg', b64: grande.split(',')[1], mini };
+  }
+  if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+    if (f.size > 7 * 1024 * 1024) throw new Error('PDF maior que 7 MB. Comprima ou divida o arquivo.');
+    return { nome: f.name, mime: 'application/pdf', b64: await lerBase64(f), mini: '' };
+  }
+  throw new Error('Use foto (JPG ou PNG) ou PDF.');
+}
+async function anexarArquivos(pid, tipo, files) {
+  if (!files.length) return;
+  if (DB.Anexos.filter(a => a.proc === pid).length + files.length > 60) return aviso('Limite de 60 anexos por processo.');
+  let ok = 0;
+  for (const f of files) {
+    try {
+      toast(`Enviando ${ok + 1} de ${files.length}: ${f.name}…`);
+      const a = await prepararAnexo(f), reg = await api('anexoEnviar', pid, tipo, a.nome, a.mime, a.b64, a.mini);
+      MINIS[reg.id] = reg.mini || ''; delete reg.mini; DB.Anexos.push(reg); ok++;
+    } catch (e) { await aviso(`${f.name}: ${msgErro(e)}`); }
+  }
+  if (ok) { toast(ok === 1 ? 'Arquivo anexado.' : `${ok} arquivos anexados.`); render(); }
+}
+async function verAnexo(id) {
+  const a = DB.Anexos.find(x => x.id === id); if (!a) return;
+  toast('Abrindo ' + a.nome + '…');
+  const r = await api('anexoLer', id), bin = atob(r.base64), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const blob = new Blob([u8], { type: r.mime }), url = URL.createObjectURL(blob), pdf = r.mime === 'application/pdf';
+  const res = await modal(esc(a.nome), (pdf ? `<iframe src="${url}" title="${esc(a.nome)}" style="width:100%;height:66vh;border:1px solid var(--cinza-5);border-radius:6px"></iframe><p class="mut pq">Se o PDF não aparecer aqui, use Baixar.</p>`
+    : `<img src="${url}" alt="${esc(a.nome)}" style="max-width:100%;max-height:68vh;display:block;margin:0 auto;border-radius:6px">`) + `<p class="mut pq" style="margin:8px 0 0">${esc(TIPOS_ANEXO[a.tipo][1])} · ${fmt(String(a.criado || '').slice(0, 10))} · ${esc(a.por || '')}</p>`,
+    [{ rot: 'Fechar' }, { rot: 'Baixar', fn: () => { baixarBlob(blob, a.nome); return false; } }, ...(podeEditar() ? [{ rot: 'Excluir', cls: 'per', v: 'excluir' }] : [])]);
+  URL.revokeObjectURL(url);
+  if (res === 'excluir' && await confirmar(`Excluir "${a.nome}"?`)) { await api('anexoExcluir', id); DB.Anexos = DB.Anexos.filter(x => x.id !== id); delete MINIS[id]; toast('Anexo excluído.'); render(); }
+}
+
+if (!document.getElementById('css-doc')) document.head.insertAdjacentHTML('beforeend', `<style id="css-doc">${CSS_DOC}</style>`);
+
 // ======================================================================= ações (cliques)
 document.addEventListener('click', async ev => {
   const pu = $('#popUsu'); if (pu && pu.classList.contains('on') && !ev.target.closest('.pop-wrap')) pu.classList.remove('on');
@@ -1251,6 +2006,12 @@ document.addEventListener('click', async ev => {
     desfazer: () => { const [pid, eid] = v.split('|'); desfazerEtapa(proc(pid), eid); },
     salvarCfg: () => salvarCfg(), editUsu: () => formUsu(v ? DB.Usuarios.find(u => u.id === v) : null),
     exportCsv: () => exportCsv(),
+    emitir: () => { const [c, a, m] = v.split('~'); return emitir(c, a, m); },
+    excel: () => { const [c, a] = v.split('~'); return exportarExcel(c, a); },
+    cargaImportar: () => importarCarga(), modeloCarga: () => baixarModeloCarga(), cargaItem: () => itemCarga(v),
+    cargaSecao: () => { CARGA.secao = v; CARGA.mostra = 100; render(); }, cargaMais: () => { CARGA.mostra += 200; render(); },
+    cargaDoc: () => { const r = cargasAtuais().find(x => x.id === CARGA.rel) || cargasAtuais()[0]; return emitir('carga', `${r.id}|${val('cargaPat') ? 1 : 0}`, v); },
+    anexoVer: () => verAnexo(v),
     editPen: () => formPen(v ? DB.Pendencias.find(x => x.id === v) : null),
     resetDemo: async () => { if (await confirmar('Apagar o que foi feito na demonstração e voltar aos dados de exemplo?')) { DEMO.reiniciar(); await carregar(); toast('Dados de exemplo restaurados.'); } }
   };
@@ -1264,13 +2025,15 @@ document.addEventListener('change', async ev => {
     p.atualizado = agoraTxt(); tx.put('Processos', p); await gravar(tx);
   }
   if (t.id === 'procSit') { FILTRO.procSit = t.value; render(); }
+  if (t.id === 'cargaRel') { CARGA.rel = t.value; CARGA.mostra = 100; render(); }
+  if (t.dataset.anx) { const [pid, tipo] = t.dataset.anx.split('|'), fs = [...t.files]; t.value = ''; await anexarArquivos(pid, tipo, fs); }
   if (t.id === 'relDias') { FILTRO.relDias = Number(t.value); render(); }
 });
 let tmBusca;
 document.addEventListener('input', ev => {
   const t = ev.target;
-  if (t.id !== 'procBusca') return;
-  clearTimeout(tmBusca); tmBusca = setTimeout(() => { FILTRO[t.id] = t.value; const pos = t.selectionStart; render(); const n = document.getElementById(t.id); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
+  if (t.id !== 'procBusca' && t.id !== 'cargaBusca') return;
+  clearTimeout(tmBusca); tmBusca = setTimeout(() => { if (t.id === 'cargaBusca') { CARGA.busca = t.value; CARGA.mostra = 100; } else FILTRO[t.id] = t.value; const pos = t.selectionStart; render(); const n = document.getElementById(t.id); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
 });
 
 // ======================================================================= caixas de diálogo
@@ -1425,8 +2188,11 @@ async function formPen(x) {
 // ======================================================================= catálogo, depósitos, usuários, config
 async function salvarCfg() {
   const tx = new Tx();
-  [['nome', 'cNome'], ['om', 'cOm'], ['diasAlertaTRP', 'cTRP'], ['diasAlertaSeparado', 'cSep'], ['turnoInicio', 'cTi'], ['turnoFim', 'cTf'], ['feriados', 'cFer'], ['capRecebDia', 'cCap']]
+  [['nome', 'cNome'], ['om', 'cOm'], ['diasAlertaTRP', 'cTRP'], ['diasAlertaSeparado', 'cSep'], ['turnoInicio', 'cTi'], ['turnoFim', 'cTf'], ['feriados', 'cFer'], ['capRecebDia', 'cCap'], ['cidade', 'cCid']]
     .forEach(([k, id]) => { if (String(CFG[k] ?? '') !== val(id)) tx.put('Config', { chave: k, valor: val(id) }); });
+  // cabeçalho: só grava se for diferente do padrão (assim ele continua acompanhando a OM e a seção)
+  const cab = $('#cCab').value.split('\n').map(x => x.trim()).filter(Boolean).join('\n');
+  if (cab !== (CFG.cabecalho || cabecalhoPadrao().join('\n'))) tx.put('Config', { chave: 'cabecalho', valor: cab });
   if (tx.vazio()) return toast('Nada mudou.');
   if (await gravar(tx, 'Configurações salvas.')) montar();
 }
@@ -1455,14 +2221,7 @@ function imprimir(html) {
   $('#print').innerHTML = html;
   try { window.print(); } catch (e) { aviso('A impressão não abriu aqui. No sistema instalado ela abre normalmente.'); }
 }
-function fichaProc(p) {
-  const d = PROC[p.tipo];
-  imprimir(`<div style="font-family:Barlow,sans-serif;color:#000"><h2 style="margin:0">${esc(CFG.nome || '')}</h2><h1 style="font-size:26px;margin:6px 0">${esc(d.nome)} · ${esc(d.ordem)} ${esc(p.numero)}</h1>
-   <p>${esc(d.om)}: <b>${esc(p.om)}</b> · DIEx: ${esc(p.diex || '—')} · Data: ${fmt(p.data) || '—'} · Responsável: ${esc(p.responsavel || '—')}</p>
-   ${p.material ? `<p>Material: <b>${esc(p.material)}</b></p>` : ''}
-   ${p.itens?.length ? `<p>Itens: ${p.itens.length} · valor total ${rBR(totIt(p.itens))}</p>` : ''}
-   <table style="width:100%;border-collapse:collapse">${visiveis(p).map((e, i) => { const f = p.feitas?.[e.id]; return `<tr><td style="border:1px solid #999;padding:5px;width:28px;text-align:center">${f ? '✓' : i + 1}</td><td style="border:1px solid #999;padding:5px;width:80px">${e.raia}</td><td style="border:1px solid #999;padding:5px">${esc(e.t)}</td><td style="border:1px solid #999;padding:5px;width:150px">${f ? fmt(f.d) + ' ' + esc(f.por) : ''}</td></tr>`; }).join('')}</table></div>`);
-}
+function fichaProc(p) { return emitir('proc', p.id); }
 
 // ======================================================================= entrada (planilha do Google)
 function telaLogin(msg) {
@@ -1526,7 +2285,19 @@ function semente() {
     ['WMS', 'Decidir sobre o WMS contratado: comparar com o controle físico do SIGELOG e com o volume real antes de reincorporar', 'media']]
     .map(([frente, titulo, prioridade, situacao, prazo], i) => ({ id: 'pd' + (i + 1), frente, titulo, local: '', responsavel: '', prazo: prazo || '', situacao: situacao || 'afazer', prioridade, custo: '', obs: '', atualizado: '', v: 1 }));
   const Config = Object.entries({ nome: 'Depósito de Classe II', om: '11º Depósito de Suprimento', diasAlertaTRP: '30', diasAlertaSeparado: '15', turnoInicio: '10', turnoFim: '3', feriados: '', capRecebDia: '2' }).map(([chave, valor]) => ({ chave, valor }));
-  return { Config, Usuarios: [{ id: 'demo', nome: 'Usuário da demonstração', perfil: 'admin', ativo: true, v: 1 }], Processos: P, Pendencias: PD };
+  // carga patrimonial de exemplo (nomes, fichas e patrimônios fictícios)
+  let pn = 99900000000;
+  const ci = (secao, nome, ficha, cod, conta, qtd, vu) => ({ secao, nome: nome + ' (exemplo)', ficha, cod, conta, acervo: 'N', qtd, vu, vt: Math.round(qtd * vu * 100) / 100, pat: secao === 'Permanente' ? Array.from({ length: qtd }, () => String(++pn)).join(', ') : '' });
+  const CI = [ci('Permanente', 'MESA PARA ESCRITÓRIO / 1,40 X 0,70 M', '420742', '00123017384', '123110303', 4, 650), ci('Permanente', 'CADEIRA GIRATÓRIA / MODELO SECRETÁRIA', '420154', '001230628', '123110303', 12, 280),
+    ci('Permanente', 'ARMÁRIO DE AÇO / DUAS PORTAS', '420308', '0012301806', '123110303', 6, 540), ci('Permanente', 'NOTEBOOK / 15 POLEGADAS, 8 GB DE RAM', '350284', '0012308920', '123110201', 3, 2230),
+    ci('Permanente', 'IMPRESSORA MULTIFUNCIONAL / JATO DE TINTA, WIFI', '350500', '00134719466', '123110201', 2, 1116.59), ci('Permanente', 'CONDICIONADOR DE AR / 18.000 BTUS, SPLIT', '120347', '00123016651', '123110301', 2, 2019),
+    ci('Permanente', 'CARRO HIDRÁULICO / PALETEIRA MANUAL 2.500 KG', '480019', '00123013453', '123110501', 1, 850), ci('Uso duradouro', 'TATAME / PLACAS DE EVA, 1M X 1M X 40MM', '14T0003', '0012309670', '123119910', 41, 33),
+    ci('Uso duradouro', 'PALLET PLÁSTICO / ESTRADO DE POLIPROPILENO', '19P0000', '00123014123', '123119910', 11, 109.99), ci('Uso duradouro', 'LUVA DE SEGURANÇA / COURO, TAMANHO G', '28L0002', '0012304361', '123119910', 30, 12.5)]
+    .map((x, i) => Object.assign(x, { id: 'cdemo-' + (i + 1), rel: 'cdemo' }));
+  const som = (sec, f) => Math.round(CI.filter(x => (sec === 'P') === (x.secao === 'Permanente')).reduce((t, x) => t + f(x), 0) * 100) / 100;
+  const Cargas = [{ id: 'cdemo', dependencia: 'Seção de Material de Classe II (exemplo)', om: '11º Depósito de Suprimento', emissao: d(-20), usuario: 'EXEMPLO / USUARIO', detentor: 'Sgt Exemplo', arquivo: 'relacao-exemplo.pdf', nPerm: som('P', x => x.qtd), vPerm: som('P', x => x.vt), nDur: som('D', x => x.qtd), vDur: som('D', x => x.vt),
+    decNPerm: som('P', x => x.qtd), decVPerm: som('P', x => x.vt), decNDur: som('D', x => x.qtd), decVDur: som('D', x => x.vt), importado: d(-20) + ' 09:00', por: 'Exemplo', v: 1 }];
+  return { Config, Usuarios: [{ id: 'demo', nome: 'Usuário da demonstração', perfil: 'admin', ativo: true, v: 1 }], Processos: P, Pendencias: PD, Cargas, CargaItens: CI, Anexos: [], AnexosDados: {} };
 }
 
 // ======================================================================= início

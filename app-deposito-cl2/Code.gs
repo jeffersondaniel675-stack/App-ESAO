@@ -17,7 +17,12 @@ const TABELAS_ = {
   Usuarios: ['id', 'email', 'nome', 'perfil', 'ativo', 'v'],
   Sessoes: ['token', 'email', 'criada', 'expira', 'aparelho'],
   Processos: ['id', 'tipo', 'numero', 'diex', 'om', 'data', 'prazoTRD', 'responsavel', 'situacao', 'ramos', 'feitas', 'docs', 'material', 'itens', 'obs', 'criado', 'atualizado', 'v'],
-  Pendencias: ['id', 'frente', 'titulo', 'local', 'responsavel', 'prazo', 'situacao', 'prioridade', 'custo', 'obs', 'atualizado', 'v']
+  Pendencias: ['id', 'frente', 'titulo', 'local', 'responsavel', 'prazo', 'situacao', 'prioridade', 'custo', 'obs', 'atualizado', 'v'],
+  // fotografia da Relação de Material Carga emitida pelo SISCOFIS (só consulta; para atualizar, importa-se outra relação)
+  Cargas: ['id', 'dependencia', 'om', 'emissao', 'usuario', 'detentor', 'arquivo', 'nPerm', 'vPerm', 'nDur', 'vDur', 'decNPerm', 'decVPerm', 'decNDur', 'decVDur', 'importado', 'por', 'v'],
+  CargaItens: ['id', 'rel', 'secao', 'nome', 'ficha', 'cod', 'conta', 'acervo', 'qtd', 'vu', 'vt', 'pat'],
+  // fotos do material recebido e especificações técnicas: o arquivo fica no Drive; aqui só o registro e uma miniatura
+  Anexos: ['id', 'proc', 'tipo', 'nome', 'mime', 'arquivoId', 'mini', 'criado', 'por']
 };
 // colunas guardadas como JSON (listas e objetos)
 const JSON_ = { Processos: ['ramos', 'feitas', 'docs', 'itens'] };
@@ -27,7 +32,7 @@ const SO_ADMIN_ = ['Config', 'Usuarios'];
 const GRAVAVEIS_ = ['Config', 'Usuarios', 'Processos', 'Pendencias'];
 const PERFIS_ = ['admin', 'chefia', 'carteira', 'deposito', 'consulta'];
 
-const CONFIG_INICIAL_ = { nome: 'Depósito de Classe II', om: '11º Depósito de Suprimento', diasAlertaTRP: '30', diasAlertaSeparado: '15', feriados: '', turnoInicio: '10', turnoFim: '3', capRecebDia: '2' };
+const CONFIG_INICIAL_ = { cabecalho: '', cidade: '', nome: 'Depósito de Classe II', om: '11º Depósito de Suprimento', diasAlertaTRP: '30', diasAlertaSeparado: '15', feriados: '', turnoInicio: '10', turnoFim: '3', capRecebDia: '2' };
 
 // frentes que faltam para concluir o PECAM (contadas pelo ex-chefe da Cl II); confirmar e ajustar na aba Instalações
 const PENDENCIAS_INICIAIS_ = [
@@ -238,7 +243,7 @@ function sair(token) {
 }
 
 // ---------------------------------------------------------------- funções da página (depois de entrar)
-const API_ = { bootstrap: bootstrap, salvar: salvar };
+const API_ = { bootstrap: bootstrap, salvar: salvar, cargaLer: cargaLer, cargaSubstituir: cargaSubstituir, salvarPdf: salvarPdf, criarDoc: criarDoc, anexoEnviar: anexoEnviar, anexoLer: anexoLer, anexoMinis: anexoMinis, anexoExcluir: anexoExcluir };
 
 /** Porta única: confere a sessão e chama a função em nome de quem entrou. */
 function chamar(token, fn, args) {
@@ -260,7 +265,9 @@ function usuarioAtual_() {
 function bootstrap() {
   const u = usuarioAtual_();
   const dados = {};
-  ['Processos', 'Pendencias'].forEach(function (t) { dados[t] = lerTabela_(t); });
+  ['Processos', 'Pendencias', 'Cargas'].forEach(function (t) { dados[t] = lerTabela_(t); });
+  // anexos: só o registro (a miniatura vem à parte, por processo, em anexoMinis)
+  dados.Anexos = lerTabela_('Anexos').map(function (a) { const o = {}; Object.keys(a).forEach(function (k) { if (k !== 'mini') o[k] = a[k]; }); return o; });
   dados.Config = lerTabela_('Config');
   dados.Usuarios = lerTabela_('Usuarios').map(function (x) {
     return u.perfil === 'admin' ? x : { id: x.id, nome: x.nome, perfil: x.perfil, ativo: x.ativo, v: x.v };
@@ -315,4 +322,202 @@ function salvar(mud) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------------------------------------------------------------- carga patrimonial (Relação de Material Carga do SISCOFIS)
+/** Relações importadas e os itens da mais recente de cada dependência (os das anteriores são apagados ao importar outra). */
+function cargaLer() {
+  return { Cargas: lerTabela_('Cargas'), CargaItens: lerTabela_('CargaItens') };
+}
+
+/**
+ * Importa uma relação: grava o cabeçalho (histórico) e troca os itens da mesma dependência pelos novos.
+ * A página lê o PDF ou o Excel e manda já separado em itens.
+ */
+function cargaSubstituir(meta, itens) {
+  const u = usuarioAtual_();
+  if (u.perfil === 'consulta') throw new Error('Seu perfil é só de consulta.');
+  if (!meta || !String(meta.dependencia || '').trim()) throw new Error('Informe a dependência.');
+  if (!itens || !itens.length) throw new Error('Nenhum item para importar.');
+  if (itens.length > 4000) throw new Error('Relação grande demais (mais de 4.000 linhas). Importe por dependência.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const antigas = lerTabela_('Cargas').filter(function (r) { return String(r.dependencia) === String(meta.dependencia); }).map(function (r) { return String(r.id); });
+    const velhos = lerTabela_('CargaItens').filter(function (i) { return antigas.indexOf(String(i.rel)) >= 0; }).map(function (i) { return i.id; });
+    const id = 'c' + Date.now().toString(36) + Math.floor(Math.random() * 36).toString(36);
+    const cab = {};
+    TABELAS_.Cargas.forEach(function (c) { cab[c] = meta[c] === undefined ? '' : meta[c]; });
+    cab.id = id; cab.importado = agora_(); cab.por = u.nome; cab.v = 1;
+    const linhas = itens.map(function (x, i) {
+      const o = {};
+      TABELAS_.CargaItens.forEach(function (c) { o[c] = x[c] === undefined ? '' : x[c]; });
+      o.id = id + '-' + (i + 1); o.rel = id;
+      return o;
+    });
+    gravar_('Cargas', [cab], []);
+    gravar_('CargaItens', linhas, velhos);
+    return { meta: cab, itens: linhas.length };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---------------------------------------------------------------- documentos: PDF e Google Doc no Drive
+function pasta_() {
+  const cfg = configMap_();
+  if (cfg.pastaDriveId) { try { return DriveApp.getFolderById(cfg.pastaDriveId); } catch (e) { } }
+  const pasta = DriveApp.createFolder('Arquivos - ' + planilha_().getName());
+  gravar_('Config', [{ chave: 'pastaDriveId', valor: pasta.getId() }], []);
+  return pasta;
+}
+const MESES_PASTA_ = ['01 - Janeiro', '02 - Fevereiro', '03 - Março', '04 - Abril', '05 - Maio', '06 - Junho', '07 - Julho', '08 - Agosto', '09 - Setembro', '10 - Outubro', '11 - Novembro', '12 - Dezembro'];
+/** Pasta <raiz>/<tipo>/<ano>/<mês> (ex.: PDFs/Relação de carga/2026/12 - Dezembro), criando o que faltar. */
+function pastaAnoMes_(raiz, tipo) {
+  const agora = new Date(), tz = Session.getScriptTimeZone();
+  const caminho = [raiz, String(tipo || 'Outros').replace(/[\\/:*?"<>|]/g, '-'), Utilities.formatDate(agora, tz, 'yyyy'), MESES_PASTA_[Number(Utilities.formatDate(agora, tz, 'M')) - 1]];
+  return caminho.reduce(function (pai, nome) {
+    const it = pai.getFoldersByName(nome);
+    return it.hasNext() ? it.next() : pai.createFolder(nome);
+  }, pasta_());
+}
+function exigirEscrita_() {
+  if (usuarioAtual_().perfil === 'consulta') throw new Error('Seu perfil é só de consulta.');
+}
+
+/** Converte o documento (HTML pronto para imprimir) em PDF e guarda em "Arquivos - …/PDFs/<tipo>/<ano>/<mês>" no Drive. */
+function salvarPdf(tipo, titulo, html) {
+  exigirEscrita_();
+  const nome = String(titulo).replace(/[\\/:*?"<>|]/g, '-') + '.pdf';
+  const pdf = HtmlService.createHtmlOutput(html).getBlob().getAs(MimeType.PDF).setName(nome);
+  const arquivo = pastaAnoMes_('PDFs', tipo).createFile(pdf);
+  return { titulo: titulo, url: arquivo.getUrl(), formato: 'PDF' };
+}
+
+/**
+ * Gera um Google Doc editável (abre no Word como .docx) a partir dos blocos do documento e guarda em
+ * "Arquivos - …/Google Docs/<tipo>/<ano>/<mês>". Blocos: { p: texto, c, b, i, r, l, sz, mt, ind } parágrafo ·
+ * { img: dataURL, w } imagem · { imgs: [dataURL], w } várias imagens na mesma linha · { t: [[célula]], w: [%], h: linhas de cabeçalho, sz, sem, esq } tabela, célula = texto ou { v, b, i, c, l, r, span } ·
+ * { esp: n } linhas em branco · { hr: 1 } linha · { quebra: 1 } nova página · { paisagem: true } página deitada.
+ */
+function criarDoc(tipo, titulo, blocos) {
+  exigirEscrita_();
+  const doc = DocumentApp.create(String(titulo).replace(/[\\/:*?"<>|]/g, '-'));
+  const body = doc.getBody();
+  if (blocos.some(function (b) { return b.paisagem; })) body.setPageWidth(842).setPageHeight(595);
+  body.setMarginTop(40).setMarginBottom(40).setMarginLeft(56).setMarginRight(40);
+  const largura = body.getPageWidth() - body.getMarginLeft() - body.getMarginRight();
+  const AL = DocumentApp.HorizontalAlignment;
+  const estilo = function (par, o, sz) {
+    par.setFontFamily('Arial').setFontSize(o.sz || sz || 10).setSpacingAfter(0).setSpacingBefore(o.mt || 0).setLineSpacing(1.1);
+    par.setAlignment(o.c ? AL.CENTER : o.r ? AL.RIGHT : o.l ? AL.LEFT : AL.JUSTIFY);
+    if (par.getText()) par.editAsText().setBold(!!o.b).setItalic(!!o.i);
+  };
+  blocos.forEach(function (b) {
+    if (b.paisagem) return;
+    if (b.hr) { body.appendHorizontalRule(); return; }
+    if (b.quebra) { body.appendPageBreak(); return; }
+    if (b.esp) { for (let k = 0; k < b.esp; k++) estilo(body.appendParagraph(''), {}); return; }
+    if (b.img) {
+      const m = String(b.img).match(/^data:(.+?);base64,(.*)$/);
+      if (!m) return;
+      const par = body.appendParagraph('').setAlignment(AL.CENTER);
+      const im = par.appendInlineImage(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1]));
+      const w = b.w || 60;
+      im.setHeight(Math.round(im.getHeight() * w / im.getWidth())).setWidth(w);
+      return;
+    }
+    if (b.imgs) {
+      const par = body.appendParagraph('').setAlignment(AL.CENTER);
+      b.imgs.forEach(function (src) {
+        const m = String(src).match(/^data:(.+?);base64,(.*)$/);
+        if (!m) return;
+        const im = par.appendInlineImage(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1]));
+        const w = b.w || 150;
+        im.setHeight(Math.round(im.getHeight() * w / im.getWidth())).setWidth(w);
+        par.appendText('  ');
+      });
+      return;
+    }
+    if (b.t) {
+      const cols = Math.max.apply(null, b.t.map(function (l) { return l.reduce(function (n, c) { return n + ((c && c.span) || 1); }, 0); }));
+      const texto = b.t.map(function (l) {
+        const linha = [];
+        l.forEach(function (c) { linha.push(c && typeof c === 'object' ? String(c.v || '') : String(c == null ? '' : c)); for (let k = 1; k < ((c && c.span) || 1); k++) linha.push(''); });
+        while (linha.length < cols) linha.push('');
+        return linha;
+      });
+      const t = body.appendTable(texto);
+      t.setBorderWidth(b.sem ? 0 : 0.75);
+      b.t.forEach(function (l, r) {
+        let col = 0;
+        l.forEach(function (c) {
+          const o = c && typeof c === 'object' ? c : {};
+          const cel = t.getCell(r, col).setPaddingTop(1).setPaddingBottom(1).setPaddingLeft(4).setPaddingRight(4);
+          for (let k = 0; k < cel.getNumChildren(); k++) {
+            const par = cel.getChild(k).asParagraph();
+            estilo(par, { b: o.b || r < (b.h || 0), i: o.i, r: o.r, c: (o.l || o.r) ? false : (o.c !== undefined ? o.c : !b.esq), l: o.l || (b.esq && !o.r), sz: b.sz || 9 });
+          }
+          col += o.span || 1;
+        });
+      });
+      (b.w || []).forEach(function (pct, i) { if (i < cols) t.setColumnWidth(i, largura * pct / 100); });
+      // mescla as células com span (da direita para a esquerda, para não deslocar os índices)
+      b.t.forEach(function (l, r) {
+        let col = 0;
+        const spans = [];
+        l.forEach(function (c) { const n = (c && c.span) || 1; if (n > 1) spans.push([col, n]); col += n; });
+        spans.reverse().forEach(function (sp) { for (let k = sp[0] + sp[1] - 1; k > sp[0]; k--) t.getCell(r, k).merge(); });
+      });
+      return;
+    }
+    const par = body.appendParagraph(b.p || '');
+    estilo(par, b);
+    if (b.ind) par.setIndentStart(b.ind).setIndentFirstLine(b.ind);
+  });
+  const primeiro = body.getChild(0);
+  if (body.getNumChildren() > 1 && primeiro.getType() === DocumentApp.ElementType.PARAGRAPH && primeiro.asParagraph().getText() === '' && !primeiro.asParagraph().getNumChildren()) body.removeChild(primeiro);
+  doc.saveAndClose();
+  const arquivo = DriveApp.getFileById(doc.getId());
+  arquivo.moveTo(pastaAnoMes_('Google Docs', tipo));
+  return { titulo: titulo, url: arquivo.getUrl(), formato: 'Google Doc' };
+}
+
+// ---------------------------------------------------------------- fotos do material e especificações técnicas
+const TIPOS_ANEXO_ = { foto: 'Fotos do material', espec: 'Especificações técnicas', outro: 'Outros' };
+/** Guarda o arquivo no Drive (pasta do sistema) e o registro com a miniatura na aba Anexos. */
+function anexoEnviar(proc, tipo, nome, mime, base64, mini) {
+  exigirEscrita_();
+  if (!TIPOS_ANEXO_[tipo]) throw new Error('Tipo de anexo inválido.');
+  if (!/^(image\/(jpeg|png|webp|gif)|application\/pdf)$/.test(String(mime))) throw new Error('Tipo de arquivo não aceito. Use foto (JPG ou PNG) ou PDF.');
+  if (String(base64 || '').length > 14000000) throw new Error('Arquivo grande demais (máximo de uns 10 MB).');
+  if (!lerTabela_('Processos').some(function (p) { return p.id === proc; })) throw new Error('Processo não encontrado.');
+  const nomeArq = String(nome || 'anexo').replace(/[\\/:*?"<>|]/g, '-');
+  const arq = pastaAnoMes_('Anexos', TIPOS_ANEXO_[tipo]).createFile(Utilities.newBlob(Utilities.base64Decode(base64), mime, nomeArq));
+  const reg = { id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 1000), proc: proc, tipo: tipo, nome: nomeArq, mime: mime, arquivoId: arq.getId(), mini: String(mini || '').length > 40000 ? '' : String(mini || ''), criado: agora_(), por: usuarioAtual_().nome };
+  gravar_('Anexos', [reg], []);
+  return reg;
+}
+/** Miniaturas dos anexos de um processo: { idDoAnexo: dataURL }. */
+function anexoMinis(proc) {
+  usuarioAtual_();
+  const r = {};
+  lerTabela_('Anexos').forEach(function (a) { if (a.proc === proc && a.mini) r[a.id] = a.mini; });
+  return r;
+}
+/** Conteúdo do anexo, para abrir na página (o arquivo no Drive não precisa ser compartilhado). */
+function anexoLer(id) {
+  usuarioAtual_();
+  const r = lerTabela_('Anexos').filter(function (x) { return x.id === id; })[0];
+  if (!r) throw new Error('Anexo não encontrado.');
+  const blob = DriveApp.getFileById(r.arquivoId).getBlob();
+  return { nome: r.nome, mime: r.mime, base64: Utilities.base64Encode(blob.getBytes()) };
+}
+function anexoExcluir(id) {
+  exigirEscrita_();
+  const r = lerTabela_('Anexos').filter(function (x) { return x.id === id; })[0];
+  if (!r) return true;
+  try { DriveApp.getFileById(r.arquivoId).setTrashed(true); } catch (e) { }
+  gravar_('Anexos', [], [id]);
+  return true;
 }

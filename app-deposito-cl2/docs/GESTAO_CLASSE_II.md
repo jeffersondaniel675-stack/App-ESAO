@@ -89,6 +89,7 @@ As pendências das instalações (docas, incêndio, área de controlados, câmer
 | Ordens, guias e termos | SPED e o sistema que emite cada documento |
 | Quem faz a próxima etapa, prazos, agenda da doca, pendências das instalações, relatório ao COL | Aplicativo de gestão da Classe II |
 | Lançamentos que faltam fazer no SISCOFIS e no SIGELOG, com a ficha para transcrever | Aplicativo de gestão (o lançamento em si é feito no sistema) |
+| Cópia de consulta da carga patrimonial (importada da Relação de Material Carga do SISCOFIS, em PDF ou Excel) e fotos e especificação técnica do material recebido | Aplicativo de gestão (o registro oficial continua no SISCOFIS) |
 
 **Ficha de lançamento.** Quando a próxima etapa é lançar num sistema, o aplicativo monta a ficha com:
 
