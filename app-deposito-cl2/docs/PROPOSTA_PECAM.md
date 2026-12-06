@@ -82,7 +82,7 @@ A proposta separa o que dá para fazer **já, com pouco recurso** do que precisa
   - gaiola ou sala fechada dentro do depósito, com chave sob responsabilidade do encarregado;
   - registro de quem entra;
   - câmera cobrindo o acesso;
-  - controle **por número de série**, já disponível no sistema: cada lote guarda os números, a saída parcial exige marcar quais saem e o painel avisa o controlado sem número registrado;
+  - controle **por número de série** no Sistema de Controle Físico / SIGELOG (o aplicativo de gestão não repete esse cadastro);
   - validade acompanhada pelo certificado;
   - filme preto (código de cores) em todo palete desse material.
 
@@ -123,14 +123,13 @@ A proposta separa o que dá para fazer **já, com pouco recurso** do que precisa
 - Palete afastado da parede e do piso, para evitar condensação e umidade. Proteja do sol direto.
 - Ventilação cruzada.
 - Controle de pragas (traças, roedores) por empresa. Não use naftalina.
-- PEPS: o mais antigo sai primeiro (RAE, art. 75). O sistema já sugere a separação nessa ordem.
+- PEPS: o mais antigo sai primeiro (RAE, art. 75).
 
 ### 3.7 Endereçamento
 
-- **Código simples:** rua, estante, nível e posição (ex.: `R01-E02-N1`). Placa em cada posição e o endereço gravado em cada lote do sistema.
-- **Placa do lote:** o sistema imprime uma placa por lote com a faixa da cor do filme, a situação, a quantidade e o documento.
+- **Código simples:** rua, estante, nível e posição (ex.: `R01-E02-N1`), com placa em cada posição.
 
-Com endereço, cor e placa, qualquer pessoa acha e entende a carga sem WMS.
+Com endereço e cor do filme, qualquer pessoa acha e entende a carga sem WMS.
 
 ### 3.8 Docas
 
@@ -143,7 +142,7 @@ Com endereço, cor e placa, qualquer pessoa acha e entende a carga sem WMS.
   - recebimentos e expedições por dia e por mês, separando o pico da incorporação (outubro a março) do contraturno;
   - tipos de veículo;
   - tempo médio de descarga.
-- **Agendamento:** como os recebimentos são agendados, a **capacidade de recebimento por dia** (Configurações do sistema) evita juntar mais entregas que a doca aguenta. A agenda e o painel avisam quando passa.
+- **Agendamento:** como os recebimentos são agendados, a **capacidade de recebimento por dia** (Configurações do aplicativo de gestão) evita juntar mais entregas que a doca aguenta. A agenda e o início avisam quando passa.
 - **Cobertura:** o manual do B Sup pede instalação fixa protegida do tempo, com grandes áreas de recebimento, romaneio e manobra para a Classe II (5.4.2.2). Doca coberta, com área de conferência ao lado, atende isso.
 
 ### 3.9 WMS
@@ -153,25 +152,15 @@ O WMS contratado voltou ao projeto. Pontos a pesar antes de reincorporar:
 - **Volume:** o volume de entrada e saída do depósito não exige WMS. O ganho de um WMS aparece com muitos SKUs e muitas movimentações diárias por endereço.
 - **Sobreposição com o SIGELOG:** o SIGELOG substituiu o SIMATEX, e um TCC da EsAO aponta que o módulo de controle físico do SIGELOG cobre lacunas do SISCOFIS. Um WMS à parte seria um terceiro cadastro do mesmo estoque.
 - **O que já está coberto:**
-  - endereçamento;
-  - situação por cor;
-  - PEPS;
-  - números de série;
-  - inventário com acurácia;
-  - fluxo dos 5 processos com prazos.
-
-  Este sistema roda numa planilha Google, sem custo de licença.
+  - saldo, lotes e números de série: Sistema de Controle Físico / SIGELOG;
+  - endereçamento e situação por cor do filme: placas e código de cores no próprio depósito;
+  - fluxo dos 5 processos, prazos e relatório ao COL: aplicativo de gestão da Classe II, numa planilha Google, sem custo de licença e sem repetir o controle físico.
 - **Proposta:** pedir ao contrato um quadro "o que o WMS faz que SIGELOG + controle local não fazem" e o custo total (licença, manutenção, equipamento, treinamento). Decida com esse quadro.
 
 ## 4. Controle e inventário
 
-- **Inventário no sistema:**
-  - abre com a foto do estoque;
-  - imprime a folha de contagem (às cegas, se quiser);
-  - recebe o contado;
-  - mostra divergências, faltas, sobras e acurácia;
-  - ajusta o estoque com justificativa e registro.
-- **Passagem de função:** o mesmo inventário serve de termo, com o prazo de 20 dias úteis (RAE, arts. 130 e 131).
+- **Inventário:** contagem feita contra o Sistema de Controle Físico, de preferência às cegas (a folha sem a quantidade do sistema), com divergências apuradas antes de ajustar. O aplicativo de gestão só lembra o prazo, cadastrado como pendência com responsável.
+- **Passagem de função:** prazo de 20 dias úteis (RAE, arts. 130 e 131).
 - **Inventário rotativo pela curva ABC:** sugestão, não norma.
   - A e preto: todo mês;
   - B: a cada 3 meses;

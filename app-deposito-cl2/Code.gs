@@ -1,12 +1,14 @@
 /**
- * Controle do Depósito de Classe II – servidor (Google Apps Script + Google Planilhas).
+ * Gestão da Classe II – servidor (Google Apps Script + Google Planilhas).
  *
  * A planilha é o banco de dados: uma aba por tabela, com cabeçalho na linha 1.
  * O sistema roda na conta de quem implanta ("Executar como: Eu"). Quem usa entra
  * com o e-mail cadastrado e um código de 6 números enviado por e-mail.
  *
- * As regras do depósito (código de cores, etapas dos 5 processos, PEPS, prazos)
- * ficam na página (Index.html). Aqui só se lê, grava e confere permissão e versão.
+ * Ferramenta de gestão: acompanha as etapas dos 5 processos, os prazos, a agenda da doca,
+ * as pendências do PECAM e o relatório para o COL. Não repete o controle físico (saldos,
+ * lotes, números de série), que fica no Sistema de Controle Físico / SIGELOG.
+ * As regras ficam na página (Index.html). Aqui só se lê, grava e confere permissão e versão.
  */
 
 // ---------------------------------------------------------------- tabelas
@@ -14,28 +16,17 @@ const TABELAS_ = {
   Config: ['chave', 'valor'],
   Usuarios: ['id', 'email', 'nome', 'perfil', 'ativo', 'v'],
   Sessoes: ['token', 'email', 'criada', 'expira', 'aparelho'],
-  Depositos: ['id', 'nome', 'descricao', 'contas', 'ordem', 'v'],
-  Itens: ['id', 'nome', 'nee', 'conta', 'unidade', 'tipo', 'deposito', 'controlado', 'altoValor', 'nivelMin', 'nivelOper', 'valorUnit', 'obs', 'v'],
-  Lotes: ['id', 'item', 'qtd', 'estado', 'deposito', 'endereco', 'entrada', 'proc', 'doc', 'classe', 'obs', 'atualizado', 'series', 'v'],
-  Movimentos: ['id', 'd', 'tipo', 'lote', 'item', 'qtd', 'de', 'para', 'proc', 'por', 'obs'],
-  Processos: ['id', 'tipo', 'numero', 'diex', 'om', 'data', 'prazoTRD', 'responsavel', 'situacao', 'ramos', 'feitas', 'docs', 'itens', 'obs', 'criado', 'atualizado', 'v'],
-  Inventarios: ['id', 'nome', 'tipo', 'depositos', 'filtro', 'data', 'responsavel', 'situacao', 'linhas', 'resultado', 'obs', 'criado', 'concluido', 'v'],
+  Processos: ['id', 'tipo', 'numero', 'diex', 'om', 'data', 'prazoTRD', 'responsavel', 'situacao', 'ramos', 'feitas', 'docs', 'material', 'obs', 'criado', 'atualizado', 'v'],
   Pendencias: ['id', 'frente', 'titulo', 'local', 'responsavel', 'prazo', 'situacao', 'prioridade', 'custo', 'obs', 'atualizado', 'v']
 };
 // colunas guardadas como JSON (listas e objetos)
-const JSON_ = { Processos: ['ramos', 'feitas', 'docs', 'itens'], Lotes: ['series'], Inventarios: ['linhas', 'resultado'] };
+const JSON_ = { Processos: ['ramos', 'feitas', 'docs'] };
 // tabelas que só o administrador altera
-const SO_ADMIN_ = ['Config', 'Usuarios', 'Depositos'];
+const SO_ADMIN_ = ['Config', 'Usuarios'];
 // tabelas que a página pode gravar
-const GRAVAVEIS_ = ['Config', 'Usuarios', 'Depositos', 'Itens', 'Lotes', 'Movimentos', 'Processos', 'Inventarios', 'Pendencias'];
+const GRAVAVEIS_ = ['Config', 'Usuarios', 'Processos', 'Pendencias'];
 const PERFIS_ = ['admin', 'chefia', 'carteira', 'deposito', 'consulta'];
 
-const DEPOSITOS_INICIAIS_ = [
-  { id: 'd1', nome: 'Depósito 1 – Fardamento', descricao: 'Armazém principal', contas: '', ordem: 1 },
-  { id: 'd2', nome: 'Depósito 2 – Equipamento', descricao: '', contas: '', ordem: 2 },
-  { id: 'd3', nome: 'Depósito 3 – Cama e banho / recebimento (TRP)', descricao: 'Material em TRP fica aqui até o TRD', contas: '', ordem: 3 },
-  { id: 'exp', nome: 'Expedição', descricao: 'Material separado aguardando entrega', contas: '', ordem: 9 }
-];
 const CONFIG_INICIAL_ = { nome: 'Depósito de Classe II', om: '11º Depósito de Suprimento', diasAlertaTRP: '30', diasAlertaSeparado: '15', feriados: '', turnoInicio: '10', turnoFim: '3', capRecebDia: '2' };
 
 // frentes que faltam para concluir o PECAM (contadas pelo ex-chefe da Cl II); confirmar e ajustar na aba Instalações
@@ -44,12 +35,12 @@ const PENDENCIAS_INICIAIS_ = [
   ['Docas', 'Definir área de recebimento e conferência coberta junto à doca (área média de viatura × recebimentos no pico)', 'alta'],
   ['Combate a incêndio', 'Classificar a carga de incêndio dos depósitos (NT 02 CBMDF) e levantar as medidas exigidas (NT 01 CBMDF)', 'alta'],
   ['Combate a incêndio', 'Projeto e aprovação no CBMDF; enquanto isso, extintores, sinalização, iluminação de emergência e brigada', 'alta'],
-  ['Material controlado', 'Concluir a área de material controlado (gaiola com chave, controle de acesso, registro por nº de série)', 'alta'],
+  ['Material controlado', 'Concluir a área de material controlado (gaiola com chave e controle de acesso)', 'alta'],
   ['Monitoramento e segurança', 'Levantar câmeras, gravador e rede do armazém principal; planejar extensão aos outros depósitos e ao perímetro do D Sup', 'media'],
   ['Pombos', 'Fechar vãos de telhado e beirais com tela; espículas nos pousos; retirar ninhos; limpeza com EPI (máscara PFF2 e luvas)', 'alta'],
   ['Equipamentos de unitização', 'Inventariar unitizadora, balança de piso e arqueadora; limpar, revisar, pôr em carga e treinar operadores', 'media'],
   ['Armazenagem do têxtil', 'Paletes afastados da parede, umidade abaixo de 60% (medir com termo-higrômetro), ventilação e controle de pragas', 'media'],
-  ['Endereçamento', 'Endereçar ruas, estantes e posições e registrar o endereço de cada lote no sistema', 'media'],
+  ['Endereçamento', 'Endereçar ruas, estantes e posições com placas em cada posição', 'media'],
   ['WMS', 'Decidir sobre o WMS contratado: comparar com o controle físico do SIGELOG e com o volume real antes de reincorporar', 'media']
 ];
 
@@ -70,10 +61,10 @@ function doGet() {
 }
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Depósito Cl II').addItem('Configurar / atualizar planilha', 'setup').addToUi();
+  SpreadsheetApp.getUi().createMenu('Gestão Cl II').addItem('Configurar / atualizar planilha', 'setup').addToUi();
 }
 
-/** Cria as abas que faltam, os depósitos iniciais e o primeiro administrador (você). Rode uma vez pelo editor. */
+/** Cria as abas que faltam, as pendências iniciais do PECAM e o primeiro administrador (você). Rode uma vez pelo editor. */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   PropertiesService.getScriptProperties().setProperty('PLANILHA_ID', ss.getId());
@@ -91,7 +82,6 @@ function setup() {
   const cfg = configMap_();
   const novos = Object.keys(CONFIG_INICIAL_).filter(function (k) { return !(k in cfg); }).map(function (k) { return { chave: k, valor: CONFIG_INICIAL_[k] }; });
   if (novos.length) gravar_('Config', novos, []);
-  if (!lerTabela_('Depositos').length) gravar_('Depositos', DEPOSITOS_INICIAIS_.map(function (d) { d.v = 1; return d; }), []);
   if (!lerTabela_('Pendencias').length) gravar_('Pendencias', PENDENCIAS_INICIAIS_.map(function (x, i) {
     return { id: 'pd' + (i + 1), frente: x[0], titulo: x[1], local: '', responsavel: '', prazo: '', situacao: 'afazer', prioridade: x[2], custo: '', obs: '', atualizado: '', v: 1 };
   }), []);
@@ -135,7 +125,7 @@ function lerTabela_(nome) {
 
 /**
  * Grava registros (inclui ou substitui pela chave) e apaga os da lista.
- * Só acrescenta no fim quando todos são novos e nada é apagado (caso comum de Movimentos).
+ * Só acrescenta no fim quando todos são novos e nada é apagado (caso comum de registros novos).
  */
 function gravar_(nome, ups, rms) {
   const sh = aba_(nome), cab = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
@@ -146,7 +136,7 @@ function gravar_(nome, ups, rms) {
       if (x === undefined || x === null) return '';
       if (js.indexOf(c) >= 0) {
         const t = JSON.stringify(x);
-        if (t.length > 49000) throw new Error('Registro grande demais para uma célula da planilha (' + nome + '.' + c + '). Divida em partes menores (por exemplo, um inventário por depósito).');
+        if (t.length > 49000) throw new Error('Registro grande demais para uma célula da planilha (' + nome + '.' + c + '). Divida em partes menores.');
         return t;
       }
       if (typeof x === 'string' && /^[=+@]/.test(x)) return "'" + x; // não deixa texto virar fórmula
@@ -270,7 +260,7 @@ function usuarioAtual_() {
 function bootstrap() {
   const u = usuarioAtual_();
   const dados = {};
-  ['Depositos', 'Itens', 'Lotes', 'Processos', 'Movimentos', 'Inventarios', 'Pendencias'].forEach(function (t) { dados[t] = lerTabela_(t); });
+  ['Processos', 'Pendencias'].forEach(function (t) { dados[t] = lerTabela_(t); });
   dados.Config = lerTabela_('Config');
   dados.Usuarios = lerTabela_('Usuarios').map(function (x) {
     return u.perfil === 'admin' ? x : { id: x.id, nome: x.nome, perfil: x.perfil, ativo: x.ativo, v: x.v };
@@ -291,11 +281,10 @@ function salvar(mud) {
   tabelas.forEach(function (t) {
     if (GRAVAVEIS_.indexOf(t) < 0) throw new Error('Tabela não pode ser gravada: ' + t);
     if (SO_ADMIN_.indexOf(t) >= 0 && u.perfil !== 'admin') throw new Error('Só o administrador altera ' + t + '.');
-    if (t === 'Movimentos' && (mud[t].rm || []).length) throw new Error('Movimentos não são apagados.');
     // confere o tamanho das colunas JSON antes de gravar qualquer tabela (uma célula aceita até 50 mil caracteres)
     (JSON_[t] || []).forEach(function (c) {
       (mud[t].up || []).forEach(function (r) {
-        if (r[c] != null && JSON.stringify(r[c]).length > 49000) throw new Error('Registro grande demais para uma célula da planilha (' + t + '.' + c + '). Divida em partes menores (por exemplo, um inventário por depósito).');
+        if (r[c] != null && JSON.stringify(r[c]).length > 49000) throw new Error('Registro grande demais para uma célula da planilha (' + t + '.' + c + '). Divida em partes menores.');
       });
     });
   });
@@ -321,7 +310,6 @@ function salvar(mud) {
       (mud[t].rm || []).forEach(function (id) { if (!(String(id) in atuais)) throw new Error('CONFLITO'); });
     });
     const quando = agora_();
-    if (mud.Movimentos) (mud.Movimentos.up || []).forEach(function (m) { m.por = u.nome + ' <' + u.email + '>'; m.d = m.d || quando; });
     tabelas.forEach(function (t) { gravar_(t, mud[t].up || [], mud[t].rm || []); });
     return { ok: true, versoes: versoes, quando: quando };
   } finally {

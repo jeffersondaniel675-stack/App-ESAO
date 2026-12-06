@@ -20,7 +20,7 @@ As atividades de suprimento são levantar necessidades, obter, receber, armazena
 1. **Toda movimentação nasce de um documento.** São quatro: contrato ou nota de empenho, ODF, ODT ou ODR. Sem ordem não há processo, e sem processo o material não se move. A exceção é o ajuste de inventário, que sempre leva justificativa.
 2. **A cor do filme diz o que se pode fazer com a carga.** Quem passa pelo corredor sabe na hora se aquele palete pode sair.
 3. **Uma etapa de cada vez, com dono e prazo.** Cada processo segue os diagramas da seção, separados em três raias: Chefia, Carteira e Depósito.
-4. **O físico tem que bater com o sistema.** Para isso, cada lote tem endereço, os controlados têm número de série e o inventário é periódico.
+4. **Lançar uma vez só.** Quantidade, lote, número de série e valor ficam no Sistema de Controle Físico, no SIGELOG e no SIAFI. O aplicativo de gestão não repete nada disso: acompanha só quem faz cada etapa, até quando, e mostra à chefia e ao COL como os processos andam.
 
 ## 3. Os cinco processos
 
@@ -49,15 +49,17 @@ O aplicativo mostra esses prazos em cada etapa e avisa quando vencem.
 | Amarelo | Em transferência (GT) | Só seguir para o OP de destino |
 | Vermelho | Rejeitado (TRM) | Aguardar a retirada pela empresa |
 | Azul (sugestão) | Recolhido, aguarda destino | Classificar (1ª a 4ª classe) e dar destino |
-| Preto | Controlado ou alto valor (marca do item) | Cuidado redobrado e número de série |
+| Preto | Controlado ou alto valor | Cuidado redobrado e controle por número de série no controle físico |
 
-Só sai o que está **verde**, sempre sugerindo o lote há mais tempo em depósito (RAE, art. 75).
+Só sai o que está **verde**, sempre o que está há mais tempo em depósito (RAE, art. 75).
+
+No aplicativo, o início mostra quantos processos abertos têm carga em cada cor (transparente, verde separado, amarelo, vermelho e azul) e há quantos dias, tirado das etapas já feitas. Nada de quantidade é digitado.
 
 O azul do recolhido é uma proposta, porque o código original não tinha cor para o material que volta da tropa. O recolhido de 1ª e 2ª classe pode ser redistribuído (RAE, art. 87).
 
 ## 5. Níveis de suprimento
 
-Cada item do catálogo tem dois níveis (RAE, art. 55):
+Cada item tem dois níveis (RAE, art. 55), mantidos no controle físico:
 
 - **nível mínimo**;
 - **nível operacional**.
@@ -71,19 +73,23 @@ Revise os níveis depois de cada incorporação, olhando o que de fato saiu. Ní
 - Palete afastado da parede e do piso, com corredor para inspeção.
 - Umidade abaixo de 60% e ventilação. Um termo-higrômetro barato já mostra o problema.
 - Contra pombos e traças: tela nos vãos, limpeza com EPI (máscara PFF2 e luvas) e inspeção periódica.
-- Endereço em cada posição (rua, estante, nível), lançado no lote, para achar o material sem depender de quem guardou.
+- Endereço em cada posição (rua, estante, nível), com placa, para achar o material sem depender de quem guardou.
 - Unitizar em volumes que a viatura e quem recebe consigam movimentar (EB70-MC-10.359, 1.3.18), anotando peso e cubagem.
 
 As pendências das instalações (docas, incêndio, área de controlados, câmeras, pombos, WMS) estão em [PROPOSTA_PECAM.md](PROPOSTA_PECAM.md) e na tela **Instalações (PECAM)**.
 
 ## 7. Controle e inventário
 
-**Inventário.** Inventariar faz parte do receber (EB70-MC-10.359, 2.2.2). É obrigatório na passagem de função: o encarregado de depósito tem até 20 dias úteis para a passagem do material (RAE, art. 131). No aplicativo:
+**Onde fica cada controle.**
 
-1. Escolha os depósitos. O sistema tira uma foto do estoque.
-2. Imprima a folha e **conte às cegas**: a folha não traz a quantidade do sistema.
-3. Digite o contado e inclua as sobras.
-4. Conclua. As divergências aparecem e, com justificativa, o estoque é ajustado. Cada ajuste fica no histórico.
+| O quê | Onde |
+|---|---|
+| Saldo, lotes, entradas e saídas, número de série | Sistema de Controle Físico / SIGELOG |
+| Valor patrimonial | SIAFI |
+| Ordens, guias e termos | SPED e o sistema que emite cada documento |
+| Quem faz a próxima etapa, prazos, agenda da doca, pendências das instalações, relatório ao COL | Aplicativo de gestão da Classe II |
+
+**Inventário.** Inventariar faz parte do receber (EB70-MC-10.359, 2.2.2). É obrigatório na passagem de função: o encarregado de depósito tem até 20 dias úteis para a passagem do material (RAE, art. 131). A contagem é feita contra o controle físico, de preferência **às cegas** (a folha sem a quantidade do sistema). Para não esquecer o prazo, cadastre o inventário como pendência no aplicativo, com responsável e data.
 
 **Curva ABC.** Poucos itens concentram a maior parte do valor:
 
@@ -91,11 +97,9 @@ As pendências das instalações (docas, incêndio, área de controlados, câmer
 - **B**: os próximos 15%;
 - **C**: o resto.
 
-Rotina sugerida: A todo mês, B a cada trimestre e C uma vez por ano, além do inventário geral. A curva depende do valor unitário preenchido no catálogo.
+Rotina sugerida: A todo mês, B a cada trimestre e C uma vez por ano, além do inventário geral.
 
-**Número de série.** Cada unidade de material controlado tem o número lançado no lote. Ao separar, entregar ou mudar de lugar, o sistema pergunta quais números saíram. A busca pelo número mostra onde a peça está.
-
-**Acurácia** é a proporção de lotes sem divergência entre os lotes contados. A meta usual é 95% ou mais. Abaixo disso, procure a causa antes de só ajustar. As causas mais comuns são entrega sem baixa, endereço errado e contagem apressada.
+**Acurácia** é a proporção de itens sem divergência entre os itens contados. A meta usual é 95% ou mais. Abaixo disso, procure a causa antes de só ajustar. As causas mais comuns são entrega sem baixa, endereço errado e contagem apressada.
 
 ## 8. O ano do depósito
 
@@ -105,22 +109,21 @@ Rotina sugerida: A todo mês, B a cada trimestre e C uma vez por ano, além do i
 | Contraturno (abr–set) | Recolhimento, combinado com a Região | Área de recolhimento livre, classificação e destino rápidos, inventário geral |
 | O ano todo | Recebimentos dos contratos | Agendar sem passar da capacidade diária da doca, acompanhar o prazo do TRD |
 
-## 9. Indicadores para a reunião da seção
+## 9. Indicadores para a reunião da seção e para o COL
 
-O aplicativo calcula na hora os cinco primeiros indicadores (Gestão da Classe II → Calendário e indicadores):
+O aplicativo calcula tudo a partir das etapas já marcadas, sem nada digitado a mais (tela **Relatório para o COL**, com período de 30 dias a 12 meses):
 
-- itens abaixo do nível mínimo;
+- processos abertos, iniciados e concluídos, por tipo;
+- tempo médio de cada processo, da abertura à última etapa;
 - etapas com prazo vencido;
-- dias médios dos lotes em TRP;
-- acurácia do último inventário;
-- controlados com todos os números de série lançados.
+- TREM da chegada emitido em até 8 dias úteis;
+- TRD dentro do prazo do contrato;
+- entregas às OM e saídas de transferência na data marcada;
+- carga parada por cor do filme e há quantos dias;
+- TREM do destino pendente, rejeições (TRM) e recolhimentos recusados por documentação;
+- andamento das pendências do PECAM.
 
-Os outros quatro ainda são acompanhados à parte:
-
-- tempo do TRP ao TRD;
-- TREM emitido dentro dos 8 dias úteis;
-- ODF atendidas por completo na primeira entrega;
-- itens parados há mais de um ano, que são candidatos a remanejamento.
+O relatório pode ser copiado como texto para o DIEx ou impresso em PDF. Quem acompanha pelo COL pode ter o perfil **consulta** e ver tudo ao vivo, sem alterar.
 
 ## 10. Quem faz o quê
 
@@ -138,9 +141,9 @@ Os outros quatro ainda são acompanhados à parte:
   - Aplica o filme da cor certa.
   - Separa o mais antigo primeiro.
   - Unitiza e entrega.
-  - Mantém endereço e número de série em dia.
+  - Mantém o endereço das posições em dia.
 
-O aplicativo é o controle do dia a dia da seção. O registro oficial continua no SIGELOG, e as etapas "lançar no sistema" lembram em que momento ele entra.
+O aplicativo acompanha o dia a dia da seção. O registro oficial continua no Sistema de Controle Físico, no SIGELOG e no SIAFI; as etapas "lançar no sistema" só lembram em que momento eles entram.
 
 ## Base normativa
 
