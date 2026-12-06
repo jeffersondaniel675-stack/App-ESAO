@@ -4,11 +4,23 @@ Sistema para o depósito de Classe II acompanhar os **5 processos** (recebimento
 
 Roda dentro da conta Google de quem instala, com uma planilha como banco de dados. Abre no computador e no celular. Não precisa de servidor nem de mensalidade.
 
+## Como é a tela
+
+Segue o padrão visual do Sistema da 1ª Cia (Design System do gov.br): fonte Raleway, cabeçalho com o distintivo do 11º D Sup, "Exército Brasileiro / 11º Depósito de Suprimento / Depósito de Classe II", busca "O que você procura?", menu lateral por áreas, caminho de navegação e tema claro ou escuro.
+
+O fluxo foi pensado para quem não conhece o sistema:
+
+- **Novo processo** pergunta primeiro *o que aconteceu* ("Chegou material comprado", "Entregar material a uma OM", "Mandar material para outro OP", "Vai chegar material de outro OP", "Recolher material de uma OM"). O formulário pede só o número da ordem e a OM, com os nomes certos para cada caso (Nº da ODF, OM que vai receber...). DIEx, responsável e observações ficam em "Mais dados (opcional)".
+- **A tela do processo** mostra em destaque **o que fazer agora**, quem faz, o prazo e um botão só. Abaixo, a barra de etapas e a lista completa.
+- **Minhas tarefas** junta a próxima etapa de todos os processos da raia de quem entrou (Chefia, Carteira ou Depósito), o prazo mais curto primeiro, com o botão para fazer ali mesmo.
+- **A busca** acha processo, item, endereço, documento ou **número de série**.
+- **Gestão da Classe II** é um guia de leitura rápida para quem chega à seção: princípios, os 5 processos e seus documentos, cores e níveis, inventário e curva ABC, calendário do ano, indicadores calculados na hora, quem faz o quê e a base normativa. O texto completo está em [`docs/GESTAO_CLASSE_II.md`](docs/GESTAO_CLASSE_II.md).
+
 ## O que o sistema faz
 
 | Tela | Funções |
 |---|---|
-| **Painel** | Quantidade por cor de filme (transparente, verde, amarelo, vermelho, azul e preto); o que precisa de atenção (prazos vencidos ou próximos, carga aguardando TRD há mais de 30 dias, rejeitado ainda no depósito, separado parado na expedição, recolhido sem destino, item abaixo do nível mínimo); agenda dos próximos 14 dias; processos abertos e **com quem está a próxima etapa** (Chefia, Carteira ou Depósito); andamento do turno de distribuição (out–mar) ou do contraturno de recolhimento (abr–set). |
+| **Início** | Botões para começar cada processo; o que fazer agora na sua raia; quantidade por cor de filme (transparente, verde, amarelo, vermelho, azul e preto); o que precisa de atenção (prazos vencidos ou próximos, carga aguardando TRD há mais de 30 dias, rejeitado ainda no depósito, separado parado na expedição, recolhido sem destino, item abaixo do nível mínimo); agenda dos próximos 14 dias; processos abertos e **com quem está a próxima etapa** (Chefia, Carteira ou Depósito); andamento do turno de distribuição (out–mar) ou do contraturno de recolhimento (abr–set). |
 | **Processos** | Cada ODF, ODT, ODR ou contrato vira um processo com as etapas tiradas dos diagramas BPMN, raia por raia. Caminhos de decisão (TRD, amostra, TRM; TREM com ou sem alteração; documentos do material descarregado e controlado). Prazos contados sozinhos: TREM em 30 dias, TREM da chegada em 8 dias úteis (RAE, art. 58), data limite do PGT, prazo do TRD do contrato, data agendada. As etapas que mexem no estoque abrem a movimentação certa (dar entrada em TRP, marcar como rejeitado, liberar e armazenar, separar, baixar o entregue). Ficha do processo para imprimir e pôr na pasta física. |
 | **Estoque** | Saldo por item e por situação, lotes com depósito, **endereço na prateleira**, data de entrada, documento e processo de origem. Histórico de cada movimento (quem, quando, de onde para onde, por quê). Correções com justificativa obrigatória: mudar de lugar, mudar a situação, ajuste de inventário, baixa. **Placa do lote** para imprimir e prender no palete, com a faixa da cor do filme. Entrada manual para o saldo inicial. **Números de série** do material controlado guardados no lote: numa saída parcial, quem movimenta marca quais números saem, e o histórico registra cada um. |
 | **Inventário** | Abre com a foto do estoque dos depósitos escolhidos (todos os itens, só o preto ou pela curva ABC). Imprime a folha de contagem, com opção às cegas e a lista de números de série para marcar. Recebe o contado aos poucos, inclui o que foi achado fora da lista e, na conclusão, mostra divergências, faltas, sobras (em quantidade e em reais) e a acurácia. Ajusta o estoque com justificativa, ou só registra para ajustar depois da apuração. O tipo **passagem de função** conta o prazo de 20 dias úteis (RAE, art. 131) e imprime o termo com as assinaturas de quem passa e de quem recebe. |
@@ -16,7 +28,8 @@ Roda dentro da conta Google de quem instala, com uma planilha como banco de dado
 | **Instalações** | As frentes que faltam para concluir o **PECAM** (docas, combate a incêndio, área de controlado, monitoramento, pombos, equipamentos de unitização, armazenagem do têxtil, endereçamento, decisão sobre o WMS), cada uma com pendências, responsável, prazo, situação e custo, e o resumo do que a pesquisa encontrou. A proposta completa, com as fontes, está em [`docs/PROPOSTA_PECAM.md`](docs/PROPOSTA_PECAM.md). |
 | **Catálogo** | Itens com NEE, conta contábil, unidade, tipo, depósito padrão, controlado ou alto valor (filme preto) e níveis mínimo e operacional (máximo = mínimo + operacional, RAE art. 55). Importação colando da planilha. |
 | **Configurações** | Nome, depósitos e suas contas contábeis, depósito de recebimento e expedição, alertas, meses do turno, feriados (para os dias úteis), usuários e perfis, cópia do estoque para colar no Excel. |
-| **Normas e cores** | O código de cores e o resumo dos artigos do RAE e do manual do B Sup usados no sistema. |
+| **Minhas tarefas** | A próxima etapa de cada processo aberto, filtrada pela raia, com o prazo e o botão para concluir. |
+| **Gestão da Classe II** | Guia da seção com o código de cores, os indicadores e o resumo dos artigos do RAE e do manual do B Sup usados no sistema. |
 
 ### Regras que o sistema garante
 

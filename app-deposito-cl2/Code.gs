@@ -36,7 +36,7 @@ const DEPOSITOS_INICIAIS_ = [
   { id: 'd3', nome: 'Depósito 3 – Cama e banho / recebimento (TRP)', descricao: 'Material em TRP fica aqui até o TRD', contas: '', ordem: 3 },
   { id: 'exp', nome: 'Expedição', descricao: 'Material separado aguardando entrega', contas: '', ordem: 9 }
 ];
-const CONFIG_INICIAL_ = { nome: 'Depósito de Classe II', om: '', diasAlertaTRP: '30', diasAlertaSeparado: '15', feriados: '', turnoInicio: '10', turnoFim: '3', capRecebDia: '2' };
+const CONFIG_INICIAL_ = { nome: 'Depósito de Classe II', om: '11º Depósito de Suprimento', diasAlertaTRP: '30', diasAlertaSeparado: '15', feriados: '', turnoInicio: '10', turnoFim: '3', capRecebDia: '2' };
 
 // frentes que faltam para concluir o PECAM (contadas pelo ex-chefe da Cl II); confirmar e ajustar na aba Instalações
 const PENDENCIAS_INICIAIS_ = [
@@ -54,10 +54,14 @@ const PENDENCIAS_INICIAIS_ = [
 ];
 
 // ---------------------------------------------------------------- página
+// distintivo do 11º D Sup no ícone da aba (o mesmo do Sistema da 1ª Cia)
+const ICONE_PADRAO_ = 'https://raw.githubusercontent.com/jeffersondaniel675-stack/App-ESAO/refs/heads/claude/intendencia-project-structure-6k8o25/app-companhia/icone-192.png';
 function doGet() {
-  var titulo = 'Depósito Classe II';
+  var titulo = 'Gestão da Classe II';
   try { const c = configMap_(); if (c.nome) titulo = c.nome; } catch (e) { }
-  return HtmlService.createHtmlOutputFromFile('Index')
+  var saida = HtmlService.createHtmlOutputFromFile('Index');
+  try { saida.setFaviconUrl(ICONE_PADRAO_); } catch (e) { }
+  return saida
     .setTitle(titulo)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .addMetaTag('mobile-web-app-capable', 'yes')

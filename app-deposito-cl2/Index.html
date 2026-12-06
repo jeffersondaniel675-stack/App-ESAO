@@ -2,108 +2,238 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Depósito Classe II</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gestão da Classe II</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap">
 <style>
-/* VOICE: ferramenta de trabalho do depósito, direta, sem enfeite.
-   IDEA: a placa presa no palete, com a faixa da cor do filme stretch.
-   PICTURE: a fileira de filmes (transparente, verde, amarelo, vermelho, preto) no painel.
-   COLOUR and TYPE: verde-oliva de fundo do cabeçalho, as cores dos filmes como única cor forte; Barlow e Barlow Condensed (letra de placa).
-   LAYOUT: barra de abas no alto, conteúdo em cartões largos, tabelas que viram lista no celular. */
-:root{color-scheme:light dark;
---bg:light-dark(#f5f5f1,#14160f);--card:light-dark(#fff,#1d2017);--ink:light-dark(#1b1e15,#ecefe4);--mut:light-dark(#5f6656,#a3ab96);
---lin:light-dark(#dfe1d8,#34392b);--oli:#39452a;--oli2:#4c5b36;--acc:light-dark(#39452a,#b9c99a);
---vd:#2f8f3a;--am:#f2c200;--vm:#d0312d;--pt:#151515;--az:#2563c9;--hl:light-dark(#eef1e6,#262b1e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0}
-h1{font-size:22px}h2{font-size:26px;margin-bottom:12px}h3{font-size:19px;margin-bottom:8px}
-a{color:var(--acc)}
-button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{font-size:16px;padding:9px 10px;border:1px solid var(--lin);border-radius:6px;background:var(--card);width:100%}
-textarea{min-height:90px}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.bt{min-height:42px;padding:8px 16px;border-radius:6px;border:1px solid var(--lin);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap}
-.bt.pri{background:var(--oli);border-color:var(--oli);color:#fff}.bt.pri:hover{background:var(--oli2)}
-.bt.per{color:var(--vm);border-color:var(--vm)}.bt.sm{min-height:34px;padding:4px 10px;font-size:14px}
-.bt:disabled{opacity:.5;cursor:default}
-header{background:var(--oli);color:#fff;padding:10px max(3vw,14px) 0;position:sticky;top:0;z-index:5}
-.top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
-.top small{opacity:.8;font-size:13px}
-nav{display:flex;gap:2px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
-nav a{flex:none;color:#e9eedd;text-decoration:none;padding:9px 14px;border-radius:6px 6px 0 0;font-weight:600}
-nav a.on{background:var(--bg);color:var(--ink)}
-main{padding:20px max(3vw,14px) 60px;max-width:1280px;margin:0 auto}
-.demo{background:#fff4c2;color:#5a4700;padding:6px max(3vw,14px);font-size:14px}
-.card{background:var(--card);border:1px solid var(--lin);border-radius:10px;padding:16px;margin-bottom:16px}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.sp{flex:1}
-.mut{color:var(--mut)}.pq{font-size:14px}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--lin);vertical-align:top}
-th{font-size:13px;color:var(--mut);font-weight:600}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.clic{cursor:pointer}tr.clic:hover{background:var(--hl)}
-.scroll{overflow-x:auto}
-/* filmes */
-.filmes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.fil{border-radius:10px;padding:12px 12px 10px;cursor:pointer;border:1px solid var(--lin);background:var(--card);position:relative;overflow:hidden;text-align:left}
-.fil:before{content:"";position:absolute;inset:0 0 auto 0;height:10px}
-.fil b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;margin-top:8px}
-.fil span{font-size:14px}
-.f-tr:before{background:repeating-linear-gradient(135deg,#cfd3c7 0 6px,#f3f4ef 6px 12px)}
-.f-vd:before{background:var(--vd)}.f-am:before{background:var(--am)}.f-vm:before{background:var(--vm)}.f-pt:before{background:var(--pt)}.f-az:before{background:var(--az)}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 9px;border-radius:20px;border:1px solid var(--lin);white-space:nowrap}
-.chip i{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
-i.f-tr{background:repeating-linear-gradient(135deg,#bfc4b5 0 3px,#f3f4ef 3px 6px);border:1px solid #aab}
-i.f-vd{background:var(--vd)}i.f-am{background:var(--am)}i.f-vm{background:var(--vm)}i.f-pt{background:var(--pt)}i.f-az{background:var(--az)}
-.raia{font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;background:var(--hl);white-space:nowrap}
-.prazo{font-size:13px;font-weight:700;padding:1px 8px;border-radius:4px;white-space:nowrap}
-.p-ok{background:var(--hl)}.p-pe{background:#fde9a6;color:#5a4700}.p-ve{background:#f7c9c7;color:#7a1310}
-.bar{height:6px;border-radius:3px;background:var(--hl);overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--oli2)}
-.tipo{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;color:#fff;white-space:nowrap}
-.alerta{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--lin)}.alerta:last-child{border:0}
-.alerta .dot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
-.etapa{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--lin)}
-.etapa .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--lin);display:grid;place-items:center;font-weight:700;font-size:14px}
-.etapa.feita .ck{background:var(--vd);border-color:var(--vd);color:#fff}
-.etapa.prox{background:var(--hl);border-radius:8px;padding:12px 10px;margin:0 -10px}
-.etapa.prox .ck{border-color:var(--oli2)}
-.etapa .t{font-weight:600}.etapa.feita .t{font-weight:500}
-.ramo{margin-top:14px;font:700 15px "Barlow Condensed",sans-serif;color:var(--mut);text-transform:none}
-.sug{font-size:12px;font-weight:700;color:#7a5b00;background:#fff1b8;padding:1px 6px;border-radius:4px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tabs button{border:1px solid var(--lin);background:var(--card);border-radius:20px;padding:6px 14px;font-weight:600;cursor:pointer;min-height:38px}
-.tabs button.on{background:var(--oli);color:#fff;border-color:var(--oli)}
-.vazio{padding:24px;text-align:center;color:var(--mut)}
-.fld{display:grid;gap:4px;margin-bottom:10px}.fld label{font-size:14px;font-weight:600}
-.f2{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-/* modal */
-#mod{position:fixed;inset:0;background:rgba(10,12,6,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:20;overflow-y:auto}
-#mod.on{display:flex}
-#mod .cx{background:var(--card);border-radius:12px;max-width:760px;width:100%;padding:18px 18px 14px}
-#mod .rod{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--lin);padding-top:12px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:8px;z-index:30;display:none;max-width:90vw}
-#login{max-width:420px;margin:10vh auto;padding:0 16px}
-#print{display:none}
-.srsl{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:170px;overflow:auto;padding:6px 0}.srsl label{font-size:14px;display:flex;gap:5px;align-items:center}.srsl input{width:auto}
-.srs summary{cursor:pointer}
-@media print{body>*:not(#print){display:none!important}#print{display:block}.pg{page-break-after:always}}
-.placa{border:3px solid #000;border-radius:8px;overflow:hidden;font-family:Barlow,sans-serif;color:#000;background:#fff;margin:0 0 10mm}
-.placa .fx{padding:10px 16px;font:700 40px/1 "Barlow Condensed",sans-serif;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.placa .cp{padding:14px 16px;font-size:18px}.placa .it{font:700 34px/1.1 "Barlow Condensed",sans-serif;margin-bottom:8px}
-.placa .qt{font:700 56px/1 "Barlow Condensed",sans-serif}
-@media(max-width:600px){h2{font-size:23px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--lin)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.stack td.n{text-align:start}}
+/* Mesmo padrão visual do Sistema da 1ª Cia (Padrão Digital de Governo, gov.br DS): cabeçalho branco com faixa amarela,
+   distintivo do 11º D Sup, menu lateral, busca, cartões e botões arredondados em azul institucional.
+   As cores do filme stretch são as únicas cores fortes além do azul. */
+:root {
+  --azul: #1351b4; --azul-escuro: #0c326f; --marinho: #071d41; --azul-claro: #dbe8fb; --ouro: #ffcd07; --foco: #c2850c;
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f8f8f8; --cinza-5: #ededed; --border: #cccccc; --campo: #888888;
+  --text: #333333; --muted: #636363; --on-azul: #ffffff;
+  --menu-1: #f3f3f3; --menu-on: #071d41; --menu-on-fg: #ffffff; --menu-hover: #1351b4; --menu-fundo: rgba(0,0,0,.35);
+  --danger: #e52207; --warn: #8a6100; --ok: #168821; --info: #155bcb;
+  --shadow: 0 1px 6px rgba(51, 51, 51, .16);
+  --fonte: "Raleway", "Rawline", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --vd: #168821; --am: #f2c200; --vm: #e52207; --pt: #151515; --az: #1351b4; --tr: #c8ccd2;
+  /* aliases usados pelas telas */
+  --card: var(--surface); --ink: var(--text); --mut: var(--muted); --lin: var(--cinza-5); --hl: var(--azul-claro); --acc: var(--azul); --oli: var(--azul); --oli2: var(--azul-escuro);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --azul: #6ea8fe; --azul-escuro: #9ec5fe; --marinho: #f2f2f2; --azul-claro: #16233a; --foco: #ffcd07;
+    --bg: #000000; --surface: #0d0d0d; --surface-2: #161616; --cinza-5: #1f1f1f; --border: #2f2f2f; --campo: #5c5c5c;
+    --text: #ededed; --muted: #a6a6a6; --on-azul: #000000; --menu-1: #111111; --menu-on: #f2f2f2; --menu-on-fg: #000000; --menu-hover: #2f6fd6;
+    --danger: #ff7a66; --warn: #ffcd07; --ok: #4dc966; --info: #9ec5fe; --shadow: none; color-scheme: dark; --pt: #000; --tr: #6b7078;
+  }
+}
+:root[data-theme="dark"] {
+  --azul: #6ea8fe; --azul-escuro: #9ec5fe; --marinho: #f2f2f2; --azul-claro: #16233a; --foco: #ffcd07;
+  --bg: #000000; --surface: #0d0d0d; --surface-2: #161616; --cinza-5: #1f1f1f; --border: #2f2f2f; --campo: #5c5c5c;
+  --text: #ededed; --muted: #a6a6a6; --on-azul: #000000; --menu-1: #111111; --menu-on: #f2f2f2; --menu-on-fg: #000000; --menu-hover: #2f6fd6;
+  --danger: #ff7a66; --warn: #ffcd07; --ok: #4dc966; --info: #9ec5fe; --shadow: none; color-scheme: dark; --pt: #000; --tr: #6b7078;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font: 15px/1.5 var(--fonte); font-feature-settings: "lnum" 1; overflow-x: clip; }
+a { color: var(--azul); }
+button, input, select, textarea { font: inherit; color: inherit; font-feature-settings: "lnum" 1; }
+:focus-visible { outline: 3px dashed var(--foco); outline-offset: 2px; }
+svg.i { width: 20px; height: 20px; flex: none; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.demo { background: var(--ouro); color: #1b1b1b; text-align: center; font-size: 13.5px; font-weight: 700; padding: 5px 12px; }
+
+/* ---------- cabeçalho */
+header.hdr { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 2px solid var(--ouro); box-shadow: var(--shadow); }
+.hdr-top { display: flex; align-items: center; gap: 16px; padding-block: 12px 4px; }
+.marca { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--text); min-width: 0; }
+.sigla { font-weight: 800; font-size: 24px; letter-spacing: -.5px; color: var(--azul-escuro); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.sigla img.simb { height: 44px; width: auto; display: block; }
+.marca .sep { width: 1px; align-self: stretch; background: var(--border); min-height: 32px; }
+.org { font-size: 13px; line-height: 1.35; text-transform: uppercase; }
+.links { display: flex; gap: 20px; font-size: 14px; font-weight: 600; }
+.links a { text-decoration: none; white-space: nowrap; }
+.links a:hover { text-decoration: underline; }
+.vsep { width: 1px; align-self: stretch; background: var(--border); }
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px; border-radius: 100em; border: 1px solid var(--azul); background: var(--azul); color: var(--on-azul); font-weight: 600; font-size: 15px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.pill.out { background: var(--surface); color: var(--azul); }
+.pill:hover { filter: brightness(1.08); } .pill.out:hover { background: var(--azul-claro); filter: none; }
+.pill.ico { width: 34px; padding: 0; justify-content: center; }
+.pop-wrap { position: relative; }
+.pop { position: absolute; right: 0; top: calc(100% + 8px); background: var(--surface); border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.2); padding: 8px 0; min-width: 240px; z-index: 40; border: 1px solid var(--border); display: none; }
+.pop.on { display: block; }
+.pop button, .pop a { display: block; width: 100%; text-align: left; padding: 9px 16px; background: none; border: 0; cursor: pointer; color: var(--azul); font-weight: 500; text-decoration: none; }
+.pop button:hover, .pop a:hover { background: var(--azul-claro); }
+.pop .info { padding: 6px 16px 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px; font-size: 13px; color: var(--muted); }
+.pop .info b { display: block; color: var(--text); font-size: 15px; }
+.hdr-bot { display: flex; align-items: center; gap: 12px; padding-block: 8px 12px; }
+.hamb { width: 42px; height: 42px; border-radius: 50%; border: 0; background: none; color: var(--azul); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.hamb:hover { background: var(--azul-claro); }
+.sistema { font-size: 24px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.busca { display: flex; align-items: center; background: var(--cinza-5); border-radius: 6px; height: 46px; width: min(360px, 100%); padding: 0 6px 0 16px; }
+.busca input { border: 0; background: none; flex: 1; height: 100%; font-style: italic; padding: 0; outline: none; width: auto; }
+.busca:focus-within { outline: 3px dashed var(--foco); outline-offset: 2px; }
+.busca button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--azul); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+
+/* ---------- menu lateral */
+#menu { position: fixed; inset: 0; z-index: 50; display: none; }
+#menu.on { display: block; }
+#menu .fundo { position: absolute; inset: 0; background: var(--menu-fundo); }
+#menu nav { position: absolute; left: 0; top: 0; bottom: 0; width: min(320px, 88vw); background: var(--menu-1); overflow-y: auto; padding: 14px 0 24px; box-shadow: 4px 0 18px rgba(0,0,0,.2); display: flex; flex-direction: column; }
+#menu .topo { display: flex; align-items: center; justify-content: space-between; padding: 0 12px 10px 16px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+#menu .it { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: none; color: var(--text); padding: 9px 16px; font-size: 15.5px; cursor: pointer; text-decoration: none; }
+#menu .it:hover { background: var(--menu-hover); color: #fff; }
+#menu .it.on { background: var(--menu-on); color: var(--menu-on-fg); }
+#menu .it .n { margin-left: auto; font-size: 12.5px; font-weight: 700; background: var(--danger); color: #fff; border-radius: 100em; padding: 0 8px; }
+#menu .area { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 14px 16px 4px; border-top: 1px solid var(--border); margin-top: 6px; }
+#menu .rodape { margin-top: auto; border-top: 1px solid var(--border); padding: 16px 16px 0; color: var(--muted); font-size: 13px; }
+
+/* ---------- conteúdo */
+main { padding-block: 16px 64px; min-height: 60vh; }
+.crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+.crumb a { text-decoration: none; display: inline-flex; align-items: center; }
+.crumb a:hover { text-decoration: underline; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; }
+h2 { margin: 0 0 6px; font-size: 28px; font-weight: 600; text-wrap: balance; }
+h3 { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
+.sub { color: var(--muted); margin: 0 0 20px; max-width: 75ch; }
+.cond { font-weight: 700; }
+.bt { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 20px; border-radius: 100em; border: 1px solid var(--azul); background: var(--surface); color: var(--azul); font-weight: 600; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.bt:hover { background: var(--azul-claro); }
+.bt.pri { background: var(--azul); color: var(--on-azul); }
+.bt.pri:hover { background: var(--azul-escuro); border-color: var(--azul-escuro); }
+.bt.per { color: var(--danger); border-color: var(--danger); }
+.bt.sm { min-height: 32px; padding: 0 14px; font-size: 14px; }
+.bt.lg { min-height: 48px; padding: 0 26px; font-size: 16.5px; }
+.bt:disabled { opacity: .45; cursor: default; }
+input, select, textarea { min-height: 42px; padding: 0 12px; border: 1px solid var(--campo); border-radius: 6px; background: var(--surface); width: 100%; font-size: 16px; }
+textarea { min-height: 90px; padding: 8px 12px; resize: vertical; }
+input[type=checkbox], input[type=radio] { min-height: 0; width: 18px; height: 18px; accent-color: var(--azul); }
+.card { background: var(--surface); border-radius: 8px; padding: 16px 18px; box-shadow: var(--shadow); border: 1px solid var(--cinza-5); margin-bottom: 16px; }
+.card h4, .rot { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.big { font-size: 32px; font-weight: 700; line-height: 1.1; color: var(--azul-escuro); }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.sp { flex: 1; }
+.lk { background: none; border: 0; padding: 0; font: inherit; color: var(--azul); text-decoration: underline; cursor: pointer; }
+.lk:hover { color: var(--azul-escuro); }
+.passos li:not(.prox) .lk { opacity: .85; }
+.mut { color: var(--muted); } .pq { font-size: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { padding: 10px 10px; border-bottom: 1px solid var(--cinza-5); text-align: left; vertical-align: top; }
+th { background: var(--surface-2); font-size: 13px; font-weight: 700; border-bottom: 2px solid var(--border); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.clic { cursor: pointer; } tr.clic:hover td { background: color-mix(in srgb, var(--azul-claro) 55%, transparent); }
+.scroll { overflow-x: auto; }
+.vazio { padding: 26px; text-align: center; color: var(--muted); }
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
+.tabs button { border: 0; background: none; padding: 10px 18px; cursor: pointer; border-bottom: 4px solid transparent; color: var(--muted); white-space: nowrap; font-weight: 600; margin-bottom: -1px; }
+.tabs button:hover { color: var(--azul); background: var(--azul-claro); }
+.tabs button.on { color: var(--azul); border-bottom-color: var(--azul); }
+.tag { display: inline-block; padding: 2px 10px; border-radius: 100em; font-size: 12.5px; font-weight: 600; background: var(--cinza-5); color: var(--muted); white-space: nowrap; }
+.tag.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.tag.warn { color: var(--warn); background: color-mix(in srgb, var(--ouro) 25%, transparent); }
+.tag.dng { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.tag.info { color: var(--info); background: color-mix(in srgb, var(--info) 12%, transparent); }
+.fld { display: grid; gap: 4px; margin-bottom: 12px; } .fld label { font-size: 14px; font-weight: 600; }
+.f2 { display: grid; gap: 0 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+details > summary { cursor: pointer; }
+
+/* ---------- filmes (código de cores) */
+.filmes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.fil { border-radius: 8px; padding: 18px 14px 12px; cursor: pointer; border: 1px solid var(--cinza-5); background: var(--surface); position: relative; overflow: hidden; text-align: left; box-shadow: var(--shadow); color: var(--text); }
+.fil:hover { border-color: var(--azul); }
+.fil:before { content: ""; position: absolute; inset: 0 0 auto 0; height: 8px; }
+.fil b { display: block; font-size: 30px; line-height: 1.1; margin-top: 6px; color: var(--azul-escuro); }
+.fil span { font-size: 13.5px; }
+.fil > span:first-child { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+.f-tr:before { background: repeating-linear-gradient(135deg, var(--tr) 0 6px, transparent 6px 12px); }
+.f-vd:before { background: var(--vd); } .f-am:before { background: var(--am); } .f-vm:before { background: var(--vm); } .f-pt:before { background: var(--pt); } .f-az:before { background: var(--az); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 100em; background: var(--cinza-5); white-space: nowrap; }
+.chip i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex: none; }
+i.f-tr { background: repeating-linear-gradient(135deg, var(--tr) 0 3px, #fff 3px 6px); border: 1px solid var(--campo); }
+i.f-vd { background: var(--vd); } i.f-am { background: var(--am); } i.f-vm { background: var(--vm); } i.f-pt { background: var(--pt); outline: 1px solid #888; } i.f-az { background: var(--az); }
+
+/* ---------- processos e tarefas */
+.raia { font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 100em; white-space: nowrap; background: var(--azul-claro); color: var(--azul-escuro); }
+.prazo { font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 100em; white-space: nowrap; }
+.p-ok { background: var(--cinza-5); color: var(--muted); } .p-pe { background: color-mix(in srgb, var(--ouro) 30%, transparent); color: var(--warn); } .p-ve { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+.bar { height: 8px; border-radius: 4px; background: var(--cinza-5); overflow: hidden; min-width: 60px; } .bar i { display: block; height: 100%; background: var(--azul); }
+.tipo { font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 100em; color: #fff; white-space: nowrap; }
+.alerta { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--cinza-5); align-items: flex-start; } .alerta:last-child { border: 0; }
+.alerta .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; flex: none; }
+.sug { font-size: 12px; font-weight: 700; color: var(--warn); background: color-mix(in srgb, var(--ouro) 25%, transparent); padding: 1px 8px; border-radius: 100em; }
+.ramo { margin-top: 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+.novos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.novo { display: flex; gap: 12px; align-items: flex-start; text-align: left; border: 1px solid var(--cinza-5); border-left: 6px solid var(--c, var(--azul)); background: var(--surface); border-radius: 8px; padding: 14px; cursor: pointer; box-shadow: var(--shadow); color: var(--text); width: 100%; }
+.novo:hover { border-color: var(--azul); border-left-color: var(--c, var(--azul)); background: color-mix(in srgb, var(--azul-claro) 40%, var(--surface)); }
+.novo svg { width: 30px; height: 30px; color: var(--c, var(--azul)); flex: none; }
+.novo b { display: block; font-size: 16px; } .novo span { font-size: 13.5px; color: var(--muted); }
+.tarefa { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; padding: 14px 0; border-bottom: 1px solid var(--cinza-5); align-items: center; }
+.tarefa:last-child { border: 0; }
+.tarefa .t { font-weight: 600; font-size: 15.5px; }
+.agora { border: 2px solid var(--azul); border-radius: 10px; padding: 18px; background: color-mix(in srgb, var(--azul-claro) 45%, var(--surface)); margin-bottom: 16px; }
+.agora .t { font-size: 20px; font-weight: 600; line-height: 1.3; margin: 8px 0; }
+.passos { list-style: none; margin: 0; padding: 0; }
+.passos li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--cinza-5); }
+.passos li:last-child { border: 0; }
+.passos .ck { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--muted); }
+.passos li.feita .ck { background: var(--ok); border-color: var(--ok); color: #fff; }
+.passos li.prox .ck { border-color: var(--azul); color: var(--azul); }
+.passos li.prox { background: color-mix(in srgb, var(--azul-claro) 40%, transparent); border-radius: 8px; padding-inline: 8px; margin-inline: -8px; }
+.passos li.feita .tx { color: var(--muted); }
+.fases { display: flex; gap: 4px; margin: 10px 0 4px; }
+.fases i { flex: 1; height: 8px; border-radius: 4px; background: var(--cinza-5); }
+.fases i.ok { background: var(--ok); } .fases i.ag { background: var(--azul); }
+/* ---------- guia */
+.guia { max-width: 900px; }
+.guia h3 { margin-top: 22px; }
+.guia p, .guia li { line-height: 1.6; }
+.guia table { margin: 8px 0 16px; }
+.nota { background: color-mix(in srgb, var(--ouro) 20%, var(--surface)); border-left: 4px solid var(--ouro); padding: 10px 14px; border-radius: 4px; margin: 12px 0; font-size: 14.5px; }
+
+/* ---------- modal, aviso, login, impressão */
+#mod { position: fixed; inset: 0; background: rgba(7, 29, 65, .55); display: none; align-items: flex-start; justify-content: center; padding: 4vh 10px; z-index: 60; overflow-y: auto; }
+#mod.on { display: flex; }
+#mod .cx { background: var(--surface); border-radius: 10px; max-width: 760px; width: 100%; padding: 20px 20px 14px; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+#mod .cx > h3 { font-size: 20px; margin-bottom: 14px; }
+#mod .rod { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; border-top: 1px solid var(--cinza-5); padding-top: 14px; }
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--marinho); color: #fff; padding: 10px 18px; border-radius: 8px; z-index: 70; display: none; max-width: 90vw; }
+:root[data-theme="dark"] #toast { color: #000; }
+#login { max-width: 460px; margin: 6vh auto; padding: 0 16px; }
+#print { display: none; }
+@media print { body > *:not(#print) { display: none !important; } #print { display: block; } .pg { page-break-after: always; } }
+.placa { border: 3px solid #000; border-radius: 8px; overflow: hidden; font-family: var(--fonte); color: #000; background: #fff; margin: 0 0 10mm; }
+.placa .fx { padding: 10px 16px; font: 800 38px/1 var(--fonte); color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.placa .cp { padding: 14px 16px; font-size: 18px; } .placa .it { font: 800 32px/1.1 var(--fonte); margin-bottom: 8px; }
+.placa .qt { font: 800 54px/1 var(--fonte); }
+.srsl { display: flex; flex-wrap: wrap; gap: 4px 14px; max-height: 170px; overflow: auto; padding: 6px 0; } .srsl label { font-size: 14px; display: flex; gap: 5px; align-items: center; }
+
+@media (max-width: 900px) { .links, .vsep.l { display: none; } }
+@media (max-width: 700px) {
+  .org, .marca .sep { display: none; }
+  .hdr-bot { flex-wrap: wrap; }
+  .sistema { font-size: 19px; }
+  .busca { width: 100%; order: 3; }
+  .pill .txt { display: none; } .pill { width: 34px; padding: 0; justify-content: center; }
+  h2 { font-size: 23px; }
+  table { font-size: 14px; }
+  .stack thead { display: none; } .stack tr { display: grid; padding-block: 8px; border-bottom: 1px solid var(--cinza-5); }
+  .stack td { display: flow-root; border: 0; padding: 2px 0; padding-inline-start: 8.5em; text-align: start; }
+  .stack td::before { content: attr(data-l); float: inline-start; width: 8em; margin-inline-start: -8.5em; color: var(--muted); font-size: 13px; }
+  .stack td:empty { display: none; } .stack td.n { text-align: start; }
+  .tarefa { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<div id="mod"><div class="cx" id="modcx"></div></div>
-<div id="toast"></div>
+<div id="menu"></div>
+<div id="mod"><div class="cx" id="modcx" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
 <div id="print"></div>
 <script>
 {
@@ -125,6 +255,63 @@ const novoId = p => p + Date.now().toString(36) + Math.random().toString(36).sli
 const clone = o => JSON.parse(JSON.stringify(o));
 function feriados() { return String(CFG.feriados || '').split(/[\s,;]+/).filter(Boolean).map(f => /^\d{2}\/\d{2}\/\d{4}$/.test(f) ? f.split('/').reverse().join('-') : f); }
 function addUteis(s, n) { const fe = feriados(); let d = s, k = 0; while (k < n) { d = addDias(d, 1); const w = dt(d).getDay(); if (w && w !== 6 && !fe.includes(d)) k++; } return d; }
+
+// distintivo do 11º D Sup (o mesmo do Sistema da 1ª Cia)
+const imagemPng = b64url => 'data:image/png;base64,' + b64url.replace(/-/g, '+').replace(/_/g, '/');
+const SIMBOLO_PADRAO = imagemPng(
+  'iVBORw0KGgoAAAANSUhEUgAAAIMAAACgCAMAAAAYey_MAAABWGlDQ1BJQ0MgUHJvZmlsZQAAeJx9kLFLw1AQxr9WpaB1EB0cHDKJQ5SSCro4tBVEcQhVweqU' +
+  'vqapkMZHkiIFN_-Bgv-BCs5uFoc6OjgIopPo5uSk4KLleS-JpCJ6j-N-' +
+  'fO-74zggOW5wbvcDqDu-W1zKK5ulLSX1jAS9IAzm8Zyur0r-rj_j_T703k7LWb___43Biukxqp-UGcZdH0ioxPqezyXvE4-5tBRxS7IV8onkcsjngWe9WCC-' +
+  'JlZYzagQvxCr5R7d6uG63WDRDnL7tOlsrMk5lBNYxA48cNgw0IQCHdk__LOBv4BdcjfhUp-FGnzqyZEiJ5jEy3DAMAOVWEOGUpN3ju53F91PjbWDJ2ChI4S4' +
+  'iLWVDnA2Rydrx9rUPDAyBFy1ueEagdRHmaxWgddTYLgEjN5Qz7ZXzWrh9uk8MPAoxNskkDoEui0hPo6E6B5T8wNw6XwBA6diE8HYWhMAAAEgUExURZyibqOR' +
+  'WeDOlWSVlLxXMLfDprm0m9bZ3-zq4f__qneUd0GT0ryjVJapis6bPerq6T-MvDuV5L10RaqqVfLXW9DLrWRkZLuxhv9_f8O6nP__f_8AAOBERMOzc8G_s-' +
+  'TBVsbDu_39_dhEQQAAAPDKUPnTVNJEO0OV1MpnPNY-O9KYRdK0UslXOf__VeXZsjyT2u3nztg-QHKXimBgYNjIlHJycst6R___ANGmStm4UuK9TcpoRv-' +
+  'qVbqfSLWoeP___9DQ0MyHTM-4bkqRtde4juPIqevr69vb2_Tx29nTrUWNtMp2PdGWb8-LZNmphtCldbOoVLK3jNLLpY6mjunhvMxbQcuGPr1YMOrdw1KMl-' +
+  'XJazuOx87NzOG4l2SXo9PAeQu0toMAAABgdFJOU_95_____3Jz6QP__7X__7P___8D_7MiswKzAgH_s3muef7_AP7-_______-_wP-' +
+  '__7__x3-HP8B_63-_wOyswJ4__7___-ysv_-___________________-____eP___0kRwAkAAAx1SURBVHja7ZwJc9s2FoBVx0nTpOm17R7do0uZgggShWCV' +
+  '5XLJ7jakqFa3fMZ2kzT__1_sewAvUZQEuTbdncmbTAyRIPDhXaAogK3vH1i--_6PraMHl5Thr_96IMHOv1MMX3_7MPJ1ieFBRTL8-' +
+  'eiDb_79IPIB9K0Yvj36-' +
+  'MvOg8h_j37IGf7TMc3GAUzTrDL4drPi1DBYlDQqdqeGgbS3C9ldAWXz6ZVyPUN7dxc6EG09uRWDTuuU0rUh34qB0KwpVSSKwLIYkY0TwjJZ5SIkjDxG5PGsA' +
+  'qtIfkU9w3F6MppFc_tSFr3ZfB4xLFmJEGNPQhCyvOBKEpuVEFgyMgz30OX8MpSnLyKm6tlxesVwxrQYXMMwhGJIoDgKQSnszMCjHpXuNDRyOStMyFx5xOWGc' +
+  'emps3M2kn-XSX6Bm6piqy0UA8sZDGCgczgEbSfq8hKDwbN4orPi4BYGY0l2-' +
+  'wOJRc6wFEoP5C3o4IqDeqRDLFEr3B0LbDNJGQgwGnGksEMXG3Ejho0ZZ_ZyDH_GeBCa3qKHzFtYlFfEomQYGpzQxBChuv4LHM8VC3NbYV3ogDMqrRYSBrriV' +
+  '6TNFtDYIcOGDJscogY9uksPpE2RQQ5YFiVDYowiixvXCo2iqhf0b0R2qJR7HALDNaPU4xc8PEZ7cbA8RYZQGtOYUWmvuS6Dct-MQR4Sud4VA0kLQ8VwiYp2P' +
+  'UtGoPQZDo0gwyiEYFMM8zJDp8YWqcgOrbwIDBDu0sz8CxgZHlYMIFfQ8QWTddm18lF3Lj9LBqgqGYhkmFPp5B5N54t1Bj8T2wcGO_0ARV-' +
+  'W4_HYzav46IufwN9PeF7XdvPws9UJjn9dbMG3l3iFDI-saWedoTSxx1Ax_fxlXjSDoKjjYE_yKC_qBjyPV_NLPMHxxIGqEBcJImvGXNeD46R8PjKc-' +
+  'P7JieNg0YczrZaD4meVsC047Zwgw4mjpOWO0n7ikxMIRg4nTlxZwc8ZxicOfIRmnBqG_vMBSrf72Tlc1n8-' +
+  'mQwGWBz18eAgPSlLkz40djrpDrqPMA3cdOXxyeDmxenZhcyeNxNkgBOTx9hYd3KOVhCCJ32oCW10Jyd1DL2ukh4y_NrLiqNfsxO59B5Biy9eQwFhxgPFcH5-' +
+  '3p8M-qfY2wAZxOB597Vk6GFDxoub_qNJ3kars5Ohu5UBlP6497x3g_nhVOH2QSXu5PPPb0TGYEDfN2OpB8lw3iu3dLKN4TUyPOrlxf4aw6SFXd-oMY_U-' +
+  'd6vIj0oUDWv8dT42TP8czFQV5xPuroMLbhOtPpZ0Wi9qDKclueLM9WyYjDcU4yOxxM5cGMkjz0edFtyvjgdaDJMVJyfvs6LjyerCIOz8ryZXidtkcl5ryuNI' +
+  'QUUNVFXjLUZzgoGVXz82WYG3s98BPTA0wh0B2UmGP2-DINTiCFxgZ42weKFOK3qIRFK-Pi0n_tpfyzcZ6dyylZNtc7EyBjx80HWpnB1GbqP-' +
+  'iiyer8olkXV6JciLa3cnfRbrax-bwAfWo-6RUN9bZ_sKSmK3TXp9WrOyM_qX36km9apqb-VoSGpZfi816S8rsuTrX6j8qxOD83L75NhaqGEoRWqgqUKYVj-' +
+  'ZJU-qQMrlSsHwuqncqXa-' +
+  '0kqv13epRxvO1nL0G5Utn7ffM_QNEPnd64Hcnx_oslArHsUpsVAmHOPuTHSeh7VZsE9Zm5Pm8Hh9yKx2SkzdLYyxMa9iLvKsEMP98dA3zNUGTp3xSDiW_vDn' +
+  'TG8vRIPzuDR5KEYssEPGfMeyiejRfpEOlyS9FnYwbLh_DCj3lA-fF4IInH4nDTNMCTh1UwYi8NrIwqBZXZlsWHT_sBm3GJJCM4wPHTfsqu3ye4Auetc7cHoZ' +
+  '4cyKEJC5gI8o_H5Yoa_FQwjHPtSWiGcN56rD0j-' +
+  'aBif6BucvG1cD4Kt9pnQ2XB4LZphSBazueeFIZmtHF6qL6asNWogLhJCveUCpCYUXcJ4I7aA9LwhE1xfEt6QTw4JqZ2nREjOGouLISNuXcogSYN5ktdBzMmi' +
+  '0dhc0lmNJXiTDMnhrM4dds0Yd8mwOFzW-' +
+  '6QlmvLJJYk3TmSjRvQwmtNLb7YY8rXuRiNueaMmGNzIuySUVnKEWM68EH_X9URDsXk9TLzVKBCMXIYe6Ce5bm7enFurWve2WuF-' +
+  'GEL5u7vU_HA5wnsaPYY7vIcRV4kx9KhcljKn4dAYXl03rQfO3AU4IN5EXLOQ0Lm7-7b6rhmWhOHoPbirnBE-DClji30Zfuu9_ZwS-HphvD0cCrm-' +
+  'YsHovGk9hB5XITlfUmkE7n3RsE-KLEHNi--' +
+  '8rmg4LvJ1YqT2dqbR5w-jMDQemsGYLW7NcGfPxIR4eIb_x2eD5D3DvcXFe1u8j4v7Y6DvY_M3MPDkTvTwg2QIbzlv_pa5-08lho-' +
+  'BwbuVP8D3q1v-fuFDnxWGzu0YZpSEezCY03bB0DH_cvRRyvAHyZD_CswcfQZcC67xgLaOIagw_N00O3ZJS47ujcmSpgu9teRdeUW92TF_-arE8BUw-' +
+  'CVv0WVQy_K1PSI2TZb2cmwhw89HP6YMHwFDp-PkDFEnGGurgegr4ikYOVt7QKfAcPBpieHTX-CIVTCYrr436CtCOCVlR7go_Kec4cejnw6AYZptwrFMU--H0' +
+  '0W2_UNPETwoHB_DwhFlhk_hdH6e6AZnuhujujNlW3qYloIPOllhGMGhFae81lEDzfdEebou2c5dEpX9c9kWBq5-' +
+  'z3fW6DlEoYZ0E89e7mBiH6sMMURGlI0L4kbDGElpc5aOIlyz4g7jCoMblI0BWWrXs2fc2VFe7rTbI5xC0zBKGObTCoPALRn5wiEwRryPGnQUwSuRiT2sMkhj' +
+  'vCpPGWIfNWgo4l1p0mS-KTVdYcDozLOYRppaVPYF7lIEKDrIo2IKUYEeV2EwcGXWNF-nZe5SREirC-CGOwKzULOct90aBtwnU04R2z0iWdseiXuYtnqDk81X' +
+  '1MLpSdQwgLKqC7X2UcMORcSrS8TSEVYZsNpKEtmmiKRml-g2j4DQL5rO1bDOIBUxLdkscPdRwzZFiHJukN6gxrfGUPEIy9xsDbd2s-' +
+  'xmj3DQIbMpcZqroYYBaUvp9BXEz4bY8Gj92lC-MSb8fBctK9RQwyATdmC1d8ZGQtr7KMKF1GDlaojMIu5rGDBHoDUK4nqIDWrY4BEHoN5pycSAkDlaHYN0y9' +
+  'wabcuphRhu3Dpdp4jxCgLeuxRt1jFItyx5MPhlEOuroc4jDhw5KlLYt5SBaxnk1OUUC2-tYF0Twy07yNd-QABfAIRs-' +
+  'zv6eWGJTQwyNvIATSGErhrAh3gVoYg0lZ3KY6pnkOYz7WI7OvqEU_66wUm6mZ7UbcRf-S1exDCCV4UhcEBm-Q5tA4PUXjHFqXguqc_AOz7Q7YZ9Dcclj-CQm' +
+  'oJ8lmgfMxzeSsrZxCBdohQcbWZDU3nK5OEOWeZKwHt1q7QV3-9UU-9GBoQwzUIThEzRHkk6ADES4qkx2vVrpot36jbLW6GohY6z-' +
+  'iVyM8M6BKrCdFz9nwnGMd6WTUvvRcCV4x3nwNBlEDgG0y59fSAe5hZdCh5jAxGjxfWWRKhOxFsYlCZgnim_WCHChxbOu4udX2VcB2vaVnkI0zot7GAwYnlR-' +
+  'R0hGcVWZYgzVMEqASBEuNTeWX-gsJ1BhWjJKSSF52MHgRPzC7H-oxJ3HZz0zCCyyi8GIZaPR-tuRnYwoGOD-' +
+  'Gz1dRuWLccJ6nBi1-XAIsQFd913sewf5n57yuhK9pJ2qL8V2cUgUwxkhlfVl35YkS-3vKvNDEEQpLvO0FAAUKmOSgCrvqs13U4GlWo7pl95cwy-gsCKbD8ws' +
+  'xf8SGvbrzxWfTXLMfoQKmHDGrbdDGmikR5W3TCEIMyyrOnU83DJIi6FWa8zlfYJ4k1erMOACVdSROsUOMxjOWvA_3XTOJn68lpn8-25FgPOo4FUN-iCar2GJ' +
+  'wVgGUG8JZQ1GVSAIIUP_ka1tl5R8FtFHsRbn2NoM2DmU84XSLffvpeMysCR9UEHO56k6DOo_KuaDezIYnUYYI5jdFTP9tOXVjjvdj7L2YdBzoSOmTVuR1OmX' +
+  'gJC5eYz9YIPZnmRn9UJtOa3PRlSZeQv0nAc345eTVE875Vt-07-rg5IFrHew-a9GSRG7BSpKc-' +
+  'VK-8IC8AGujcat2FADA4cEmS1a5m3cRK5fqrfWJlhj8sUyAU_-AWk2AMHHw4uxGjPdp6WGD58qS1v3rx5-fJDuOCfT548-SCTJ0_-8QaOfojnsZJeUy-' +
+  'fHH3_O3nX3_8AIANZvKkDOvUAAAAASUVORK5CYII=');
 
 // ======================================================================= código de cores
 const EST = {
@@ -445,63 +632,154 @@ function proxDepoisDaEntrega(p) { const e = PROC[p.tipo].etapas.find(x => x.acao
 const saldo = (itemId, est) => DB.Lotes.filter(l => l.item === itemId && (!est || l.estado === est)).reduce((s, l) => s + Number(l.qtd || 0), 0);
 
 // ======================================================================= telas
-let ROTA = 'painel', FILTRO = { lotesEst: '', lotesDep: '', lotesBusca: '', procTipo: '', procSit: 'aberto', procBusca: '', estTab: 'itens' };
-const ABAS = [['painel', 'Painel'], ['processos', 'Processos'], ['estoque', 'Estoque'], ['inventario', 'Inventário'], ['agenda', 'Agenda'], ['itens', 'Catálogo'], ['pecam', 'Instalações'], ['config', 'Configurações'], ['normas', 'Normas e cores']];
+let ROTA = 'inicio', FILTRO = { lotesEst: '', lotesDep: '', lotesBusca: '', procTipo: '', procSit: 'aberto', procBusca: '', estTab: 'itens', raia: null, guiaTab: 'visao', q: '' };
+const SIMBOLO = SIMBOLO_PADRAO;
+// ícones no traço do padrão gov.br (24×24)
+const IC = {
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>', fechar: '<path d="M6 6l12 12M18 6L6 18"/>', busca: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  inicio: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', tarefas: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',
+  processos: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>', estoque: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',
+  inventario: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12l2 2 4-4M8.5 17h7"/>', agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  catalogo: '<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8" cy="8" r="1.5"/>', instalacoes: '<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',
+  guia: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/>', config: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', mais: '<path d="M12 5v14M5 12h14"/>',
+  RECEBIMENTO: '<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/><path d="M8.5 3v6M6 6.5L8.5 9 11 6.5"/>',
+  DISTRIBUICAO: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+  TRANSF_SAIDA: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  TRANSF_CHEGADA: '<path d="M10 14H4v6M4 20l9-9"/><path d="M6 10V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-5"/>',
+  RECOLHIMENTO: '<path d="M4 9h11a5 5 0 0 1 0 10H9"/><path d="M8 5L4 9l4 4"/>'
+};
+const ico = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
+// cada processo em linguagem do dia a dia (tela "começar um processo")
+const INFO = {
+  RECEBIMENTO: { q: 'Chegou material comprado', d: 'Empresa entrega pelo contrato ou empenho. TRP, exame e TRD (ou TRM).', num: 'Nº do contrato ou da nota de empenho', om: 'Empresa' },
+  DISTRIBUICAO: { q: 'Entregar material a uma OM', d: 'Ordem de fornecimento (ODF). GF, separar o verde e entregar.', num: 'Nº da ODF', om: 'OM que vai receber' },
+  TRANSF_SAIDA: { q: 'Mandar material para outro OP', d: 'Ordem de transferência (ODT). GT, filme amarelo, SIGELOG e TREM do destino.', num: 'Nº da ODT', om: 'OP de destino' },
+  TRANSF_CHEGADA: { q: 'Vai chegar material de outro OP', d: 'ODT de outro OP. Conferir, TREM em 8 dias úteis e armazenar.', num: 'Nº da ODT', om: 'OP de origem' },
+  RECOLHIMENTO: { q: 'Recolher material de uma OM', d: 'Ordem de recolhimento (ODR). Documentos, GR, classificar e dar destino.', num: 'Nº da ODR', om: 'OM que devolve o material' }
+};
+const RAIA_PERFIL = { chefia: R.C, carteira: R.K, deposito: R.D };
+const minhaRaia = () => RAIA_PERFIL[EU?.perfil] || '';
+function tarefas(raia) {
+  return DB.Processos.filter(p => p.situacao === 'aberto').map(p => { const e = proxima(p); return e && { p, e, pz: prazoDe(p, e) }; })
+    .filter(x => x && (!raia || x.e.raia === raia))
+    .sort((a, b) => (a.pz ? a.pz.falta : 999) - (b.pz ? b.pz.falta : 999) || String(a.p.data || '9999').localeCompare(String(b.p.data || '9999')) || String(a.p.criado).localeCompare(String(b.p.criado)));
+}
+const rotAcao = e => e.acao ? e.acao.rot : e.decide ? 'Registrar decisão' : e.campo ? 'Preencher e concluir' : 'Concluir';
+function linhaTarefa(x, comProc = true) {
+  const { p, e, pz } = x;
+  return `<div class="tarefa"><div>${comProc ? `<div class="row" style="gap:6px;margin-bottom:4px">${tipoTag(p.tipo)}<a href="#proc-${p.id}"><b>${esc(PROC[p.tipo].ordem.split(' /')[0])} ${esc(p.numero)}</b></a><span class="mut pq">${esc(p.om)}</span></div>` : ''}
+   <div class="t">${esc(e.t)}</div><div class="row pq" style="gap:6px;margin-top:4px"><span class="raia">${e.raia}</span>${badgePrazo(pz)}${p.data && !pz ? `<span class="mut">data: ${fmt(p.data)}</span>` : ''}</div></div>
+   ${podeEditar() ? `<button class="bt pri" data-a="fazer" data-v="${p.id}|${e.id}">${esc(rotAcao(e))}</button>` : `<a class="bt" href="#proc-${p.id}">Abrir</a>`}</div>`;
+}
+
+const NOMES = { inicio: 'Início', tarefas: 'Minhas tarefas', processos: 'Processos', estoque: 'Estoque', inventario: 'Inventário', agenda: 'Agenda', itens: 'Catálogo', pecam: 'Instalações (PECAM)', guia: 'Gestão da Classe II', config: 'Configurações', busca: 'Busca' };
+const TELAS = () => ({ inicio: telaInicio, tarefas: telaTarefas, processos: telaProcessos, estoque: telaEstoque, inventario: telaInventario, agenda: telaAgenda, itens: telaItens, pecam: telaPecam, guia: telaGuia, config: telaConfig, busca: telaBusca });
+function base() { return ROTA.startsWith('proc-') ? 'processos' : ROTA.startsWith('inv-') ? 'inventario' : ROTA; }
 
 function montar() {
+  const pe = podeEditar();
   $('#app').innerHTML = `${GAS ? '' : '<div class="demo">Demonstração: os dados de exemplo ficam só neste navegador. Instalado na planilha do Google, todo mundo vê os mesmos dados.</div>'}
-  <header><div class="top"><div><h1>${esc(CFG.nome || 'Depósito de Classe II')}</h1><small>${esc(CFG.om || 'Controle dos processos e do código de cores')}</small></div>
-  <div class="row"><small>${esc(EU.nome)} · ${esc(EU.perfil)}</small>${GAS ? '<button class="bt sm" data-a="sair" style="background:transparent;color:#fff;border-color:#ffffff66">Sair</button>' : ''}</div></div>
-  <nav id="nav"></nav></header><main id="main"></main>`;
+  <header class="hdr"><div class="wrap hdr-top">
+   <a class="marca" href="#inicio"><span class="sigla"><img class="simb" src="${SIMBOLO}" alt="Distintivo do 11º D Sup">Cl II</span><span class="sep"></span>
+    <span class="org">Exército Brasileiro<br>${esc(CFG.om || '11º Depósito de Suprimento')}<br>${esc(CFG.nome || 'Depósito de Classe II')}</span></a>
+   <span class="sp"></span>
+   <nav class="links" aria-label="Atalhos"><a href="#inicio">Início</a><a href="#tarefas">Tarefas</a><a href="#estoque">Estoque</a></nav><span class="vsep l"></span>
+   <button class="pill out ico" data-a="tema" title="Tema claro ou escuro" aria-label="Tema claro ou escuro">${ico('lua')}</button>
+   ${pe ? `<button class="pill out" data-a="novoProc" title="Começar um processo">${ico('mais')}<span class="txt">Novo processo</span></button>` : ''}
+   <div class="pop-wrap"><button class="pill" data-a="usuario" aria-label="Usuário">${ico('usuario')}<span class="txt">${esc(String(EU.nome).split(' ').slice(0, 3).join(' '))}</span></button>
+    <div class="pop" id="popUsu"><div class="info"><b>${esc(EU.nome)}</b>${esc({ admin: 'Administrador', chefia: 'Chefia', carteira: 'Carteira', deposito: 'Depósito', consulta: 'Consulta' }[EU.perfil] || EU.perfil)}</div>
+     <a href="#tarefas">Minhas tarefas</a><a href="#config">Configurações</a><a href="#guia">Gestão da Classe II</a>${GAS ? '<button data-a="sair">Sair</button>' : '<button data-a="resetDemo">Voltar aos dados de exemplo</button>'}</div></div>
+  </div>
+  <div class="wrap hdr-bot"><button class="hamb" data-a="menu" aria-label="Abrir o menu">${ico('menu')}</button><div class="sistema">Gestão da Classe II</div>
+   <form class="busca" id="fBusca" role="search"><input id="q" type="search" placeholder="O que você procura?" aria-label="Buscar processo, item, endereço ou nº de série" value="${esc(FILTRO.q)}"><button aria-label="Buscar">${ico('busca')}</button></form></div></header>
+  <main class="wrap" id="main"></main>`;
+  $('#fBusca').onsubmit = ev => { ev.preventDefault(); FILTRO.q = val('q'); if (location.hash === '#busca') render(); else location.hash = 'busca'; };
   rota();
 }
 function rota() {
-  const h = location.hash.slice(1) || 'painel';
-  ROTA = h;
-  render();
+  $('#popUsu')?.classList.remove('on');
+  let h = location.hash.slice(1) || 'inicio';
+  if (h === 'painel') h = 'inicio';
+  if (h === 'normas') { h = 'guia'; FILTRO.guiaTab = 'cores'; }
+  ROTA = h; fecharMenu(); render(); window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', rota);
+function crumb() {
+  const b = base(), partes = [['inicio', ico('inicio')]];
+  if (b !== 'inicio') partes.push([b, NOMES[b] || b]);
+  if (ROTA.startsWith('proc-')) { const p = proc(ROTA.slice(5)); if (p) partes.push(['', `${PROC[p.tipo].nome} ${esc(p.numero)}`]); }
+  if (ROTA.startsWith('inv-')) { const i = DB.Inventarios.find(x => x.id === ROTA.slice(4)); if (i) partes.push(['', esc(i.nome)]); }
+  return `<nav class="crumb" aria-label="Você está em">${partes.map(([h, t], i) => (i ? '<span class="sep">›</span>' : '') + (h && i < partes.length - 1 ? `<a href="#${h}" ${i ? '' : 'aria-label="Início"'}>${t}</a>` : `<span>${t}</span>`)).join('')}</nav>`;
+}
 function render() {
   if (!DB || !$('#main')) return;
-  const base = ROTA.startsWith('proc-') ? 'processos' : ROTA.startsWith('inv-') ? 'inventario' : ROTA;
-  $('#nav').innerHTML = ABAS.map(([k, n]) => `<a href="#${k}" class="${base === k ? 'on' : ''}">${n}</a>`).join('');
-  const f = { painel: telaPainel, processos: telaProcessos, estoque: telaEstoque, inventario: telaInventario, agenda: telaAgenda, itens: telaItens, pecam: telaPecam, config: telaConfig, normas: telaNormas }[base];
-  $('#main').innerHTML = ROTA.startsWith('proc-') ? telaProcesso(ROTA.slice(5)) : (f ? f() : telaPainel());
+  const f = TELAS()[base()];
+  $('#main').innerHTML = crumb() + (ROTA.startsWith('proc-') ? telaProcesso(ROTA.slice(5)) : (f ? f() : telaInicio()));
+  if ($('#menu').classList.contains('on')) abrirMenu();
 }
+function abrirMenu() {
+  const b = base(), nT = tarefas(minhaRaia()).length;
+  const it = (h, ic, t, extra = '') => `<a class="it ${b === h ? 'on' : ''}" href="#${h}">${ico(ic)}${t}${extra}</a>`;
+  $('#menu').innerHTML = `<div class="fundo" data-a="fecharMenu"></div><nav aria-label="Menu principal"><div class="topo"><span class="sigla" style="font-size:20px"><img class="simb" src="${SIMBOLO}" alt="" style="height:34px">Cl II</span><button class="hamb" data-a="fecharMenu" aria-label="Fechar o menu">${ico('fechar')}</button></div>
+   ${it('inicio', 'inicio', 'Início')}${it('tarefas', 'tarefas', 'Minhas tarefas', nT ? `<span class="n">${nT}</span>` : '')}
+   <div class="area">Processos</div>${it('processos', 'processos', 'Todos os processos')}
+   ${Object.keys(PROC).map(k => `<button class="it" data-a="irProc" data-v="${k}">${ico(k)}${esc(PROC[k].nome)}</button>`).join('')}
+   <div class="area">Depósito</div>${it('estoque', 'estoque', 'Estoque e código de cores')}${it('inventario', 'inventario', 'Inventário')}${it('agenda', 'agenda', 'Agenda')}${it('itens', 'catalogo', 'Catálogo de itens')}
+   <div class="area">Gestão</div>${it('pecam', 'instalacoes', 'Instalações (PECAM)')}${it('guia', 'guia', 'Gestão da Classe II')}${it('config', 'config', 'Configurações')}
+   <div class="rodape">${esc(EU.nome)}<br>${esc(CFG.om || '11º Depósito de Suprimento')}</div></nav>`;
+  $('#menu').classList.add('on');
+}
+function fecharMenu() { const m = $('#menu'); if (m) { m.classList.remove('on'); m.innerHTML = ''; } }
+function trocarTema() {
+  const r = document.documentElement, escuro = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = escuro ? 'light' : 'dark'; LS && LS.setItem('depcl2-tema', r.dataset.theme);
+}
+if (LS && LS.getItem('depcl2-tema')) document.documentElement.dataset.theme = LS.getItem('depcl2-tema');
 
-// ----------------------------------------------------------------------- painel
-function telaPainel() {
-  const lotes = DB.Lotes;
+// ----------------------------------------------------------------------- início
+function blocoNovos() {
+  return `<div class="novos">${Object.keys(PROC).map(k => `<button class="novo" style="--c:${PROC[k].cor}" data-a="novoTipo" data-v="${k}">${ico(k)}<div><b>${esc(INFO[k].q)}</b><span>${esc(INFO[k].d)}</span></div></button>`).join('')}</div>`;
+}
+function telaInicio() {
+  const lotes = DB.Lotes, pe = podeEditar();
   const filmes = ORDEM_EST.map(e => { const ls = lotes.filter(l => l.estado === e); return `<button class="fil ${EST[e].c}" data-a="verEst" data-v="${e}"><span>${EST[e].filme}</span><b>${num(ls.reduce((s, l) => s + Number(l.qtd), 0))}</b><span>${esc(EST[e].curto)} · ${ls.length} lote(s)</span></button>`; }).join('');
   const pts = lotes.filter(l => preto(item(l.item)));
   const filmePreto = `<button class="fil f-pt" data-a="verPreto"><span>Preto</span><b>${num(pts.reduce((s, l) => s + Number(l.qtd), 0))}</b><span>Controlado / alto valor · ${pts.length} lote(s)</span></button>`;
-  const al = alertas();
+  const al = alertas(), mr = minhaRaia(), tf = tarefas(mr), todas = tarefas('');
   const abertos = DB.Processos.filter(p => p.situacao === 'aberto');
-  const comQuem = { Chefia: 0, Carteira: 0, Depósito: 0 }; abertos.forEach(p => { const e = proxima(p); if (e) comQuem[e.raia]++; });
+  const comQuem = { [R.C]: 0, [R.K]: 0, [R.D]: 0 }; todas.forEach(x => comQuem[x.e.raia]++);
   const ag = abertos.filter(p => p.data && p.data >= hoje() && p.data <= addDias(hoje(), 14)).sort((a, b) => a.data.localeCompare(b.data));
   const m = new Date().getMonth() + 1, ini = Number(CFG.turnoInicio), fim = Number(CFG.turnoFim);
   const turno = ini > fim ? (m >= ini || m <= fim) : (m >= ini && m <= fim);
-  const nomeMes = n => ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][(n + 11) % 12];
-  const anoIni = (() => { const d = new Date(); let a = d.getFullYear(); const mi = turno ? ini : (fim % 12) + 1; if (m < mi) a--; return a + '-' + pad(mi) + '-01'; })();
-  const tipoTurno = turno ? 'DISTRIBUICAO' : 'RECOLHIMENTO';
-  const doTurno = DB.Processos.filter(p => p.tipo === tipoTurno && (p.criado || '') >= anoIni);
-  return `<h2>Painel</h2>
-  <div class="card"><div class="row"><h3 class="sp">Filmes no depósito</h3><a href="#normas" class="pq">O que cada cor quer dizer</a></div><div class="filmes">${filmes}${filmePreto}</div>
-  <p class="mut pq" style="margin:10px 0 0">Quantidade de unidades somadas por situação. Toque numa cor para ver os lotes.</p></div>
+  const dataTxt = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return `<h2>Olá, ${esc(String(EU.nome).split(' ').slice(0, 3).join(' '))}</h2>
+  <p class="sub">${dataTxt} · ${turno ? '<span class="tag info">turno de distribuição</span> época de entregar o fardamento da incorporação' : '<span class="tag info">contraturno</span> época de recolhimento, combinado com a Região'}</p>
+  ${pe ? `<div class="card"><h4>Começar um processo: o que aconteceu?</h4>${blocoNovos()}</div>` : ''}
   <div class="grid">
-   <div class="card"><h3>Precisa de atenção</h3>${al.length ? al.map(x => `<div class="alerta"><span class="dot" style="background:${x.cor}"></span><div><a href="${x.h}"><b>${x.t}</b></a><div class="mut pq">${x.d}</div></div></div>`).join('') : '<div class="vazio">Nada pendente. Tudo em dia.</div>'}</div>
-   <div class="card"><h3>Agenda dos próximos 14 dias</h3>${ag.length ? ag.map(p => `<div class="alerta"><div class="cond" style="font-size:22px;width:56px;flex:none">${fmt(p.data).slice(0, 5)}</div><div>${tipoTag(p.tipo)} <a href="#proc-${p.id}"><b>${esc(p.numero)}</b></a><div class="mut pq">${esc(p.om)}</div></div></div>`).join('') : '<div class="vazio">Nada agendado.</div>'}<p class="pq"><a href="#agenda">Ver agenda completa</a></p></div>
-   <div class="card"><h3>Processos abertos: ${abertos.length}</h3>
-    <table><tbody>${Object.keys(PROC).map(t => `<tr><td>${tipoTag(t)}</td><td class="n">${abertos.filter(p => p.tipo === t).length}</td></tr>`).join('')}</tbody></table>
-    <h3 style="margin-top:14px">Com quem está a próxima etapa</h3>
-    ${Object.entries(comQuem).map(([k, v]) => { const max = Math.max(1, ...Object.values(comQuem)); return `<div class="row" style="margin:6px 0"><span style="width:80px">${k}</span><div class="bar sp"><i style="width:${v / max * 100}%"></i></div><b style="width:24px;text-align:right">${v}</b></div>`; }).join('')}
-   </div>
-   <div class="card"><h3>${turno ? 'Turno de distribuição' : 'Contraturno: recolhimento'} (${nomeMes(turno ? ini : fim + 1)} a ${nomeMes(turno ? fim : ini - 1)})</h3>
-    <p class="mut pq" style="margin-top:0">${turno ? 'Período de distribuir o fardamento da incorporação.' : 'Período de recolher material, combinado com a Região.'} Desde ${fmt(anoIni)}:</p>
-    <div class="row"><div class="sp"><div class="cond" style="font-size:40px">${doTurno.filter(p => p.situacao === 'concluido').length}</div><span class="mut pq">concluídos</span></div>
-    <div class="sp"><div class="cond" style="font-size:40px">${doTurno.filter(p => p.situacao === 'aberto').length}</div><span class="mut pq">em andamento</span></div></div>
-    <p class="mut pq">Os meses do turno mudam em Configurações.</p></div>
+   <div class="card"><div class="row"><h4 class="sp" style="margin:0">${mr ? `O que fazer agora (${esc(mr)})` : 'O que fazer agora'}</h4><a class="pq" href="#tarefas">Ver todas (${tf.length})</a></div>
+    ${tf.length ? tf.slice(0, 5).map(x => linhaTarefa(x)).join('') : '<div class="vazio">Nada esperando por você. Tudo em dia.</div>'}</div>
+   <div class="card"><h4>Precisa de atenção</h4>${al.length ? al.map(x => `<div class="alerta"><span class="dot" style="background:${x.cor}"></span><div><a href="${x.h}"><b>${x.t}</b></a><div class="mut pq">${x.d}</div></div></div>`).join('') : '<div class="vazio">Nada pendente. Tudo em dia.</div>'}</div>
+  </div>
+  <div class="card"><div class="row"><h4 class="sp" style="margin:0">Filmes no depósito</h4><a href="#guia" data-a="guiaTab" data-v="cores" class="pq">O que cada cor quer dizer</a></div>
+   <div class="filmes" style="margin-top:12px">${filmes}${filmePreto}</div><p class="mut pq" style="margin:10px 0 0">Unidades somadas por situação. Toque numa cor para ver os lotes.</p></div>
+  <div class="grid">
+   <div class="card"><h4>Agenda dos próximos 14 dias</h4>${ag.length ? ag.map(p => `<div class="alerta"><div style="width:56px;flex:none;font-size:20px;font-weight:700;color:var(--azul-escuro)">${fmt(p.data).slice(0, 5)}</div><div>${tipoTag(p.tipo)} <a href="#proc-${p.id}"><b>${esc(p.numero)}</b></a><div class="mut pq">${esc(p.om)}</div></div></div>`).join('') : '<div class="vazio">Nada agendado.</div>'}<p class="pq" style="margin-bottom:0"><a href="#agenda">Ver agenda completa</a></p></div>
+   <div class="card"><h4>Processos abertos: ${abertos.length}</h4>
+    <table><tbody>${Object.keys(PROC).map(t => `<tr class="clic" data-a="irProc" data-v="${t}"><td>${tipoTag(t)}</td><td class="n"><b>${abertos.filter(p => p.tipo === t).length}</b></td></tr>`).join('')}</tbody></table>
+    <h4 style="margin-top:16px">Com quem está a próxima etapa</h4>
+    ${Object.entries(comQuem).map(([k, v]) => { const max = Math.max(1, ...Object.values(comQuem)); return `<button class="row" data-a="fRaiaIr" data-v="${k}" style="margin:6px 0;width:100%;border:0;background:none;padding:0;cursor:pointer;flex-wrap:nowrap"><span style="width:80px;text-align:left">${k}</span><div class="bar sp"><i style="width:${v / max * 100}%"></i></div><b style="width:24px;text-align:right">${v}</b></button>`; }).join('')}</div>
   </div>`;
+}
+
+// ----------------------------------------------------------------------- tarefas
+function telaTarefas() {
+  if (FILTRO.raia === null) FILTRO.raia = minhaRaia();
+  const r = FILTRO.raia, ts = tarefas(r), venc = ts.filter(x => x.pz && x.pz.falta < 0).length;
+  return `<h2>Minhas tarefas</h2><p class="sub">A próxima etapa de cada processo aberto, a mais urgente primeiro. Faça direto daqui; o processo avança sozinho.</p>
+  <div class="tabs">${[['', 'Todas'], [R.C, 'Chefia'], [R.K, 'Carteira'], [R.D, 'Depósito']].map(([k, n]) => `<button class="${r === k ? 'on' : ''}" data-a="fRaia" data-v="${k}">${n} (${tarefas(k).length})</button>`).join('')}</div>
+  ${venc ? `<div class="nota"><b>${venc} com prazo vencido.</b> Estão no topo da lista.</div>` : ''}
+  <div class="card">${ts.length ? ts.map(x => linhaTarefa(x)).join('') : '<div class="vazio">Nenhuma tarefa aqui.</div>'}</div>`;
 }
 
 // ----------------------------------------------------------------------- lista de processos
@@ -509,14 +787,15 @@ function telaProcessos() {
   const f = FILTRO, b = f.procBusca.toLowerCase();
   const l = DB.Processos.filter(p => (!f.procTipo || p.tipo === f.procTipo) && (!f.procSit || p.situacao === f.procSit) && (!b || `${p.numero} ${p.om} ${p.diex}`.toLowerCase().includes(b)))
     .sort((x, y) => { const px = prazoDe(x, proxima(x)), py = prazoDe(y, proxima(y)); return (px ? px.falta : 999) - (py ? py.falta : 999) || String(y.criado).localeCompare(String(x.criado)); });
-  return `<div class="row"><h2 class="sp">Processos</h2>${podeEditar() ? '<button class="bt pri" data-a="novoProc">Novo processo</button>' : ''}</div>
+  return `<div class="row"><h2 class="sp">${f.procTipo ? esc(PROC[f.procTipo].nome) : 'Processos'}</h2>${podeEditar() ? `<button class="bt pri" data-a="${f.procTipo ? 'novoTipo' : 'novoProc'}" data-v="${f.procTipo}">${ico('mais')}Novo ${f.procTipo ? esc(PROC[f.procTipo].nome.toLowerCase()) : 'processo'}</button>` : ''}</div>
+  ${f.procTipo ? `<p class="sub">${esc(INFO[f.procTipo].d)}</p>` : '<p class="sub">Cada ordem (ODF, ODT, ODR) ou contrato vira um processo com as etapas dos diagramas, uma de cada vez.</p>'}
   <div class="tabs">${[['', 'Todos'], ...Object.keys(PROC).map(k => [k, PROC[k].nome])].map(([k, n]) => `<button class="${f.procTipo === k ? 'on' : ''}" data-a="fProcTipo" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="row" style="margin-bottom:12px"><input id="procBusca" placeholder="Buscar nº da ordem, OM ou DIEx" value="${esc(f.procBusca)}" style="max-width:340px">
    <select id="procSit" style="max-width:200px"><option value="aberto" ${f.procSit === 'aberto' ? 'selected' : ''}>Abertos</option><option value="concluido" ${f.procSit === 'concluido' ? 'selected' : ''}>Concluídos</option><option value="cancelado" ${f.procSit === 'cancelado' ? 'selected' : ''}>Cancelados</option><option value="" ${!f.procSit ? 'selected' : ''}>Todos</option></select></div>
-  <div class="card">${l.length ? `<table class="stack"><thead><tr><th>Processo</th><th>Nº</th><th>OM / empresa</th><th>Próxima etapa</th><th>Prazo</th><th>Andamento</th></tr></thead><tbody>
-  ${l.map(p => { const e = proxima(p), [a, t] = progresso(p); return `<tr class="clic" data-a="abrir" data-v="${p.id}"><td>${tipoTag(p.tipo)}</td><td><b>${esc(p.numero)}</b></td><td>${esc(p.om)}</td>
-   <td>${e ? `<span class="raia">${e.raia}</span> ${esc(e.t)}` : `<span class="mut">${p.situacao === 'cancelado' ? 'Cancelado' : 'Concluído'}</span>`}</td><td>${badgePrazo(prazoDe(p, e))}</td>
-   <td><div class="row" style="flex-wrap:nowrap"><div class="bar sp"><i style="width:${a / t * 100}%"></i></div><span class="pq">${a}/${t}</span></div></td></tr>`; }).join('')}</tbody></table>` : '<div class="vazio">Nenhum processo com esse filtro.</div>'}</div>`;
+  <div class="card scroll">${l.length ? `<table class="stack"><thead><tr><th>Processo</th><th>OM / empresa</th><th>Agora</th><th>Prazo</th><th>Andamento</th></tr></thead><tbody>
+  ${l.map(p => { const e = proxima(p), [a, t] = progresso(p); return `<tr class="clic" data-a="abrir" data-v="${p.id}"><td data-l="Processo">${tipoTag(p.tipo)}<div style="margin-top:4px"><b>${esc(p.numero)}</b></div></td><td data-l="OM / empresa">${esc(p.om)}</td>
+   <td data-l="Agora">${e ? `<span class="raia">${e.raia}</span> ${esc(e.t)}` : `<span class="mut">${p.situacao === 'cancelado' ? 'Cancelado' : 'Concluído'}</span>`}</td><td data-l="Prazo">${badgePrazo(prazoDe(p, e))}</td>
+   <td data-l="Andamento"><div class="row" style="flex-wrap:nowrap"><div class="bar sp"><i style="width:${a / t * 100}%"></i></div><span class="pq">${a}/${t}</span></div></td></tr>`; }).join('')}</tbody></table>` : '<div class="vazio">Nenhum processo com esse filtro.</div>'}</div>`;
 }
 
 // ----------------------------------------------------------------------- processo
@@ -525,51 +804,68 @@ function telaProcesso(id) {
   const d = PROC[p.tipo], prox = proxima(p), [a, t] = progresso(p), pe = podeEditar() && p.situacao === 'aberto';
   const lotes = DB.Lotes.filter(l => l.proc === p.id);
   const movs = DB.Movimentos.filter(m => m.proc === p.id).sort((x, y) => String(y.d).localeCompare(String(x.d)));
+  const vis = visiveis(p);
   let ramoAtual = null;
-  const etapas = visiveis(p).map((e, i) => {
+  const passos = vis.map((e, i) => {
     let cab = '';
-    if ((e.r || null) !== ramoAtual) { ramoAtual = e.r || null; if (e.r) cab = `<div class="ramo">Caminho: ${esc(nomeRamo(p.tipo, e.r))}</div>`; }
+    if ((e.r || null) !== ramoAtual) { ramoAtual = e.r || null; if (e.r) cab = `<li style="display:block;border:0;padding-bottom:0"><div class="ramo">Caminho: ${esc(nomeRamo(p.tipo, e.r))}</div></li>`; }
     const f = p.feitas?.[e.id], ehProx = prox && prox.id === e.id, pz = !f ? prazoDe(p, e) : null;
     const campoV = e.campo ? (e.campo.proc ? p[e.campo.k] : (p.docs || {})[e.campo.k]) : '';
-    return cab + `<div class="etapa ${f ? 'feita' : ''} ${ehProx ? 'prox' : ''}"><div class="ck">${f ? '✓' : i + 1}</div><div>
-     <div class="row" style="gap:6px"><span class="raia">${e.raia}</span>${e.sug ? '<span class="sug" title="Etapa sugerida na revisão dos diagramas">sugestão</span>' : ''}${badgePrazo(pz)}</div>
-     <div class="t" style="margin-top:4px">${esc(e.t)}</div>
-     ${e.lista ? `<div style="margin-top:6px">${e.lista.map((x, j) => { const ok = (p.docs?.['lista_' + e.id] || []).includes(j); return `<label class="row pq" style="gap:6px;flex-wrap:nowrap"><input type="checkbox" style="width:auto" data-a="lista" data-v="${p.id}|${e.id}|${j}" ${ok ? 'checked' : ''} ${pe ? '' : 'disabled'}>${j + 1}. ${esc(x)}</label>`; }).join('')}</div>` : ''}
-     ${e.ajuda ? `<div class="mut pq">${esc(e.ajuda)}</div>` : ''}
-     ${e.campo && campoV ? `<div class="pq">${esc(e.campo.rot)}: <b>${esc(e.campo.tipo === 'date' ? fmt(campoV) : campoV)}</b></div>` : ''}
+    return cab + `<li class="${f ? 'feita' : ''} ${ehProx ? 'prox' : ''}"><div class="ck">${f ? '✓' : i + 1}</div><div>
+     <div class="tx">${esc(e.t)}</div>
+     <div class="row pq" style="gap:6px;margin-top:3px"><span class="raia">${e.raia}</span>${e.sug ? '<span class="sug" title="Etapa sugerida na revisão dos diagramas">sugestão</span>' : ''}${badgePrazo(pz)}
+      ${e.campo && campoV ? `<span>${esc(e.campo.rot)}: <b>${esc(e.campo.tipo === 'date' ? fmt(campoV) : campoV)}</b></span>` : ''}</div>
      ${f ? `<div class="mut pq">Feito em ${fmt(f.d)} por ${esc(f.por)}${f.esc ? ' · ' + esc(f.esc) : ''}</div>` : ''}
-     ${pe ? `<div class="row" style="margin-top:8px">${!f ? `<button class="bt sm ${ehProx ? 'pri' : ''}" data-a="fazer" data-v="${p.id}|${e.id}">${e.acao ? esc(e.acao.rot) : e.decide ? 'Registrar decisão' : 'Concluir etapa'}</button>` : ''}
-       ${f && e.acao ? `<button class="bt sm" data-a="acao" data-v="${p.id}|${e.id}">Movimentar de novo</button>` : ''}
-       ${f && !e.auto ? `<button class="bt sm" data-a="desfazer" data-v="${p.id}|${e.id}">Desmarcar</button>` : ''}</div>` : ''}
-    </div></div>`;
+     ${pe && !ehProx ? `<div class="row pq" style="margin-top:4px;gap:14px">${!f ? `<button class="lk" data-a="fazer" data-v="${p.id}|${e.id}" title="Fazer esta etapa antes da hora">Adiantar: ${esc(rotAcao(e).toLowerCase())}</button>` : ''}
+       ${f && e.acao ? `<button class="lk" data-a="acao" data-v="${p.id}|${e.id}">Movimentar de novo</button>` : ''}
+       ${f && !e.auto ? `<button class="lk" data-a="desfazer" data-v="${p.id}|${e.id}">Desmarcar</button>` : ''}</div>` : ''}
+    </div></li>`;
   }).join('');
   const docs = Object.entries(p.docs || {}).filter(([k]) => !k.startsWith('lista_') && k !== 'motivo');
-  return `<p><a href="#processos">← Processos</a></p>
-  <div class="row"><div class="sp">${tipoTag(p.tipo)}<h2 style="margin-top:6px">${esc(d.ordem)} ${esc(p.numero)}</h2></div>
-   <div class="row"><button class="bt" data-a="fichaProc" data-v="${p.id}">Imprimir ficha</button>${pe ? `<button class="bt" data-a="editProc" data-v="${p.id}">Editar dados</button><button class="bt per" data-a="cancProc" data-v="${p.id}">Cancelar</button>` : ''}</div></div>
+  const pz = prazoDe(p, prox);
+  const agora = prox ? `<div class="agora"><div class="row" style="gap:8px"><span class="rot" style="margin:0">Agora · etapa ${vis.indexOf(prox) + 1} de ${vis.length}</span><span class="raia">Quem faz: ${prox.raia}</span>${badgePrazo(pz)}</div>
+     <div class="t">${esc(prox.t)}</div>
+     ${prox.lista ? `<div style="margin:8px 0">${prox.lista.map((x, j) => { const ok = (p.docs?.['lista_' + prox.id] || []).includes(j); return `<label class="row pq" style="gap:8px;flex-wrap:nowrap;margin:4px 0"><input type="checkbox" data-a="lista" data-v="${p.id}|${prox.id}|${j}" ${ok ? 'checked' : ''} ${pe ? '' : 'disabled'}>${j + 1}. ${esc(x)}</label>`; }).join('')}</div>` : ''}
+     ${prox.ajuda ? `<p class="mut pq" style="margin:6px 0">${esc(prox.ajuda)}</p>` : ''}
+     ${pe ? `<div class="row" style="margin-top:10px"><button class="bt pri lg" data-a="fazer" data-v="${p.id}|${prox.id}">${esc(rotAcao(prox))}</button>${(() => { const dep = vis.slice(vis.indexOf(prox) + 1).find(x => !p.feitas?.[x.id]); return dep ? `<span class="mut pq">Depois: ${esc(dep.t.length > 90 ? dep.t.slice(0, 88) + '…' : dep.t)} (${dep.raia})</span>` : '<span class="mut pq">É a última etapa.</span>'; })()}</div>` : ''}</div>`
+    : `<div class="card"><h3 style="margin:0">${p.situacao === 'cancelado' ? 'Processo encerrado' : 'Processo concluído'}</h3>${p.docs?.motivo ? `<p class="pq">${esc(p.docs.motivo)}</p>` : '<p class="mut pq" style="margin-bottom:0">Todas as etapas foram feitas.</p>'}</div>`;
+  return `<div class="row"><div class="sp" style="min-width:min(100%,420px)">${tipoTag(p.tipo)}<h2 style="margin-top:8px">${esc(d.ordem)} ${esc(p.numero)}</h2><div class="mut">${esc(d.om)}: <b style="color:var(--text)">${esc(p.om)}</b></div></div>
+   <div class="row"><button class="bt sm" data-a="fichaProc" data-v="${p.id}">Imprimir ficha</button>${pe ? `<button class="bt sm" data-a="editProc" data-v="${p.id}">Editar dados</button><button class="bt sm per" data-a="cancProc" data-v="${p.id}">Cancelar</button>` : ''}</div></div>
+  <div class="fases" title="${a} de ${t} etapas">${vis.map(e => `<i class="${p.feitas?.[e.id] ? 'ok' : prox && prox.id === e.id ? 'ag' : ''}"></i>`).join('')}</div><p class="mut pq" style="margin:0 0 14px">${a} de ${t} etapas feitas</p>
+  ${agora}
   <div class="grid">
-  <div class="card" style="grid-column:1/-1"><div class="f2">
-   <div><span class="mut pq">${esc(d.om)}</span><div><b>${esc(p.om)}</b></div></div>
-   <div><span class="mut pq">DIEx (SPED)</span><div>${esc(p.diex || '—')}</div></div>
-   <div><span class="mut pq">Data agendada</span><div>${p.data ? fmt(p.data) : '—'}</div></div>
-   ${p.tipo === 'RECEBIMENTO' ? `<div><span class="mut pq">Prazo do TRD (contrato)</span><div>${p.prazoTRD ? fmt(p.prazoTRD) : '—'}</div></div>` : ''}
-   <div><span class="mut pq">Responsável</span><div>${esc(p.responsavel || '—')}</div></div>
-   <div><span class="mut pq">Situação</span><div><b>${p.situacao === 'aberto' ? 'Aberto' : p.situacao === 'concluido' ? 'Concluído' : 'Cancelado'}</b> · ${a}/${t} etapas</div></div>
-  </div>
-  ${docs.length ? `<p class="pq" style="margin-bottom:0">${docs.map(([k, v]) => `${esc(k.toUpperCase())}: <b>${esc(/^\d{4}-\d\d-\d\d$/.test(v) ? fmt(v) : v)}</b>`).join(' · ')}</p>` : ''}
-  ${p.docs?.motivo ? `<p class="pq"><b>Motivo:</b> ${esc(p.docs.motivo)}</p>` : ''}
-  ${p.obs ? `<p class="pq mut" style="margin-bottom:0">${esc(p.obs)}</p>` : ''}</div>
-  </div>
-  <div class="grid">
-   <div class="card"><h3>Etapas</h3>${etapas}${!prox && p.situacao === 'aberto' ? '' : ''}</div>
+   <div class="card"><h3>Todas as etapas</h3><ol class="passos">${passos}</ol></div>
    <div>
-    <div class="card"><h3>Itens da ordem</h3>${(p.itens || []).length ? `<table><thead><tr><th>Item</th><th class="n">Qtd</th></tr></thead><tbody>${p.itens.map(x => `<tr><td>${esc(item(x.item)?.nome || x.item)}</td><td class="n">${num(x.qtd)} ${esc(item(x.item)?.unidade || '')}</td></tr>`).join('')}</tbody></table>` : '<div class="vazio">Sem itens. Use "Editar dados".</div>'}</div>
+    <div class="card"><h3>Dados</h3><div class="f2">
+     <div class="fld"><span class="rot">DIEx (SPED)</span><span>${esc(p.diex || '—')}</span></div>
+     <div class="fld"><span class="rot">Data agendada</span><span>${p.data ? fmt(p.data) : '—'}</span></div>
+     ${p.tipo === 'RECEBIMENTO' ? `<div class="fld"><span class="rot">Prazo do TRD</span><span>${p.prazoTRD ? fmt(p.prazoTRD) : '—'}</span></div>` : ''}
+     <div class="fld"><span class="rot">Responsável</span><span>${esc(p.responsavel || '—')}</span></div></div>
+     ${docs.length ? `<p class="pq" style="margin:0">${docs.map(([k, v]) => `${esc(k.toUpperCase())}: <b>${esc(/^\d{4}-\d\d-\d\d$/.test(v) ? fmt(v) : v)}</b>`).join(' · ')}</p>` : ''}
+     ${p.obs ? `<p class="pq mut" style="margin-bottom:0">${esc(p.obs)}</p>` : ''}</div>
+    <div class="card"><h3>Itens da ordem</h3>${(p.itens || []).length ? `<table><tbody>${p.itens.map(x => `<tr><td>${esc(item(x.item)?.nome || x.item)}</td><td class="n">${num(x.qtd)} ${esc(item(x.item)?.unidade || '')}</td></tr>`).join('')}</tbody></table>` : `<div class="vazio">Sem itens.${pe ? ' Use "Editar dados".' : ''}</div>`}</div>
     <div class="card"><h3>Lotes deste processo</h3>${lotes.length ? tabelaLotes(lotes, true) : '<div class="vazio">Nenhum lote no depósito ligado a este processo.</div>'}</div>
-    <div class="card"><h3>Histórico de estoque</h3>${movs.length ? tabelaMov(movs.slice(0, 30)) : '<div class="vazio">Sem movimentação.</div>'}</div>
+    <details class="card"><summary><b>Histórico de estoque (${movs.length})</b></summary>${movs.length ? tabelaMov(movs.slice(0, 30)) : '<div class="vazio">Sem movimentação.</div>'}</details>
    </div>
   </div>`;
 }
 function nomeRamo(tipo, r) { for (const e of PROC[tipo].etapas) for (const o of e.decide?.op || []) if (o.ramo === r) return o.rot; return r; }
+
+// ----------------------------------------------------------------------- busca
+function telaBusca() {
+  const q = FILTRO.q.trim().toLowerCase();
+  if (!q) return '<h2>Busca</h2><p class="sub">Digite no campo de busca: nº da ordem, OM, item, endereço, documento ou nº de série.</p>';
+  const ps = DB.Processos.filter(p => `${p.numero} ${p.om} ${p.diex} ${Object.values(p.docs || {}).filter(v => typeof v === 'string').join(' ')}`.toLowerCase().includes(q));
+  const its = DB.Itens.filter(i => `${i.nome} ${i.nee} ${i.conta}`.toLowerCase().includes(q));
+  const ls = DB.Lotes.filter(l => `${item(l.item)?.nome} ${l.endereco} ${l.doc}`.toLowerCase().includes(q) || series(l).some(s => s.toLowerCase().includes(q)));
+  const serie = DB.Lotes.filter(l => series(l).some(s => s.toLowerCase() === q));
+  return `<h2>Busca: “${esc(FILTRO.q)}”</h2><p class="sub">${ps.length + its.length + ls.length} resultado(s).</p>
+  ${serie.length ? `<div class="nota">Nº de série <b>${esc(FILTRO.q)}</b>: ${serie.map(l => `${esc(item(l.item)?.nome)}, ${esc(EST[l.estado].curto.toLowerCase())}, ${esc(depNome(l.deposito))} ${esc(l.endereco || '')}`).join('; ')}.</div>` : ''}
+  ${ps.length ? `<div class="card"><h3>Processos</h3><table class="stack"><tbody>${ps.map(p => `<tr class="clic" data-a="abrir" data-v="${p.id}"><td>${tipoTag(p.tipo)}</td><td><b>${esc(p.numero)}</b></td><td>${esc(p.om)}</td><td class="pq">${p.situacao === 'aberto' ? esc(proxima(p)?.t || '') : p.situacao}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  ${its.length ? `<div class="card"><h3>Itens</h3><table class="stack"><tbody>${its.map(i => `<tr class="clic" data-a="verItemEst" data-v="${i.id}"><td><b>${esc(i.nome)}</b></td><td class="pq">${esc(i.conta || '')}</td><td class="n">${num(saldo(i.id, 'DISPONIVEL'))} disponível</td></tr>`).join('')}</tbody></table></div>` : ''}
+  ${ls.length ? `<div class="card"><h3>Lotes</h3>${tabelaLotes(ls)}</div>` : ''}
+  ${!ps.length && !its.length && !ls.length ? '<div class="card vazio">Nada encontrado.</div>' : ''}`;
+}
 
 // ----------------------------------------------------------------------- estoque
 function tabelaLotes(ls, curto) {
@@ -637,7 +933,7 @@ function telaConfig() {
   return `<h2>Configurações</h2>
   <div class="grid">
   <div class="card"><h3>Geral</h3>
-   ${campo('cNome', 'Nome do sistema', CFG.nome || 'Depósito de Classe II', !ad)}${campo('cOm', 'OM / seção (aparece no cabeçalho)', CFG.om || '', !ad)}
+   ${campo('cOm', 'OM (2ª linha do cabeçalho)', CFG.om || '11º Depósito de Suprimento', !ad)}${campo('cNome', 'Seção (3ª linha do cabeçalho)', CFG.nome || 'Depósito de Classe II', !ad)}
    <div class="f2">${campo('cTRP', 'Alerta: aguardando liberação há mais de (dias)', CFG.diasAlertaTRP, !ad, 'number')}${campo('cSep', 'Alerta: separado sem entrega há mais de (dias)', CFG.diasAlertaSeparado, !ad, 'number')}
    ${campo('cTi', 'Turno de distribuição começa no mês', CFG.turnoInicio, !ad, 'number')}${campo('cTf', 'e termina no mês', CFG.turnoFim, !ad, 'number')}
    ${campo('cCap', 'Capacidade de recebimento (entregas por dia)', CFG.capRecebDia, !ad, 'number')}</div>
@@ -776,44 +1072,125 @@ function telaPecam() {
      ${GUIA[f] ? `<details style="margin-top:8px"><summary class="pq"><b>O que a pesquisa encontrou</b></summary><p class="pq" style="margin:6px 0 0">${esc(GUIA[f])}</p></details>` : ''}</div>`; }).join('') || '<div class="card vazio">Nenhuma pendência cadastrada.</div>'}</div>`;
 }
 
-// ----------------------------------------------------------------------- normas e cores
-function telaNormas() {
-  return `<h2>Código de cores e base normativa</h2>
-  <div class="card"><h3>O filme diz o que se pode fazer com a carga</h3>
-  <table class="stack"><thead><tr><th>Filme</th><th>Situação no sistema</th><th>Regra</th></tr></thead><tbody>
-  ${ORDEM_EST.map(e => `<tr><td><span class="chip"><i class="${EST[e].c}"></i>${EST[e].filme}</span></td><td><b>${EST[e].nome}</b></td><td>${esc(EST[e].regra)}</td></tr>`).join('')}
-  <tr><td><span class="chip"><i class="f-pt"></i>Preto</span></td><td><b>Controlado ou alto valor</b> (marcado no item)</td><td>Capacete, colete balístico e outros controlados. O filme preto avisa o cuidado; a placa do lote mostra a situação (disponível, rejeitado, em transferência...).</td></tr>
-  </tbody></table>
-  <p class="pq"><b>Regra que o sistema garante:</b> só sai na distribuição ou na transferência o que estiver <b>disponível (verde)</b>, e sempre sugerindo o lote mais antigo primeiro (RAE, art. 75). Material aguardando liberação ou rejeitado não aparece para separar.</p>
-  <p class="pq mut">A cor azul para o recolhido é sugestão: o código original não tinha cor para o material que volta da tropa.</p></div>
-  <div class="grid">
-  <div class="card"><h3>RAE (EB10-R-01.003, Port. C Ex 1.555/2021)</h3><ul class="pq" style="padding-left:18px;margin:0">
-   <li><b>Art. 50</b>: guias de fornecimento, remessa, transferência e recolhimento, separadas para permanente e consumo, com nº, origem e destino, data, descrição pelo catálogo, quantidade, unidade, preços, assinaturas e NEE/NSN.</li>
-   <li><b>Art. 53</b>: suprimento controlado (alto custo, altamente técnico, periculoso, crítico ou estratégico) tem distribuição e desfazimento controlados pelo órgão gestor.</li>
-   <li><b>Art. 55</b>: níveis de suprimento. Operacional, mínimo e máximo (mínimo + operacional).</li>
-   <li><b>Arts. 57 e 58</b>: recebimento e exame por agente ou CREM; o TREM sai em <b>8 dias úteis</b>, prorrogáveis pelo OD (art. 140).</li>
-   <li><b>Art. 59</b>: o material chega com NF ou guia, e o encarregado formaliza a entrega ao Fisc Adm na hora.</li>
-   <li><b>Art. 60</b>: exame ou análise em laboratório quando necessário.</li>
-   <li><b>Art. 61</b>: recebimento provisório (conformidade com a especificação) e definitivo (qualidade e quantidade); o contratado substitui o que tiver defeito.</li>
-   <li><b>Art. 64</b>: divergência vai ao OD na hora; em material vindo de outra OM, a apuração é da OM de origem (§ 4º).</li>
-   <li><b>Art. 68</b>: inclusão em carga publicada em boletim, com TREM, origem, quantidade, preço e documento de entrega.</li>
-   <li><b>Art. 72</b>: distribuição por ordem publicada; o recebedor formaliza em 5 dias úteis; sem sistema, pedido provisório lançado em até 8 dias úteis.</li>
-   <li><b>Art. 75</b>: o material há mais tempo em depósito tem preferência na distribuição.</li>
-   <li><b>Arts. 76 a 85</b>: descarga; controlado depende de homologação do órgão gestor; TEAM pela CEAM.</li>
-   <li><b>Art. 86</b>: no recolhimento, a guia traz quantidade, data, tempo mínimo de duração, motivo e validade.</li>
-   <li><b>Art. 87</b>: classificação do recolhido em 1ª a 4ª classe; 1ª e 2ª podem ser redistribuídas.</li>
-   <li><b>Art. 131</b>: passagem de material do encarregado de depósito de OP em até 20 dias úteis.</li></ul></div>
-  <div class="card"><h3>Batalhão de Suprimento (EB70-MC-10.359)</h3><ul class="pq" style="padding-left:18px;margin:0">
-   <li>Classe II é material de intendência: fardamento, equipamento, móveis, utensílios, material de acampamento e de expediente, publicações e vestuário DQBRN (1.3.4).</li>
-   <li>Atividades de suprimento: levantar necessidades, obter, receber, armazenar e distribuir (1.2.3); receber inclui estabelecer o destino inicial, priorizar o armazenamento e inventariar (2.2.2).</li>
-   <li>Classe II pede instalação fixa protegida do tempo e grandes áreas de recebimento, romaneio e manobra; o recebimento deve ser coordenado com o escalão superior (5.4.2.2).</li>
-   <li>Unitização: unir itens em volumes que a viatura e quem recebe consigam movimentar (1.3.18).</li></ul>
-   <h3 style="margin-top:16px">Portaria 207-COLOG</h3><p class="pq" style="margin:0">É a EB40-IR-30.500, gestão de <b>combustíveis</b> (Classe III). Não se aplica ao depósito de Classe II.</p></div>
+// ----------------------------------------------------------------------- gestão da Classe II (guia)
+const GUIA_ABAS = [['visao', 'Visão geral'], ['processos', 'Os 5 processos'], ['cores', 'Cores e estoque'], ['controle', 'Controle e inventário'], ['calendario', 'Calendário e indicadores'], ['papeis', 'Quem faz o quê'], ['normas', 'Base normativa']];
+function indicadores() {
+  const abaixo = DB.Itens.filter(i => Number(i.nivelMin) > 0 && saldo(i.id, 'DISPONIVEL') < Number(i.nivelMin));
+  const trp = DB.Lotes.filter(l => l.estado === 'AGUARDANDO');
+  const idadeTrp = trp.length ? Math.round(trp.reduce((s, l) => s + idadeLote(l), 0) / trp.length) : 0;
+  const venc = tarefas('').filter(x => x.pz && x.pz.falta < 0).length;
+  const inv = DB.Inventarios.filter(i => i.situacao === 'concluido').sort((a, b) => String(b.concluido).localeCompare(String(a.concluido)))[0];
+  const acur = inv ? (inv.resultado?.acuracia ?? statInv(linhasInv(inv)).acuracia) : null;
+  const ctrl = DB.Lotes.filter(l => preto(item(l.item)));
+  const ctrlOk = ctrl.filter(l => series(l).length === Number(l.qtd)).length;
+  const k = (t, v, d, ruim) => `<div class="card" style="margin:0"><span class="rot">${t}</span><div class="big" style="${ruim ? 'color:var(--vm)' : ''}">${v}</div><div class="mut pq">${d}</div></div>`;
+  return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+   ${k('Itens abaixo do mínimo', abaixo.length, abaixo.length ? esc(abaixo.slice(0, 3).map(i => i.nome).join(', ')) + (abaixo.length > 3 ? '…' : '') : 'Todos acima do nível mínimo', abaixo.length)}
+   ${k('Etapas com prazo vencido', venc, 'TRD, TREM, recebimento da OM', venc)}
+   ${k('Dias médios em TRP', trp.length ? idadeTrp : '—', `${trp.length} lote(s) aguardando liberação`, idadeTrp > Number(CFG.diasAlertaTRP || 30))}
+   ${k('Acurácia do último inventário', acur == null ? '—' : acur.toLocaleString('pt-BR') + '%', inv ? esc(inv.nome) : 'Nenhum inventário concluído', acur != null && acur < 95)}
+   ${k('Controlados com nº de série', ctrl.length ? `${ctrlOk}/${ctrl.length}` : '—', 'lotes com todos os números lançados', ctrlOk < ctrl.length)}
   </div>`;
+}
+function telaGuia() {
+  const t = FILTRO.guiaTab, nomeT = k => PROC[k].nome;
+  const C = {
+    visao: `<h3>O que é a Classe II</h3>
+     <p>É o material de intendência: fardamento, equipamento individual, móveis, utensílios, material de acampamento e de expediente, publicações e vestuário DQBRN (EB70-MC-10.359, 1.3.4). Quase tudo é têxtil ou couro: ocupa muito volume, estraga com umidade, pombos e traças e tem pico de saída na incorporação.</p>
+     <h3>O trabalho do depósito em uma frase</h3>
+     <p>Receber o que foi comprado ou transferido, guardar bem, entregar à tropa o mais antigo primeiro e recolher o que volta, <b>sem perder o rastro de nenhum item</b>. As atividades de suprimento são levantar necessidades, obter, receber, armazenar e distribuir (1.2.3).</p>
+     <h3>Os quatro princípios que guiam o sistema</h3>
+     <ol>
+      <li><b>Toda movimentação nasce de um documento.</b> Contrato ou empenho, ODF, ODT ou ODR. Sem ordem, não há processo, e sem processo o material não se move (exceto ajuste de inventário, com justificativa).</li>
+      <li><b>A cor do filme diz o que se pode fazer com a carga.</b> Quem passa pelo corredor sabe na hora se aquele palete pode sair. O sistema só deixa separar o verde.</li>
+      <li><b>Uma etapa de cada vez, com dono e prazo.</b> Cada processo segue os diagramas da seção: a próxima etapa aparece com a raia responsável (Chefia, Carteira ou Depósito) e o prazo.</li>
+      <li><b>O físico tem que bater com o sistema.</b> Endereço em cada lote, número de série nos controlados e inventário periódico, com a curva ABC dizendo o que contar mais vezes.</li>
+     </ol>
+     <div class="nota">Este aplicativo é o controle do dia a dia da seção. O registro oficial continua no SIGELOG; as etapas "lançar no sistema" lembram onde ele entra.</div>`,
+    processos: `<h3>Qual processo usar</h3>
+     <table class="stack"><thead><tr><th>Aconteceu</th><th>Processo</th><th>Documento que abre</th><th>Documentos que saem</th></tr></thead><tbody>
+      <tr><td>${esc(INFO.RECEBIMENTO.q)}</td><td>${tipoTag('RECEBIMENTO')}</td><td>Contrato / nota de empenho e NF</td><td>TRP, TRA (amostra), TRD ou TRM</td></tr>
+      <tr><td>${esc(INFO.DISTRIBUICAO.q)}</td><td>${tipoTag('DISTRIBUICAO')}</td><td>ODF publicada</td><td>Guia de fornecimento (GF)</td></tr>
+      <tr><td>${esc(INFO.TRANSF_SAIDA.q)}</td><td>${tipoTag('TRANSF_SAIDA')}</td><td>ODT</td><td>Guia de transferência (GT), peso e cubagem</td></tr>
+      <tr><td>${esc(INFO.TRANSF_CHEGADA.q)}</td><td>${tipoTag('TRANSF_CHEGADA')}</td><td>ODT do outro OP e a GT</td><td>TREM em até 8 dias úteis</td></tr>
+      <tr><td>${esc(INFO.RECOLHIMENTO.q)}</td><td>${tipoTag('RECOLHIMENTO')}</td><td>ODR e documentos da descarga</td><td>Guia de recolhimento (GR), classificação</td></tr></tbody></table>
+     <h3>Como andar com um processo</h3>
+     <ol><li>Toque em <b>Novo processo</b> e escolha o que aconteceu. Informe só o número da ordem e a OM; o resto é opcional.</li>
+      <li>A tela do processo mostra em destaque <b>o que fazer agora</b>, quem faz e o prazo. Toque no botão azul e o processo avança.</li>
+      <li>Quando a etapa mexe no estoque (dar entrada, separar, entregar), o sistema já abre a movimentação certa e muda a cor do lote.</li>
+      <li>Quando há decisão (TRD ou TRM, aceitar ou recusar o recolhimento), escolha o caminho e só as etapas daquele caminho aparecem.</li>
+      <li>Em <b>Minhas tarefas</b> fica a próxima etapa de todos os processos da sua raia, o prazo mais curto primeiro.</li></ol>
+     <h3>Etapas por processo</h3>
+     ${Object.keys(PROC).map(k => `<details class="card" style="margin:8px 0"><summary><b>${esc(nomeT(k))}</b> · ${PROC[k].etapas.length} etapas</summary><ol class="pq" style="margin:8px 0 0">${PROC[k].etapas.map(e => `<li>${e.r ? `<span class="mut">[${esc(nomeRamo(k, e.r))}]</span> ` : ''}${esc(e.t)} <span class="raia">${e.raia}</span>${e.sug ? ' <span class="sug">sugestão</span>' : ''}</li>`).join('')}</ol></details>`).join('')}`,
+    cores: `<h3>O filme diz o que se pode fazer com a carga</h3>
+     <table class="stack"><thead><tr><th>Filme</th><th>Situação no sistema</th><th>Regra</th></tr></thead><tbody>
+     ${ORDEM_EST.map(e => `<tr><td><span class="chip"><i class="${EST[e].c}"></i>${EST[e].filme}</span></td><td><b>${EST[e].nome}</b></td><td>${esc(EST[e].regra)}</td></tr>`).join('')}
+     <tr><td><span class="chip"><i class="f-pt"></i>Preto</span></td><td><b>Controlado ou alto valor</b> (marcado no item)</td><td>Capacete, colete balístico e outros controlados. O preto avisa o cuidado; a placa do lote mostra a situação.</td></tr></tbody></table>
+     <p><b>Regra que o sistema garante:</b> só sai na distribuição ou na transferência o que estiver <b>disponível (verde)</b>, sempre sugerindo o lote mais antigo primeiro (RAE, art. 75). A cor azul do recolhido é sugestão: o código original não tinha cor para o material que volta da tropa.</p>
+     <h3>Níveis de suprimento (RAE, art. 55)</h3>
+     <p>Cada item do catálogo tem <b>nível mínimo</b> e <b>nível operacional</b>; o máximo é a soma dos dois. Abaixo do mínimo, o item aparece em "Precisa de atenção" e é hora de pedir reposição ao escalão superior. Ajuste os níveis depois de cada incorporação, olhando o que realmente saiu.</p>
+     <h3>Boas práticas de armazenagem do têxtil</h3>
+     <ul><li>Palete afastado da parede e do piso, com corredor para inspeção.</li>
+      <li>Umidade abaixo de 60% e ventilação; um termo-higrômetro barato já mostra o problema.</li>
+      <li>Pombos e traças: tela nos vãos, limpeza com EPI e inspeção periódica.</li>
+      <li>Endereço em cada posição (rua, estante, nível) lançado no lote, para achar sem depender de quem guardou.</li></ul>`,
+    controle: `<h3>Inventário</h3>
+     <p>Inventariar faz parte do receber (EB70-MC-10.359, 2.2.2) e é obrigatório na passagem de função: o encarregado de depósito tem até <b>20 dias úteis</b> para a passagem do material (RAE, art. 131). Use a tela <a href="#inventario">Inventário</a>:</p>
+     <ol><li>Escolha os depósitos. O sistema tira uma foto do estoque e gera a folha de contagem.</li>
+      <li><b>Conte às cegas</b>: a folha não mostra a quantidade do sistema, para a contagem não ser influenciada.</li>
+      <li>Digite o contado. Sobras (material que não estava no sistema) entram como linha nova.</li>
+      <li>Ao concluir, as divergências aparecem; com justificativa, o estoque é ajustado e o ajuste vai para o histórico.</li></ol>
+     <h3>Curva ABC: contar mais o que vale mais</h3>
+     <p>Poucos itens concentram a maior parte do valor (capacete e colete balístico, por exemplo). A curva ABC separa: <b>A</b> = itens que somam 80% do valor, <b>B</b> = os próximos 15%, <b>C</b> = o resto. Sugestão de rotina: <b>A todo mês, B a cada trimestre, C uma vez por ano</b>, além do inventário geral. Para a curva funcionar, preencha o valor unitário no catálogo.</p>
+     <h3>Número de série</h3>
+     <p>Material controlado (filme preto) deve ter o número de série de cada unidade lançado no lote. Ao separar, entregar ou mudar de lugar, o sistema pede quais números saíram, e a busca pelo número mostra onde a peça está.</p>
+     <h3>Acurácia</h3>
+     <p>Acurácia = lotes sem divergência ÷ lotes contados. A meta usual em armazéns é <b>95% ou mais</b>; abaixo disso, investigar a causa (entrega sem baixa, endereço errado, contagem apressada) antes de só ajustar.</p>`,
+    calendario: `<h3>O ano do depósito</h3>
+     <table class="stack"><thead><tr><th>Época</th><th>Foco</th><th>O que preparar</th></tr></thead><tbody>
+      <tr><td><b>Turno</b> (de ${esc(CFG.turnoInicio || 10)} a ${esc(CFG.turnoFim || 3)}, em meses)</td><td>Distribuição: fardamento da incorporação</td><td>Saldo acima do mínimo antes do pico, expedição liberada, ODF agendadas para não chegar todas no mesmo dia.</td></tr>
+      <tr><td><b>Contraturno</b></td><td>Recolhimento, combinado com a Região</td><td>Área de recolhimento livre, classificação (1ª a 4ª classe) e destino rápido, inventário geral.</td></tr>
+      <tr><td><b>Recebimentos</b></td><td>Entregas dos contratos o ano todo</td><td>Agendar respeitando a capacidade de ${capReceb()} entrega(s) por dia e acompanhar o prazo do TRD.</td></tr></tbody></table>
+     <h3>Indicadores agora</h3>${indicadores()}
+     <p class="mut pq">Outros indicadores úteis para a reunião da seção: tempo do TRP ao TRD, TREM dentro dos 8 dias úteis, ODF atendidas por completo na primeira entrega e itens parados há mais de um ano.</p>`,
+    papeis: `<h3>As três raias dos diagramas</h3>
+     <div class="grid">
+      <div class="card"><span class="raia">Chefia</span><p class="pq">Recebe as ordens por SPED e registra o processo, decide (TRD ou TRM, acerto do TREM, aceitar o recolhimento, destino do recolhido), assina e encaminha à Chefia de Suprimento.</p></div>
+      <div class="card"><span class="raia">Carteira</span><p class="pq">Recebimento, distribuição e transferência: agenda com a empresa e com as OM, emite TRP, GF, GT, GR e TREM, lança no SIGELOG e confere os documentos antes do dia.</p></div>
+      <div class="card"><span class="raia">Depósito</span><p class="pq">Recebe a carga e confere, aplica o filme da cor certa, separa o mais antigo primeiro, unitiza (peso e cubagem), entrega e mantém o endereço e o número de série em dia.</p></div></div>
+     <p>No aplicativo, cada usuário tem um perfil (Chefia, Carteira, Depósito, Consulta ou Administrador). Em <a href="#tarefas">Minhas tarefas</a> a lista já abre na raia de quem entrou.</p>`,
+    normas: `<div class="grid">
+     <div class="card"><h3 style="margin-top:0">RAE (EB10-R-01.003, Port. C Ex 1.555/2021)</h3><ul class="pq" style="padding-left:18px;margin:0">
+      <li><b>Art. 50</b>: guias de fornecimento, remessa, transferência e recolhimento, separadas para permanente e consumo, com nº, origem e destino, data, descrição pelo catálogo, quantidade, unidade, preços, assinaturas e NEE/NSN.</li>
+      <li><b>Art. 53</b>: suprimento controlado (alto custo, altamente técnico, periculoso, crítico ou estratégico) tem distribuição e desfazimento controlados pelo órgão gestor.</li>
+      <li><b>Art. 55</b>: níveis de suprimento. Operacional, mínimo e máximo (mínimo + operacional).</li>
+      <li><b>Arts. 57 e 58</b>: recebimento e exame por agente ou CREM; o TREM sai em <b>8 dias úteis</b>, prorrogáveis pelo OD (art. 140).</li>
+      <li><b>Art. 59</b>: o material chega com NF ou guia, e o encarregado formaliza a entrega ao Fisc Adm na hora.</li>
+      <li><b>Art. 60</b>: exame ou análise em laboratório quando necessário.</li>
+      <li><b>Art. 61</b>: recebimento provisório (conformidade com a especificação) e definitivo (qualidade e quantidade); o contratado substitui o que tiver defeito.</li>
+      <li><b>Art. 64</b>: divergência vai ao OD na hora; em material vindo de outra OM, a apuração é da OM de origem (§ 4º).</li>
+      <li><b>Art. 68</b>: inclusão em carga publicada em boletim, com TREM, origem, quantidade, preço e documento de entrega.</li>
+      <li><b>Art. 72</b>: distribuição por ordem publicada; o recebedor formaliza em 5 dias úteis; sem sistema, pedido provisório lançado em até 8 dias úteis.</li>
+      <li><b>Art. 75</b>: o material há mais tempo em depósito tem preferência na distribuição.</li>
+      <li><b>Arts. 76 a 85</b>: descarga; controlado depende de homologação do órgão gestor; TEAM pela CEAM.</li>
+      <li><b>Art. 86</b>: no recolhimento, a guia traz quantidade, data, tempo mínimo de duração, motivo e validade.</li>
+      <li><b>Art. 87</b>: classificação do recolhido em 1ª a 4ª classe; 1ª e 2ª podem ser redistribuídas.</li>
+      <li><b>Art. 131</b>: passagem de material do encarregado de depósito de OP em até 20 dias úteis.</li></ul></div>
+     <div class="card"><h3 style="margin-top:0">Batalhão de Suprimento (EB70-MC-10.359)</h3><ul class="pq" style="padding-left:18px;margin:0">
+      <li>Classe II é material de intendência: fardamento, equipamento, móveis, utensílios, material de acampamento e de expediente, publicações e vestuário DQBRN (1.3.4).</li>
+      <li>Atividades de suprimento: levantar necessidades, obter, receber, armazenar e distribuir (1.2.3); receber inclui estabelecer o destino inicial, priorizar o armazenamento e inventariar (2.2.2).</li>
+      <li>Classe II pede instalação fixa protegida do tempo e grandes áreas de recebimento, romaneio e manobra; o recebimento deve ser coordenado com o escalão superior (5.4.2.2).</li>
+      <li>Unitização: unir itens em volumes que a viatura e quem recebe consigam movimentar (1.3.18).</li></ul>
+      <h3>Portaria 207-COLOG</h3><p class="pq" style="margin:0">É a EB40-IR-30.500, gestão de <b>combustíveis</b> (Classe III). Não se aplica ao depósito de Classe II.</p></div></div>`
+  };
+  return `<h2>Gestão da Classe II</h2><p class="sub">Como o depósito trabalha, por que o sistema faz cada coisa e onde está a norma. Leitura de 10 minutos para quem chega na seção.</p>
+  <div class="tabs">${GUIA_ABAS.map(([k, n]) => `<button class="${t === k ? 'on' : ''}" data-a="guiaTab" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="guia">${C[t] || C.visao}</div>`;
 }
 
 // ======================================================================= ações (cliques)
 document.addEventListener('click', async ev => {
+  const pu = $('#popUsu'); if (pu && pu.classList.contains('on') && !ev.target.closest('.pop-wrap')) pu.classList.remove('on');
   const b = ev.target.closest('[data-a]'); if (!b) return;
   if (b.tagName === 'INPUT' && b.type === 'checkbox') return;
   const a = b.dataset.a, v = b.dataset.v;
@@ -826,6 +1203,15 @@ document.addEventListener('click', async ev => {
     fProcTipo: () => { FILTRO.procTipo = v; render(); },
     abrir: () => { location.hash = 'proc-' + v; },
     novoProc: () => formProc(null),
+    novoTipo: () => { if (modFecha) modFecha(); return formProc(null, v); },
+    tema: () => trocarTema(),
+    usuario: () => $('#popUsu').classList.toggle('on'),
+    menu: () => abrirMenu(), fecharMenu: () => fecharMenu(),
+    irProc: () => { FILTRO.procTipo = v; FILTRO.procSit = 'aberto'; if (location.hash === '#processos') render(); else location.hash = 'processos'; },
+    fRaia: () => { FILTRO.raia = v; render(); },
+    fRaiaIr: () => { FILTRO.raia = v; if (location.hash === '#tarefas') render(); else location.hash = 'tarefas'; },
+    guiaTab: () => { FILTRO.guiaTab = v; if (location.hash === '#guia') render(); else location.hash = 'guia'; },
+    verItemEst: () => { FILTRO.estTab = 'lotes'; FILTRO.lotesEst = ''; FILTRO.lotesBusca = item(v)?.nome || ''; if (location.hash === '#estoque') render(); else location.hash = 'estoque'; },
     editProc: () => formProc(proc(v)),
     cancProc: () => cancelarProc(proc(v)),
     fichaProc: () => fichaProc(proc(v)),
@@ -886,7 +1272,7 @@ function modal(titulo, corpo, botoes) {
     const f = $('#modcx').querySelector('input:not([type=checkbox]),select,textarea'); if (f) setTimeout(() => f.focus(), 30);
   });
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && modFecha) modFecha(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (modFecha) modFecha(); else { fecharMenu(); $('#popUsu')?.classList.remove('on'); } });
 function aviso(m, dentro) {
   if (dentro && $('#mod').classList.contains('on')) { let d = $('#modErro'); if (!d) { d = document.createElement('p'); d.id = 'modErro'; d.style.color = 'var(--vm)'; d.style.fontWeight = '600'; $('#modcorpo').prepend(d); } d.textContent = m; return Promise.resolve(); }
   return modal('Aviso', `<p>${esc(m)}</p>`, [{ rot: 'Entendi', cls: 'pri' }]);
@@ -897,41 +1283,46 @@ const val = id => { const n = document.getElementById(id); return n ? (n.type ==
 
 // ======================================================================= formulários de processo
 function linhasItens(lista) {
-  return `<div id="itensLs">${(lista.length ? lista : [{ item: '', qtd: '' }]).map(x => linhaItem(x)).join('')}</div><button class="bt sm" type="button" id="maisItem">+ Item</button>`;
+  return `<div id="itensLs">${(lista.length ? lista : [{ item: '', qtd: '' }]).map(x => linhaItem(x)).join('')}</div><button class="bt sm" type="button" id="maisItem" style="width:auto;align-self:flex-start">+ Item</button>`;
 }
 const linhaItem = x => `<div class="row li" style="margin-bottom:6px;flex-wrap:nowrap"><select class="liI sp"><option value="">Item…</option>${optItem(x.item)}</select><input class="liQ" type="number" min="0" placeholder="Qtd" value="${esc(x.qtd)}" style="width:110px"><button class="bt sm" type="button" onclick="this.parentNode.remove()" aria-label="Tirar">×</button></div>`;
 function ligarMaisItem() { const b = $('#maisItem'); if (b) b.onclick = () => $('#itensLs').insertAdjacentHTML('beforeend', linhaItem({ item: '', qtd: '' })); }
 const lerItens = () => [...document.querySelectorAll('#itensLs .li')].map(r => ({ item: r.querySelector('.liI').value, qtd: Number(r.querySelector('.liQ').value) })).filter(x => x.item && x.qtd > 0);
 
-async function formProc(p) {
-  const novo = !p, tipos = Object.keys(PROC);
+// novo processo: 1) o que aconteceu?  2) só o número e a OM (o resto é opcional)
+async function formProc(p, tipoNovo) {
+  const novo = !p;
+  if (novo && !tipoNovo) return modal('Novo processo: o que aconteceu?', blocoNovos(), [{ rot: 'Voltar' }]);
+  const tipo = novo ? tipoNovo : p.tipo, I = INFO[tipo];
   const resp = DB.Usuarios.filter(u => String(u.ativo).toUpperCase() !== 'FALSE').map(u => u.nome);
-  const corpo = `${novo ? `<div class="fld"><label for="fTipo">Processo</label><select id="fTipo">${tipos.map(t => `<option value="${t}">${PROC[t].nome}</option>`).join('')}</select></div>` : `<p>${tipoTag(p.tipo)}</p>`}
-   <div class="f2">${campo('fNum', 'Nº da ordem (ODF, ODT, ODR ou contrato / empenho)', p?.numero)}${campo('fDiex', 'DIEx (SPED)', p?.diex)}
-   ${campo('fOm', 'OM, OP ou empresa', p?.om)}${campo('fData', 'Data agendada', p?.data, false, 'date')}
-   <div id="capAviso" class="pq" style="grid-column:1/-1;margin:-6px 0 8px"></div>
-   <div id="boxTRD">${campo('fTRD', 'Prazo do TRD (contrato)', p?.prazoTRD, false, 'date')}</div>
-   <div class="fld"><label for="fResp">Responsável</label><input id="fResp" list="lsResp" value="${esc(p?.responsavel || '')}"><datalist id="lsResp">${resp.map(r => `<option value="${esc(r)}">`).join('')}</datalist></div></div>
-   <div class="fld"><label>Itens e quantidades da ordem</label>${linhasItens(p?.itens || [])}</div>
-   <div class="fld"><label for="fObs">Observações</label><textarea id="fObs">${esc(p?.obs || '')}</textarea></div>`;
-  const pr = modal(novo ? 'Novo processo' : 'Editar processo', corpo, [{ rot: 'Voltar' }, { rot: 'Salvar', cls: 'pri', fn: async () => {
-    const tipo = novo ? val('fTipo') : p.tipo;
-    if (!val('fNum')) throw new Error('Informe o número da ordem.');
-    if (!val('fOm')) throw new Error('Informe a OM, o OP ou a empresa.');
+  const prim = PROC[tipo].etapas.find(e => !e.auto);
+  const corpo = `<div class="row" style="gap:10px;margin-bottom:12px;flex-wrap:nowrap"><span style="color:${PROC[tipo].cor};display:flex;transform:scale(1.5);margin:0 6px">${ico(tipo, 'i')}</span><div><b>${esc(I.q)}</b><div class="mut pq">${esc(I.d)}</div></div></div>
+   <div class="f2">${campo('fNum', I.num, p?.numero)}${campo('fOm', I.om, p?.om)}
+   ${campo('fData', tipo === 'RECEBIMENTO' ? 'Data da entrega (se já combinada)' : 'Data agendada (se já houver)', p?.data, false, 'date')}
+   ${tipo === 'RECEBIMENTO' ? campo('fTRD', 'Prazo do TRD (contrato)', p?.prazoTRD, false, 'date') : ''}
+   <div id="capAviso" class="pq" style="grid-column:1/-1;margin:-6px 0 8px"></div></div>
+   <div class="fld"><label>Itens e quantidades</label>${linhasItens(p?.itens || [])}</div>
+   <details ${p && (p.diex || p.responsavel || p.obs) ? 'open' : ''}><summary class="pq"><b>Mais dados (opcional)</b>: DIEx, responsável, observações</summary><div class="f2" style="margin-top:8px">${campo('fDiex', 'DIEx (SPED)', p?.diex)}
+    <div class="fld"><label for="fResp">Responsável</label><input id="fResp" list="lsResp" value="${esc(p?.responsavel || '')}"><datalist id="lsResp">${resp.map(r => `<option value="${esc(r)}">`).join('')}</datalist></div></div>
+    <div class="fld"><label for="fObs">Observações</label><textarea id="fObs">${esc(p?.obs || '')}</textarea></div></details>
+   ${novo && prim ? `<p class="mut pq" style="margin-bottom:0">Depois de abrir, a primeira etapa é: <b>${esc(prim.t)}</b> (${prim.raia}).</p>` : ''}`;
+  const pr = modal(novo ? `Novo processo: ${esc(PROC[tipo].nome)}` : 'Editar dados do processo', corpo, [{ rot: 'Voltar' }, { rot: novo ? 'Abrir processo' : 'Salvar', cls: 'pri', fn: async () => {
+    if (!val('fNum')) throw new Error(`Informe: ${I.num}.`);
+    if (!val('fOm')) throw new Error(`Informe: ${I.om}.`);
     const tx = new Tx(), o = novo ? { id: novoId('p'), tipo, situacao: 'aberto', ramos: [], feitas: {}, docs: {}, criado: hoje(), v: 0 } : tx.get('Processos', p.id);
     Object.assign(o, { numero: val('fNum'), diex: val('fDiex'), om: val('fOm'), data: val('fData'), prazoTRD: tipo === 'RECEBIMENTO' ? val('fTRD') : '', responsavel: val('fResp'), itens: lerItens(), obs: val('fObs'), atualizado: agoraTxt() });
     if (novo) { const e0 = PROC[tipo].etapas[0]; if (e0.auto) o.feitas[e0.id] = { d: hoje(), por: EU.nome }; }
     tx.put('Processos', o);
-    if (await gravar(tx, novo ? 'Processo aberto.' : 'Processo salvo.')) { if (novo) location.hash = 'proc-' + o.id; return true; }
+    if (await gravar(tx, novo ? 'Processo aberto. Siga a etapa em destaque.' : 'Processo salvo.')) { if (novo) location.hash = 'proc-' + o.id; return true; }
     return false;
   } }]);
   ligarMaisItem();
-  const tCap = () => { const t = novo ? val('fTipo') : p.tipo, d = val('fData'), n = d && ENTRADAS.includes(t) ? (entradasPorDia(p?.id)[d] || 0) : 0;
+  const tCap = () => { const d = val('fData'), n = d && ENTRADAS.includes(tipo) ? (entradasPorDia(p?.id)[d] || 0) : 0;
     $('#capAviso').innerHTML = n ? `<span style="${n >= capReceb() ? 'color:var(--vm);font-weight:700' : 'color:var(--mut)'}">Já há ${n} entrega(s) agendada(s) para ${fmt(d)}; a capacidade é de ${capReceb()} por dia.</span>` : ''; };
-  const tTRD = () => { const t = novo ? val('fTipo') : p.tipo; $('#boxTRD').style.display = t === 'RECEBIMENTO' ? '' : 'none'; tCap(); };
-  tTRD(); if (novo) $('#fTipo').onchange = tTRD; $('#fData').onchange = tCap;
+  $('#fData').onchange = tCap; tCap();
   return pr;
 }
+
 async function cancelarProc(p) {
   const r = await modal('Cancelar processo', `<p>O processo sai da lista de abertos. Os lotes no depósito não mudam.</p>${campo('fMot', 'Motivo', '')}`, [{ rot: 'Voltar' }, { rot: 'Cancelar processo', cls: 'per', fn: async () => {
     if (!val('fMot')) throw new Error('Informe o motivo.');
@@ -1339,8 +1730,10 @@ function fichaProc(p) {
 // ======================================================================= entrada (planilha do Google)
 function telaLogin(msg) {
   DB = null;
-  $('#app').innerHTML = `<div id="login"><h1 style="font-size:30px">Depósito Classe II</h1><p class="mut">Entre com o e-mail cadastrado. Chega um código de 6 números.</p>
-   <div class="card">${msg ? `<p style="color:var(--vm)">${esc(msg)}</p>` : ''}<div id="lgPasso">${campo('lgMail', 'E-mail', LS ? LS.getItem('depcl2-email') || '' : '', false, 'email')}<button class="bt pri" id="lgEnv" style="width:100%">Receber código</button></div></div></div>`;
+  $('#app').innerHTML = `<header class="hdr"><div class="wrap hdr-top"><span class="marca"><span class="sigla"><img class="simb" src="${SIMBOLO}" alt="Distintivo do 11º D Sup">Cl II</span><span class="sep"></span>
+   <span class="org">Exército Brasileiro<br>11º Depósito de Suprimento<br>Gestão da Classe II</span></span></div></header>
+   <div id="login"><h2>Entrar</h2><p class="sub">Use o e-mail cadastrado pelo administrador. Chega um código de 6 números.</p>
+   <div class="card">${msg ? `<p style="color:var(--vm);font-weight:600">${esc(msg)}</p>` : ''}<div id="lgPasso">${campo('lgMail', 'E-mail', LS ? LS.getItem('depcl2-email') || '' : '', false, 'email')}<button class="bt pri lg" id="lgEnv" style="width:100%">Receber código</button></div></div></div>`;
   $('#lgEnv').onclick = async () => {
     const em = val('lgMail'); if (!em) return;
     $('#lgEnv').disabled = true;
@@ -1351,7 +1744,7 @@ function telaLogin(msg) {
   };
 }
 function passoCodigo(em, msg, cod) {
-  $('#lgPasso').innerHTML = `<p class="pq">${esc(msg)}</p>${campo('lgCod', 'Código', cod || '', false, 'text')}<button class="bt pri" id="lgOk" style="width:100%">Entrar</button><p class="pq"><a href="#" id="lgVolta">Usar outro e-mail</a></p>`;
+  $('#lgPasso').innerHTML = `<p class="pq">${esc(msg)}</p>${campo('lgCod', 'Código', cod || '', false, 'text')}<button class="bt pri lg" id="lgOk" style="width:100%">Entrar</button><p class="pq"><a href="#" id="lgVolta">Usar outro e-mail</a></p>`;
   $('#lgCod').setAttribute('inputmode', 'numeric');
   const ir = async () => { try { const r = await apiPub('entrarComCodigo', em, val('lgCod'), navigator.userAgent); TOKEN = r.token; LS && LS.setItem('depcl2-token', TOKEN); await carregar(); } catch (e) { passoCodigo(em, msgErro(e)); } };
   $('#lgOk').onclick = ir; $('#lgVolta').onclick = ev => { ev.preventDefault(); telaLogin(); };
@@ -1410,7 +1803,7 @@ function semente() {
     ['Endereçamento', 'Endereçar ruas, estantes e posições e registrar o endereço de cada lote no sistema', 'media'],
     ['WMS', 'Decidir sobre o WMS contratado: comparar com o controle físico do SIGELOG e com o volume real antes de reincorporar', 'media']]
     .map(([frente, titulo, prioridade, situacao, prazo], i) => ({ id: 'pd' + (i + 1), frente, titulo, local: '', responsavel: '', prazo: prazo || '', situacao: situacao || 'afazer', prioridade, custo: '', obs: '', atualizado: '', v: 1 }));
-  const Config = Object.entries({ nome: 'Depósito de Classe II', om: 'Demonstração com dados de exemplo', diasAlertaTRP: '30', diasAlertaSeparado: '15', turnoInicio: '10', turnoFim: '3', depRecebimento: 'd3', depExpedicao: 'exp', feriados: '', capRecebDia: '2' }).map(([chave, valor]) => ({ chave, valor }));
+  const Config = Object.entries({ nome: 'Depósito de Classe II', om: '11º Depósito de Suprimento', diasAlertaTRP: '30', diasAlertaSeparado: '15', turnoInicio: '10', turnoFim: '3', depRecebimento: 'd3', depExpedicao: 'exp', feriados: '', capRecebDia: '2' }).map(([chave, valor]) => ({ chave, valor }));
   return { Config, Usuarios: [{ id: 'demo', nome: 'Usuário da demonstração', perfil: 'admin', ativo: true, v: 1 }], Depositos: deps, Itens: itens, Lotes: L, Movimentos: M, Processos: P, Inventarios: [], Pendencias: PD };
 }
 
